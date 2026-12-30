@@ -718,13 +718,14 @@ body.layout-portrait .leaflet-control-attribution{
   margin-right:4px !important;margin-bottom:calc(52px + env(safe-area-inset-bottom)) !important;
 }
 .leaflet-overlay-pane svg path{shape-rendering:geometricPrecision}
-.leaflet-innerglow-pane,.leaflet-terrain-pane,.leaflet-frontlines-pane,.leaflet-rings-pane,.leaflet-roads-pane,.leaflet-rails-pane,.leaflet-sealinks-pane,.leaflet-logipane-pane,.leaflet-labels-pane{pointer-events:none !important}
+.leaflet-innerglow-pane,.leaflet-terrain-pane,.leaflet-frontlines-pane,.leaflet-rings-pane,.leaflet-roads-pane,.leaflet-rails-pane,.leaflet-sealinks-pane,.leaflet-logipane-pane,.leaflet-labels-pane,.leaflet-hubs-pane,.leaflet-trains-pane,.leaflet-marchpills-pane{pointer-events:none !important}
 .leaflet-terrain-pane path.terr-urban{fill:url(#pat-urban) !important}
 .leaflet-terrain-pane path.terr-mountain{fill:url(#pat-mountain) !important}
 .leaflet-terrain-pane path.terr-open{fill:url(#pat-open) !important}
 .leaflet-terrain-pane path.terr-port{fill:url(#pat-port) !important}
-.leaflet-labels-pane .leaflet-marker-icon,.leaflet-logipane-pane .leaflet-marker-icon,.leaflet-rails-pane .leaflet-marker-icon{pointer-events:none !important}
-#lmap.map-clean .leaflet-labels-pane{display:none !important}
+.leaflet-labels-pane .leaflet-marker-icon,.leaflet-logipane-pane .leaflet-marker-icon,.leaflet-rails-pane .leaflet-marker-icon,.leaflet-hubs-pane .leaflet-marker-icon,.leaflet-trains-pane .leaflet-marker-icon{pointer-events:none !important}
+.leaflet-marchpills-pane .leaflet-marker-icon{pointer-events:auto !important;cursor:pointer}
+#lmap.map-clean .leaflet-labels-pane,#lmap.map-clean .leaflet-hubs-pane,#lmap.map-clean .leaflet-trains-pane{display:none !important}
 
 .ring-enemy{animation:dash 1.6s steps(8) infinite}
 @keyframes dash{to{stroke-dashoffset:-24}}
@@ -754,7 +755,7 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 .rail-pill.rep{border-color:#f87171;color:#fecaca}
 #lmap.z-overview .rail-pill{display:none}
 
-/* ===== NATO-STYLE BEVELED DIVISION COUNTERS & LOD ===== */
+/* ===== NATO-STYLE BEVELED DIVISION COUNTERS, MINI FLAGS & LOD ===== */
 .dist-icon{background:transparent;border:0;pointer-events:none}
 .dbadge{
   position:relative;transform:translate(-50%,-50%);
@@ -765,7 +766,7 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
   border-radius:2px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.72);
   color:#f4f1e8;white-space:nowrap;line-height:1.12;pointer-events:none;
-  min-width:42px;overflow:hidden;
+  min-width:44px;overflow:visible;
   transition:opacity .16s ease;
 }
 .dbadge.lod-hide{opacity:0 !important;visibility:hidden}
@@ -777,22 +778,57 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
   box-shadow:0 0 0 1.5px rgba(250,204,21,.92),0 0 14px rgba(250,204,21,.45),0 2px 10px rgba(0,0,0,.85);
   background:linear-gradient(180deg,rgba(36,48,68,.98) 0%,rgba(14,22,36,.98) 100%);
 }
-.dbadge .nc-top{
-  display:flex;align-items:center;gap:3px;
-  padding:2px 4px 1.5px 3.5px;
+/* Pulsing Railway Build Start Anchor */
+.dbadge.rail-anchor{
+  border-color:#38bdf8 !important;
+  box-shadow:0 0 0 2px #38bdf8,0 0 16px rgba(56,189,248,.85),0 2px 10px rgba(0,0,0,.85) !important;
+  animation:anchorPulse 1.1s ease-in-out infinite;
 }
-.dbadge .nato-sym{width:17px;height:11.5px;flex:none;color:#f1f5f9;display:block}
-.dbadge .hq-star{width:10.5px;height:10.5px;flex:none;margin-left:-1px;display:block}
+@keyframes anchorPulse{
+  0%,100%{box-shadow:0 0 0 2px #38bdf8,0 0 12px rgba(56,189,248,.6),0 2px 10px rgba(0,0,0,.85)}
+  50%{box-shadow:0 0 0 2.5px #bae6fd,0 0 20px rgba(56,189,248,.98),0 2px 10px rgba(0,0,0,.85)}
+}
+.anchor-tag{
+  position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  padding:0.5px 4.5px;border-radius:2px;white-space:nowrap;z-index:5;
+  background:#0369a1;border:1px solid #7dd3fc;color:#e0f2fe;
+  font-size:8px;font-weight:800;letter-spacing:.03em;
+  box-shadow:0 1px 4px rgba(0,0,0,.85);
+}
+.dbadge .nc-top{
+  display:flex;align-items:center;gap:2.8px;
+  padding:2px 4px 1.5px 3px;
+}
+.dbadge .nc-flag{width:18px;height:12px;flex:none;display:block;border-radius:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.78)}
+.dbadge .nato-sym{width:16.5px;height:11px;flex:none;color:#f1f5f9;display:block}
+.dbadge .hq-star{width:10px;height:10px;flex:none;margin-left:-1px;display:block}
 .dbadge .nc-num{
   font-size:10px;font-weight:800;letter-spacing:.01em;
   color:#fef3c7;font-variant-numeric:tabular-nums;
   text-shadow:0 1px 2px rgba(0,0,0,.95);
 }
-.dbadge .nc-num.empty{color:#94a3b8;font-size:8.5px;font-weight:600}
+.dbadge .nc-num.empty{color:#94a3b8;font-size:8px;font-weight:600;padding:0}
+/* Slim low-profile 空防 mini-badge (~50% footprint of garrisoned counters) */
+.dbadge.is-empty{
+  min-width:24px;border-left-width:2.5px;
+  border-color:rgba(148,163,184,.36);
+  background:rgba(10,16,26,.82);
+  box-shadow:0 1px 4px rgba(0,0,0,.55);
+  opacity:.80;
+}
+.dbadge.is-empty.mine{border-color:rgba(212,175,55,.48)}
+.dbadge.is-empty .nc-top{padding:1.2px 4px;gap:2.5px;line-height:1.15}
+.dbadge.is-empty .nc-empty-nm{font-size:8.3px;font-weight:700;color:#cbd5e1;text-shadow:0 1px 2px #000}
+.dbadge.is-empty .nc-empty-tag{font-size:7.6px;font-weight:600;color:#94a3b8}
+.dbadge.is-empty .nc-bars{border-top:1px solid rgba(255,255,255,.06)}
+.dbadge.is-empty .nc-bar{height:1.8px}
+#lmap.z-overview .dbadge.is-empty{opacity:.64}
+#lmap.z-overview .dbadge.is-empty .nc-empty-nm{display:none}
+#lmap.z-overview .dbadge.is-empty .nc-top{padding:1px 3px}
 .dbadge .nc-meta{
   display:flex;align-items:center;gap:3px;
   padding:0 4px 2px 3.5px;
-  font-size:9px;font-weight:700;color:#e2e8f0;
+  font-size:8.8px;font-weight:700;color:#e2e8f0;
   border-top:1px solid rgba(255,255,255,.07);
 }
 .dbadge .nc-name{color:#f8fafc;text-shadow:0 1px 2px #000}
@@ -811,7 +847,7 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 @keyframes blinkOff{50%{opacity:.2}}
 
 /* Dual razor-thin bottom edge bars: Green HP/Strength + Orange Org */
-.dbadge .nc-bars{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(0,0,0,.65)}
+.dbadge .nc-bars{display:flex;flex-direction:column;gap:0;width:100%;background:rgba(0,0,0,.65);border-radius:0 0 1px 1px;overflow:hidden}
 .dbadge .nc-bar{height:2px;width:100%;overflow:hidden}
 .dbadge .nc-bar i{display:block;height:100%}
 .dbadge .nc-bar.hp i{background:linear-gradient(90deg,#16a34a,#4ade80)}
@@ -821,16 +857,17 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 
 /* LOD: Overview Zoom (<= 11.5) -> compact NATO Division Counters only */
 #lmap.z-overview .dbadge{min-width:34px}
-#lmap.z-overview .dbadge .nc-top{padding:1.5px 3.5px 1px 2.5px;gap:2.5px}
-#lmap.z-overview .dbadge .nato-sym{width:14px;height:9.5px}
+#lmap.z-overview .dbadge .nc-top{padding:1.5px 3.5px 1px 2.5px;gap:2px}
+#lmap.z-overview .dbadge .nc-flag{width:15px;height:10px}
+#lmap.z-overview .dbadge .nato-sym{width:13.5px;height:9px}
 #lmap.z-overview .dbadge .hq-star{width:8.5px;height:8.5px}
 #lmap.z-overview .dbadge .nc-num{font-size:8.8px}
 #lmap.z-overview .dbadge .nc-meta{display:none}
 #lmap.z-overview .dbadge .nc-bar{height:1.8px}
 /* LOD: Tactical Zoom (>= 12) -> reveal full sub-province names, forts, details */
-#lmap.z-tactical .dbadge{min-width:52px}
-#lmap.z-tactical .dbadge .nato-sym{width:18px;height:12px}
-#lmap.z-tactical .dbadge .nc-num{font-size:10.5px}
+#lmap.z-tactical .dbadge:not(.is-empty){min-width:56px}
+#lmap.z-tactical .dbadge .nato-sym{width:17.5px;height:11.5px}
+#lmap.z-tactical .dbadge .nc-num{font-size:10.3px}
 #lmap.z-tactical .dbadge .nc-meta{display:flex}
 
 /* ===== MILITARY-GRADE WATER & POWER TACTICAL DIAMOND EMBLEMS ===== */
@@ -1243,7 +1280,7 @@ body.insp-closed #btn-reopen-insp{display:inline-flex}
   flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:8px 10px 12px;min-height:0;
 }
-.empty{color:var(--muted);padding:22px 8px;text-align:center;font-size:12px}
+.panel > .empty{color:var(--muted);padding:22px 8px;text-align:center;font-size:12px}
 
 /* Dual-Bar Organization & Equipment + Modern Warfare Stats */
 .hubtag{font-family:var(--sans);font-size:10px;padding:1px 5px;border-radius:3px;font-weight:700;border:1px solid}
@@ -1468,9 +1505,9 @@ body.layout-portrait #portrait-bar > .btn{height:38px;padding:4px 7px;font-size:
   display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none;z-index:1900;max-width:min(450px,90vw);
 }
 body.layout-portrait .toasts{top:calc(74px + env(safe-area-inset-top))}
-body.rail-mode .toasts{top:calc(96px + env(safe-area-inset-top))}
-body.rail-mode.short-landscape .toasts{top:calc(82px + env(safe-area-inset-top))}
-body.rail-mode.layout-portrait .toasts{top:calc(122px + env(safe-area-inset-top))}
+body.rail-mode .toasts{top:calc(124px + env(safe-area-inset-top))}
+body.rail-mode.short-landscape .toasts{top:calc(104px + env(safe-area-inset-top))}
+body.rail-mode.layout-portrait .toasts{top:calc(154px + env(safe-area-inset-top))}
 .toast{
   background:rgba(12,19,32,.94);border:1px solid var(--gold-dim);
   padding:5px 11px;border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.55);
@@ -1843,20 +1880,33 @@ body.short-landscape .cmd-acts .btn{height:30px;font-size:11px}
   box-shadow:0 0 12px rgba(245,158,11,.5);
 }
 
-/* Floating Railway Build-Mode Banner */
+/* Floating Point-to-Point Railway Build-Mode Guidance & Train Fleet Bar */
 #railbar{
   display:none;position:fixed;left:50%;transform:translateX(-50%);
   top:calc(52px + env(safe-area-inset-top));z-index:1060;
-  align-items:center;gap:8px;padding:5px 10px;border-radius:6px;
-  font-size:11.5px;color:#fef3c7;max-width:min(540px,calc(100vw - 24px));
-  pointer-events:auto;border-color:#f59e0b;
-  box-shadow:0 0 18px rgba(245,158,11,.35),0 6px 20px rgba(0,0,0,.65);
+  flex-direction:column;align-items:stretch;gap:4px;padding:5px 10px;border-radius:6px;
+  font-size:11px;color:#fef3c7;width:min(560px,calc(100vw - 24px));
+  pointer-events:auto;border-color:#38bdf8;
+  box-shadow:0 0 18px rgba(56,189,248,.32),0 6px 20px rgba(0,0,0,.68);
 }
 body.rail-mode #railbar{display:flex}
-body.layout-landscape.short-landscape #railbar{top:calc(42px + env(safe-area-inset-top));padding:3.5px 8px;font-size:10.5px}
+.rb-main{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#railbar-txt{flex:1;min-width:140px;font-weight:600;color:#e0f2fe;line-height:1.25}
+.rb-btns{display:flex;align-items:center;gap:4px;flex:none}
+.rb-fleet{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding-top:3px;border-top:1px solid rgba(148,163,184,.2);
+  font-size:10.3px;color:#cbd5e1;font-variant-numeric:tabular-nums;
+}
+.rb-fleet:empty{display:none}
+.rb-fleet .rf-cnt{font-weight:700;color:#8ce2b0}
+.rb-fleet .rf-cnt.warn{color:#fca5a5}
+.rb-fleet .rf-acts{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+body.layout-landscape.short-landscape #railbar{top:calc(42px + env(safe-area-inset-top));padding:3.5px 8px;font-size:10px;gap:2.5px}
+body.layout-landscape.short-landscape .rb-fleet{font-size:9.4px;padding-top:2px}
 body.layout-portrait #railbar{
   top:calc(78px + env(safe-area-inset-top));
-  left:8px;right:8px;transform:none;max-width:none;justify-content:space-between;font-size:10.5px;
+  left:8px;right:8px;transform:none;width:auto;max-width:none;font-size:10px;padding:4px 7px;
 }
 
 /* Custom Supply Hub Tag (shown on tactical zoom >= 12) */
@@ -1916,27 +1966,68 @@ body.layout-portrait #railbar{
   border:1px solid #f87171;color:#fef08a;font-size:10.5px;font-weight:700;
 }
 
-/* Rail Strategic Redeployment pill, march train icon & Dispatch Modal toggle */
-.march-pill.rail{
-  border-color:#fde047;color:#fef9c3;
-  background:linear-gradient(180deg,rgba(120,53,15,.94),rgba(30,27,18,.96));
-  box-shadow:0 0 10px rgba(250,204,21,.55),0 2px 6px rgba(0,0,0,.8);
+/* Live Supply & Express Troop Train Sprites */
+.train-icon{background:transparent;border:0;pointer-events:none}
+.train-wrap{transform:translate(-50%,-50%);pointer-events:none;will-change:transform}
+.train-svg{width:34px;height:12px;display:block;filter:drop-shadow(0 1px 3px rgba(0,0,0,.92))}
+.train-svg.armored{filter:drop-shadow(0 0 4px rgba(250,204,21,.5)) drop-shadow(0 1px 3px #000)}
+#lmap.z-overview .train-svg{width:26px;height:9.5px}
+
+.express-wrap{
+  transform:translate(-50%,-50%);display:inline-flex;flex-direction:column;align-items:center;gap:1.5px;
+  pointer-events:auto;cursor:pointer;
 }
-.march-pill .rail-ico{width:11.5px;height:9.5px;display:block;flex:none;color:#fde047}
+.express-svg{
+  width:40px;height:13.5px;display:block;will-change:transform;
+  filter:drop-shadow(0 0 6px rgba(147,197,253,.78)) drop-shadow(0 1px 3px #000);
+}
+#lmap.z-overview .express-svg{width:32px;height:11px}
+
+/* Rail Express Troop Train pill (glowing silver-blue) & Dispatch Modal toggle */
+.march-pill.rail{
+  border-color:#93c5fd;color:#e0f2fe;
+  background:linear-gradient(180deg,rgba(30,58,138,.95),rgba(15,23,42,.96));
+  box-shadow:0 0 10px rgba(96,165,250,.55),0 2px 6px rgba(0,0,0,.82);
+}
+.march-pill .rail-ico{width:11.5px;height:9.5px;display:block;flex:none;color:#93c5fd}
 .rail-toggle-box{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:6px 9px;border-radius:5px;margin:6px 0;cursor:pointer;
   background:rgba(15,23,36,.85);border:1px solid var(--metal);font-size:11.5px;
 }
-.rail-toggle-box.on{border-color:#facc15;background:rgba(120,53,15,.28)}
+.rail-toggle-box.on{border-color:#60a5fa;background:rgba(30,58,138,.36)}
 .rail-toggle-box.disabled{opacity:.48;cursor:not-allowed}
-.rail-toggle-box label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#fef3c7}
-.rail-toggle-box .rail-ico{width:15px;height:12px;color:#fde047}
+.rail-toggle-box label{display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;color:#e0f2fe}
+.rail-toggle-box .rail-ico{width:15px;height:12px;color:#93c5fd}
 .rail-warn{
   padding:5px 8px;border-radius:4px;margin:4px 0 6px;
   background:rgba(120,53,15,.36);border:1px solid rgba(251,191,36,.65);
   color:#fde68a;font-size:10.5px;line-height:1.35;font-weight:600;
 }
+
+/* Train Fleet Pool Box inside District Panel */
+.train-fleet-box{
+  margin:5px 0 6px;padding:6px 8px;border-radius:5px;
+  background:linear-gradient(180deg,rgba(15,25,40,.9),rgba(10,16,28,.92));
+  border:1px solid rgba(147,197,253,.35);font-size:10.5px;
+}
+.tf-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;color:#e0f2fe;font-variant-numeric:tabular-nums}
+.tf-head .tf-ratio{color:#8ce2b0;font-size:11px}
+.tf-head .tf-ratio.short{color:#fca5a5}
+.tf-stats{display:flex;flex-wrap:wrap;gap:4px 9px;color:var(--muted);font-size:9.8px;margin-top:2px;font-variant-numeric:tabular-nums}
+.tf-stats b{color:#f1f5f9}
+.tf-warn{
+  margin-top:4px;padding:3px 6px;border-radius:3px;
+  background:rgba(127,29,29,.35);border:1px solid rgba(248,113,113,.6);
+  color:#fecaca;font-size:9.8px;font-weight:700;
+}
+.tf-arm{
+  margin-top:3px;padding:2.5px 6px;border-radius:3px;
+  background:rgba(120,53,15,.28);border:1px solid rgba(250,204,21,.45);
+  color:#fef08a;font-size:9.6px;font-weight:600;
+}
+.tf-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tf-acts .btn{flex:1;min-width:86px;padding:3px 5px;font-size:9.8px}
 
 /* Railway segment rows in District Panel */
 .rail-seg-row{
@@ -1958,6 +2049,14 @@ body.layout-portrait #hud-layers{flex:1;justify-content:space-between;min-width:
 body.layout-portrait #hud-sys{flex:none}
 body.layout-portrait #hud-sys button{padding:3px 4.5px}
 body.layout-portrait #btn-rail-build{display:none}
+body.layout-portrait #btn-port-rail.on{
+  background:linear-gradient(180deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#e0f2fe;
+}
+body.layout-portrait #portrait-bar > .btn{padding:4px 5.5px;font-size:10px}
+body.layout-portrait .timepod.port .tp-pause{min-width:56px;padding:0 6px;font-size:10.5px}
+body.layout-portrait .timepod.port .tp-spd{min-width:28px;padding:0 3px;font-size:10px}
+body.layout-portrait .hud-player-pill .res-chip.train-chip b{font-size:9.5px}
+
 
 
 </style>
@@ -1986,7 +2085,7 @@ body.layout-portrait #btn-rail-build{display:none}
   <span class="lg"><i class="atk"></i>進攻</span>
   <span class="lg"><i class="sea"></i>渡海航線</span>
   <span class="lg"><i class="rail"></i>自建鐵路</span>
-  <span class="lg">HQ首都 · 電廠/水庫菱徽 · 補給樞紐 · 戰況撥盤</span>
+  <span class="lg">HQ首都 · 電廠/水庫菱徽 · 補給樞紐 · 🚆 補給/運兵火車 · 戰況撥盤</span>
 </aside>
 
 <!-- 2. Classic Title Menu Overlay -->
@@ -2003,7 +2102,7 @@ body.layout-portrait #btn-rail-build{display:none}
       <button class="tmenu-btn" id="btn-title-help" data-act="help">玩法教程</button>
       <button class="tmenu-btn" id="btn-title-settings" data-act="opensettings">設定</button>
     </div>
-    <div class="title-foot">可暫停即時大戰略 · 自由鐵路補給網、戰術調動與背水一戰</div>
+    <div class="title-foot">可暫停即時大戰略 · 自由鋪軌續接、即時補給與運兵火車、背水一戰</div>
   </div>
 </section>
 
@@ -2070,10 +2169,16 @@ body.layout-portrait #btn-rail-build{display:none}
     </div>
   </header>
 
-  <!-- Floating Railway Build-Mode Banner -->
+  <!-- Floating Point-to-Point Railway Build-Mode Guidance & Train Fleet Bar -->
   <div id="railbar" class="aoc-glass aoc-gold-rim" role="status" aria-live="polite">
-    <span id="railbar-txt">鐵路鋪設模式：點擊我方分區作為起點，再點相鄰我方分區鋪軌</span>
-    <button type="button" class="btn sm war" data-act="railmode">完成退出</button>
+    <div class="rb-main">
+      <span id="railbar-txt">鋪軌模式：請點選起點地塊</span>
+      <div class="rb-btns">
+        <button type="button" class="btn sm" id="btn-rail-reanchor" data-act="railreanchor">重選起點</button>
+        <button type="button" class="btn sm war" data-act="railmode">完成鋪軌</button>
+      </div>
+    </div>
+    <div id="railbar-fleet" class="rb-fleet"></div>
   </div>
 
   <!-- Morphing Right Inspector (Landscape) / Bottom Docked Command Card (Portrait) -->
@@ -2095,7 +2200,7 @@ body.layout-portrait #btn-rail-build{display:none}
     <button class="btn aoc-glass" id="btn-land-settings" data-act="opensettings">⚙ 設定</button>
     <button class="btn aoc-glass" id="btn-land-help" data-act="help">📖 玩法</button>
     <button class="btn aoc-glass offer-badge-host" id="btn-land-overview" data-act="openoverview" data-tab="dip">🏛 外交總覽</button>
-    <button class="btn aoc-glass" id="btn-rail-build" data-act="railmode" title="點擊地圖連續鋪設或升級自建鐵路">🛤 鋪設鐵路</button>
+    <button class="btn aoc-glass" id="btn-rail-build" data-act="railmode" title="點擊地圖連續鋪設、續接或分支自建鐵路">🛤️ 鋪設鐵路</button>
   </div>
   <div class="play-bot-right">
     <div class="timepod aoc-glass aoc-gold-rim" id="timepod-land" role="group" aria-label="時間與速度控制">
@@ -2110,6 +2215,7 @@ body.layout-portrait #btn-rail-build{display:none}
   <footer id="portrait-bar">
     <button class="btn" id="btn-port-settings" data-act="opensettings">⚙ 設定</button>
     <button class="btn offer-badge-host" id="btn-port-overview" data-act="openoverview" data-tab="dip">📜 總覽</button>
+    <button class="btn" id="btn-port-rail" data-act="railmode" title="鋪設鐵路">🛤 鋪軌</button>
     <div class="timepod port" id="timepod-port" role="group" aria-label="時間與速度控制">
       <button type="button" class="tp-pause" data-act="togglepause" title="暫停或繼續">⏸ 暫停</button>
       <button type="button" class="tp-spd on" data-act="setspeed" data-v="1">1×</button>
@@ -2130,7 +2236,7 @@ body.layout-portrait #btn-rail-build{display:none}
       <h4>1. 可暫停即時節奏（RWP）</h4>
       <ul>
         <li>點擊右下角<b>「⏸ 暫停 / ▶ 繼續」</b>（電腦可按空白鍵），並自由切換 <b>1× / 2× / 4×</b> 速度（1× 約 3.5 秒＝遊戲內 1 天）。</li>
-        <li>暫停期間仍可徵兵、建鐵路與樞紐、外交交涉與發動進軍。設定內提供<b>「受襲時自動暫停」</b>開關。</li>
+        <li>暫停期間仍可徵兵、鋪軌造車、外交交涉與發動進軍。設定內提供<b>「受襲時自動暫停」</b>開關。</li>
       </ul>
       <h4>2. 簡明「3 + 1」經濟、水電儲備與短期動員</h4>
       <ul>
@@ -2138,18 +2244,18 @@ body.layout-portrait #btn-rail-build{display:none}
         <li><b>徵兵</b>需 <b>2 天</b>、<b>防禦工事／應急水電站</b>需 <b>3 天</b>、<b>補給樞紐</b>需 <b>4 天</b>；取消施工可 100% 退費。</li>
         <li>斷離發電廠（龍鼓灘／南丫島）或水庫（木湖／船灣／萬宜）開始倒數儲備；歸零後戰力 <b>−20%</b>、稅收 <b>−25%</b> 且停止恢復組織度。</li>
       </ul>
-      <h4>3. 自由鋪設鐵路、補給樞紐與「木桶效應」</h4>
+      <h4>3. 自由鋪軌／後續續接與即時火車運作</h4>
       <ul>
-        <li>開局全港<b>零預設鐵路</b>，僅首都自帶補給樞紐。點擊<b>「鋪設鐵路」</b>（或分區面板內按鈕），連續點擊相鄰我方分區即可鋪軌，亦支援跨海橋隧（陸路 2 天／跨海 4 天）。</li>
-        <li>在任意領地興建<b>補給樞紐（45金 · 4天）</b>可向本區與相鄰友軍投送補給；經鐵路連往首都後，投送上限取決於沿途<b>最低軌道等級</b>（木桶效應：Lv.1 單軌 1,800 → Lv.2 雙軌 3,200 → Lv.3 戰略幹線 5,000，每級升級 2 天）。</li>
-        <li>奪取敵方鐵路需 <b>2 天修復</b>。斷補或兵力超載會顯示紅色<b>「斷補」</b>警示（戰力 −25%、行軍 −30%、停止恢復組織度）。</li>
-        <li>在已完工的己方鐵路連通領地之間調兵，可勾選<b>「鐵路調動」</b>：速度提升 <b>3.5×</b>，但組織度會立即降至 <b>15%</b>，請勿直衝交戰前線！</li>
+        <li><b>自由鋪軌與後續續接</b>：開局全港<b>零預設鐵路</b>。點擊<b>「🛤️ 鋪設鐵路」</b>→ 點選<b>起點 A</b>（藍光脈動）→ 再點<b>目標 B</b>（跨多格也會自動尋最短己方路徑排入施工；陸路 2 天／跨海 4 天），並自動以 B 作為下一段起點連續鋪設。日後隨時可重新進入鋪軌模式，點選既有<b>終點或中途車站</b>向外續接或分岔成 Y 字網，自動合併為統一鐵路網與<b>木桶效應</b>（Lv.1 1,800 → Lv.2 3,200 → Lv.3 5,000）。奪取敵軌需 <b>2 天修復</b>。</li>
+        <li><b>即時補給火車（載物資）</b>：首都與已連通的補給樞紐／前線車站之間會自動開行微型 SVG 補給火車，依真實曲線往返運行，完全同步 RWP 遊戲時鐘（<b>⏸ 暫停</b>即靜止、<b>1×/2×/4×</b> 同步加速）。</li>
+        <li><b>列車池與裝甲列車</b>：首段鐵路通車時<b>免費配發 2 列普通列車</b>。介面顯示<b>「🚆 列車：X / Y」</b>（現有／需求）；若 X &lt; Y，鐵路補給上限會按 X/Y 比例下降並顯示警示。可用資金建造<b>普通列車（80 金 · 1.5 天）</b>或<b>裝甲列車（180 金／改裝 110 金 · 2.5 天）</b>，裝甲列車可將戰鬥／砲火／無人機造成的<b>後勤列車戰損降低 70%</b>。</li>
+        <li><b>運兵專列（載人）</b>：在已完工鐵路連通的己方分區之間派兵，可開啟<b>「🚆 鐵路載人調動」</b>（行軍期間暫佔 1 列列車，抵達後自動歸還），以 <b>3.5× 速度</b>疾駛並顯示高速專列動畫。登車後<b>組織度立即降至 15%</b>，請送往後方安全站重整；若途中鐵路遭敵截斷，專列會在斷點前的最後友方站緊急停靠下車。</li>
       </ul>
       <h4>4. 即時行軍、包圍全殲與「背水一戰」</h4>
       <ul>
         <li>部隊沿真實灣道、隧道與航道曲率行軍；交戰時浮現脈動<b>圓形戰況撥盤 (0–100)</b>，組織度歸零即潰敗。</li>
         <li><b>多路夾擊</b>每多 1 路 <b>+20% 攻擊</b>；<b>包圍全殲</b>無退路守軍。點擊戰況撥盤可施放<b>「砲火支援」</b>、<b>「無人機逼降」</b>（敵組織度 &lt;35%）或渡海戰<b>「艦砲壓制／煙幕掩護」</b>。</li>
-        <li><b>🛡️ 背水一戰</b>：防區受襲時可花費 <b>120 金</b>（冷卻 5 天，持續 3 天），使<b>組織度損耗 −80%</b> 並獲得 <b>+25% 防禦穩定</b>，代價是<b>部隊傷亡 +60%</b> 且期間停止恢復組織度——適合拖延至鐵路援軍抵達！</li>
+        <li><b>🛡️ 背水一戰</b>：防區受襲時可花費 <b>120 金</b>（冷卻 5 天，持續 3 天），使<b>組織度損耗 −80%</b> 並獲得 <b>+25% 防禦穩定</b>，代價是<b>部隊傷亡 +60%</b> 且期間停止恢復組織度——適合拖延至運兵專列抵達！</li>
       </ul>
     </div>
     <div class="modal-foot">
@@ -2254,6 +2360,15 @@ const RAIL_REDEPLOY_ORG=15;
 const LAST_STAND_COST=120;
 const LAST_STAND_DAYS=3.0;
 const LAST_STAND_CD=5.0;
+
+// Real-Time Train Fleet Pool & Armored Train Constants (NO Railway Guns)
+const STARTER_TRAINS=2;
+const TRAIN_CIV_COST=80;
+const TRAIN_CIV_DAYS=1.5;
+const TRAIN_ARM_COST=180;
+const TRAIN_ARM_UPG_COST=110;
+const TRAIN_ARM_DAYS=2.5;
+const ARMORED_ATTRITION_REDUCTION=0.70;
 
 const UNITS={
   inf  :{name:'步兵',     icon:'兵',atk:4.5,def:5.5,hp:10,cost:12,mp:200,move:1,ground:true, upkeep:0.3,role:'市區與山地駐防骨幹，維持戰線與奪取控制權'},
@@ -2428,85 +2543,138 @@ function getCrossingTitle(fromId,toId){
   return map[pair]||`${a}—${b} 渡海登陸戰`;
 }
 
-// 18 Bespoke Vexillological SVG Emblems / Flags for Hong Kong's 18 Factions (AoC2 metallic framed style)
+// 18 Bespoke Vexillological SVG Emblems / Flags for Hong Kong's 18 Factions (3:2 military ratio)
+// Flat translucent sheen polygons avoid duplicate <linearGradient id> collisions across 54 map counters.
 const FACTION_FLAGS = [
-  // 0 中西區: Bank of China geometric diamond tower + financial star
-  {bg:'#14264c', acc:'#8b2635', sym:`<polygon points="0,0 16,0 0,24" fill="#8b2635" opacity=".75"/>
-    <polygon points="18,3 24,12 18,21 12,12" fill="none" stroke="#f5d061" stroke-width="1.5"/>
-    <line x1="18" y1="3" x2="18" y2="21" stroke="#f5d061" stroke-width="1.1"/>
-    <line x1="12" y1="12" x2="24" y2="12" stroke="#f5d061" stroke-width="1.1"/>
-    <circle cx="7" cy="6.5" r="2" fill="#fde68a"/>`},
-  // 1 灣仔: HKCEC winged roof + golden star
-  {bg:'#5b1929', acc:'#c9962b', sym:`<rect x="0" y="17" width="36" height="7" fill="#1d3557"/>
-    <path d="M4,16 Q11,9 18,13 Q25,9 32,16 L29,17 Q23,12.5 18,15.5 Q13,12.5 7,17 Z" fill="#f8fafc"/>
-    <polygon points="18,3.5 19.4,6.8 23,7.1 20.2,9.3 21.1,12.8 18,10.9 14.9,12.8 15.8,9.3 13,7.1 16.6,6.8" fill="#f5d061"/>`},
-  // 2 東區: Island Eastern Corridor arch + twin harbour towers
-  {bg:'#123c4a', acc:'#d49b35', sym:`<rect x="0" y="18" width="36" height="6" fill="#0b2230"/>
-    <rect x="11" y="5" width="4.2" height="13" fill="#f5d061"/>
-    <rect x="20.8" y="3.5" width="4.2" height="14.5" fill="#f8fafc"/>
-    <path d="M4,18 Q18,11 32,18" fill="none" stroke="#f5d061" stroke-width="1.8"/>`},
-  // 3 南區: Aberdeen harbour junk sail + sea waves
-  {bg:'#0f3156', acc:'#38bdf8', sym:`<path d="M0,18 Q6,15.5 12,18 T24,18 T36,18 L36,24 L0,24 Z" fill="#1d5b8c"/>
-    <path d="M18,4 L18,17 M18,4 Q27,8 25,15.5 L18,15.5 Z" fill="#f5d061" stroke="#f5d061" stroke-width=".8" stroke-linejoin="round"/>
-    <path d="M16.5,5.5 Q10,9.5 11.5,15.5 L16.5,15.5 Z" fill="#f8fafc"/>`},
-  // 4 油尖旺: TST Clock Tower spire + crimson-violet saltire
-  {bg:'#3b1840', acc:'#b91c1c', sym:`<polygon points="0,0 36,24 36,19 7,0" fill="#991b1b" opacity=".7"/>
-    <polygon points="36,0 0,24 0,19 29,0" fill="#991b1b" opacity=".7"/>
-    <polygon points="18,3 20.5,8 15.5,8" fill="#f5d061"/>
-    <rect x="15.5" y="8" width="5" height="12.5" fill="#f8fafc"/>
-    <circle cx="18" cy="11.5" r="1.5" fill="#3b1840"/>`},
-  // 5 深水埗: Slate & ochre chevron + industrial gear diamond
-  {bg:'#263344', acc:'#c27828', sym:`<polygon points="0,0 13,12 0,24" fill="#c27828"/>
-    <circle cx="22" cy="12" r="5.5" fill="none" stroke="#f5d061" stroke-width="2" stroke-dasharray="2.4 1.5"/>
-    <circle cx="22" cy="12" r="2.3" fill="#f8fafc"/>`},
-  // 6 九龍城: Kai Tak diagonal runway + winged drone/chevron
-  {bg:'#1b365d', acc:'#d97706', sym:`<polygon points="0,24 26,0 36,0 10,24" fill="#d97706" opacity=".82"/>
-    <polygon points="18,5 28,16 18,13 8,16" fill="#f8fafc" stroke="#102038" stroke-width=".7"/>`},
-  // 7 黃大仙: Vermilion field + Lion Rock ridge & gold temple eaves
-  {bg:'#6e1b1b', acc:'#eab308', sym:`<path d="M3,19 L9,11 L13,12 L17,7 L24,8.5 L27,12 L33,19 Z" fill="#c9962b" opacity=".55"/>
-    <path d="M8,13.5 Q18,9.5 28,13.5 L25.5,15 Q18,12.2 10.5,15 Z" fill="#fde047"/>
-    <rect x="12.5" y="15" width="11" height="5" fill="#f8fafc"/>
-    <rect x="16.5" y="16.2" width="3" height="3.8" fill="#6e1b1b"/>`},
-  // 8 觀塘: Industrial steel-teal + sawtooth factory & cross-harbour span
-  {bg:'#193744', acc:'#d9822b', sym:`<rect x="0" y="0" width="36" height="8" fill="#254e60"/>
-    <polygon points="5,19 5,11 11,15 11,11 17,15 17,11 23,15 23,19" fill="#f5d061"/>
-    <path d="M23,16 Q28,10 33,16" fill="none" stroke="#f8fafc" stroke-width="1.8"/>`},
-  // 9 葵青: Tsing Ma suspension bridge towers + maritime indigo
-  {bg:'#17284a', acc:'#0284c7', sym:`<rect x="0" y="17.5" width="36" height="6.5" fill="#0369a1"/>
-    <path d="M11,6 L11,18 M25,6 L25,18 M3,15 L33,15" stroke="#f8fafc" stroke-width="1.8"/>
-    <path d="M3,14 Q11,7 18,13.5 Q25,7 33,14" fill="none" stroke="#f5d061" stroke-width="1.4"/>`},
-  // 10 荃灣: Tai Mo Shan twin mountain peak + summit radar dome
-  {bg:'#173d2e', acc:'#6ee7b7', sym:`<polygon points="2,21 13,9 20,16 26,11 34,21" fill="#2b6cb0" opacity=".45"/>
-    <polygon points="5,21 17,7.5 29,21" fill="#3f855a" stroke="#f8fafc" stroke-width="1.2"/>
-    <circle cx="17" cy="5.5" r="2" fill="#fde68a"/>`},
-  // 11 屯門: Castle Peak + high-voltage power hub lightning bolt
-  {bg:'#3b2e16', acc:'#eab308', sym:`<polygon points="0,0 14,0 8,24 0,24" fill="#1e293b"/>
-    <polygon points="20,3.5 13.5,12.5 18.5,12.5 15.5,20.5 24.5,10.5 19.2,10.5" fill="#fde047"/>`},
-  // 12 元朗: Golden-emerald northwest plain + walled village gatehouse
-  {bg:'#284726', acc:'#ca8a04', sym:`<rect x="0" y="0" width="36" height="9" fill="#854d0e"/>
-    <circle cx="28" cy="5" r="2.4" fill="#fef08a"/>
-    <path d="M8,19 L8,11 L12,11 L12,13 L16,13 L16,10 L20,10 L20,13 L24,13 L24,11 L28,11 L28,19 Z" fill="#f8fafc"/>
-    <path d="M15.5,19 L15.5,15 A2.5,2.5 0 0,1 20.5,15 L20.5,19 Z" fill="#284726"/>`},
-  // 13 北區: Frontier pine + Shenzhen River meander & Muk Wu water drop
-  {bg:'#133b35', acc:'#0ea5e9', sym:`<path d="M0,7 Q9,3.5 18,7 T36,7" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
-    <path d="M18,9.5 C18,9.5 23,14.8 23,17.5 A5,5 0 0,1 13,17.5 C13,14.8 18,9.5 18,9.5 Z" fill="#bae6fd" stroke="#f8fafc" stroke-width="1"/>`},
-  // 14 大埔: Plover Cove reservoir dam + turquoise Tolo bay
-  {bg:'#0f3c4c', acc:'#2dd4bf', sym:`<polygon points="0,15 36,9 36,24 0,24" fill="#0d6e82"/>
-    <line x1="4" y1="14.5" x2="32" y2="9.8" stroke="#f5d061" stroke-width="2.2"/>
-    <path d="M13,5 C13,5 16.5,8.8 16.5,10.8 A3.5,3.5 0 0,1 9.5,10.8 C9.5,8.8 13,5 13,5 Z" fill="#e0f2fe"/>`},
-  // 15 沙田: Shing Mun River twin arches + citadel spire
-  {bg:'#4a1d35', acc:'#38bdf8', sym:`<rect x="0" y="15" width="36" height="4" fill="#0284c7"/>
-    <path d="M6,15 Q12,10 18,15 Q24,10 30,15" fill="none" stroke="#f5d061" stroke-width="2"/>
-    <polygon points="18,3.5 21.5,10.5 14.5,10.5" fill="#f8fafc"/>`},
-  // 16 西貢: High Island hexagonal volcanic columns + water reservoir droplet
-  {bg:'#114237', acc:'#38bdf8', sym:`<rect x="6" y="10" width="3.5" height="10" fill="#f5d061"/>
-    <rect x="10.8" y="7" width="3.5" height="13" fill="#fde68a"/>
-    <rect x="15.6" y="9" width="3.5" height="11" fill="#f5d061"/>
-    <path d="M26.5,6.5 C26.5,6.5 31,11.5 31,14.2 A4.5,4.5 0 0,1 22,14.2 C22,11.5 26.5,6.5 26.5,6.5 Z" fill="#7dd3fc" stroke="#f8fafc" stroke-width=".9"/>`},
-  // 17 離島: Lantau twin peaks + Lamma power lightning + maritime compass
-  {bg:'#102544', acc:'#eab308', sym:`<polygon points="2,20 11,9 18,16 24,11 34,20" fill="#1e4976"/>
-    <polygon points="11,4 7.5,10.5 10.8,10.5 9,15.5 14.5,9 11.2,9" fill="#fde047"/>
-    <polygon points="26,4.5 27.3,7.7 30.5,9 27.3,10.3 26,13.5 24.7,10.3 21.5,9 24.7,7.7" fill="#f8fafc"/>`}
+  // 0 中西區: Crimson-red palette + gold Nordic cross + Bauhinia/diamond star canton
+  {bg:'#6e1b24', acc:'#f5d061', sym:`
+    <rect x="0" y="9.4" width="36" height="5.2" fill="#9b2231"/>
+    <rect x="9.4" y="0" width="5.2" height="24" fill="#9b2231"/>
+    <rect x="0" y="10.6" width="36" height="2.8" fill="#f5d061"/>
+    <rect x="10.6" y="0" width="2.8" height="24" fill="#f5d061"/>
+    <polygon points="24.5,4.2 28.4,12 24.5,19.8 20.6,12" fill="#0f172a" stroke="#f5d061" stroke-width="1.1"/>
+    <circle cx="24.5" cy="12" r="2.2" fill="#fef08a"/>
+    <polygon points="5.3,3.2 6,5.2 8.1,5.3 6.4,6.5 7,8.5 5.3,7.3 3.6,8.5 4.2,6.5 2.5,5.3 4.6,5.2" fill="#fef08a"/>`},
+  // 1 灣仔: Emerald-teal tricolor + white/gold center band + winged Bauhinia star
+  {bg:'#124f3c', acc:'#f5d061', sym:`
+    <rect x="11.5" y="0" width="13" height="24" fill="#f1f5f9"/>
+    <rect x="24.5" y="0" width="11.5" height="24" fill="#0f3c42"/>
+    <rect x="10.8" y="0" width="1.1" height="24" fill="#d4af37"/>
+    <rect x="24.1" y="0" width="1.1" height="24" fill="#d4af37"/>
+    <path d="M12.5,16.8 Q15.4,12 18,14.5 Q20.6,12 23.5,16.8 L22,18 Q19.8,15 18,16.7 Q16.2,15 14,18 Z" fill="#0f3c42"/>
+    <polygon points="18,4.6 19.2,7.5 22.3,7.7 19.9,9.6 20.6,12.6 18,10.9 15.4,12.6 16.1,9.6 13.7,7.7 16.8,7.5" fill="#d4af37" stroke="#78350f" stroke-width="0.45"/>`},
+  // 2 東區: Violet-indigo + gold hoist chevron + twin harbour towers & wave
+  {bg:'#332059', acc:'#f5d061', sym:`
+    <polygon points="0,0 14,12 0,24" fill="#4f2d80"/>
+    <polyline points="0,0 14,12 0,24" fill="none" stroke="#f5d061" stroke-width="1.9"/>
+    <path d="M0,18.2 Q6,16 12,18.2 T24,18.2 T36,18.2 L36,24 L0,24 Z" fill="#1e1b4b"/>
+    <rect x="18" y="6.2" width="4" height="11.2" fill="#f5d061"/>
+    <rect x="24.6" y="4.2" width="4.2" height="13.2" fill="#f8fafc"/>
+    <path d="M14.5,17.2 Q23.2,11.6 32.5,17.2" fill="none" stroke="#f5d061" stroke-width="1.6"/>`},
+  // 3 南區: Olive-gold & deep ocean + sculpted 3-crest harbour waves + junk sail
+  {bg:'#2c3d19', acc:'#38bdf8', sym:`
+    <rect x="0" y="13.5" width="36" height="10.5" fill="#0c3a5e"/>
+    <path d="M0,15.5 Q4.5,12.8 9,15.5 T18,15.5 T27,15.5 T36,15.5" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+    <path d="M0,19.2 Q4.5,16.5 9,19.2 T18,19.2 T27,19.2 T36,19.2" fill="none" stroke="#bae6fd" stroke-width="1.15"/>
+    <path d="M18,3.6 L18,14.8 M18.6,4 Q26.4,7.6 24.4,13.6 L18.6,13.6 Z" fill="#f5d061" stroke="#422006" stroke-width="0.5"/>
+    <path d="M17.2,5.5 Q11.5,8.6 12.8,13.6 L17.2,13.6 Z" fill="#f8fafc"/>`},
+  // 4 油尖旺: Royal harbour blue + white/gold St. Andrew saltire + TST clock tower spire
+  {bg:'#12335a', acc:'#f5d061', sym:`
+    <polygon points="0,0 5,0 36,20.5 36,24 31,24 0,3.5" fill="#f8fafc" opacity="0.92"/>
+    <polygon points="36,0 31,0 0,20.5 0,24 5,24 36,3.5" fill="#f8fafc" opacity="0.92"/>
+    <polygon points="0,0 2.7,0 36,22 36,24 33.3,24 0,2" fill="#d4af37"/>
+    <polygon points="36,0 33.3,0 0,22 0,24 2.7,24 36,2" fill="#d4af37"/>
+    <rect x="15.3" y="8" width="5.4" height="12.5" fill="#1e293b" stroke="#f5d061" stroke-width="0.9"/>
+    <polygon points="18,3 21.1,8 14.9,8" fill="#f5d061"/>
+    <circle cx="18" cy="11.8" r="1.65" fill="#fef08a"/>`},
+  // 5 深水埗: Garnet-crimson + slate hoist chevron + 8-point industrial fortress star
+  {bg:'#5c192b', acc:'#f5d061', sym:`
+    <polygon points="0,0 13.5,12 0,24" fill="#253345"/>
+    <polyline points="0,0 13.5,12 0,24" fill="none" stroke="#e2e8f0" stroke-width="1.3"/>
+    <polygon points="23.5,5.2 25.1,8.8 29,8.1 26.8,11.3 30.3,12 26.8,12.7 29,15.9 25.1,15.2 23.5,18.8 21.9,15.2 18,15.9 20.2,12.7 16.7,12 20.2,11.3 18,8.1 21.9,8.8" fill="#f5d061" stroke="#451a03" stroke-width="0.5"/>
+    <circle cx="23.5" cy="12" r="2.2" fill="#f8fafc"/>`},
+  // 6 九龍城: Tactical green + gold diagonal aviation sash + winged shield
+  {bg:'#184725', acc:'#f5d061', sym:`
+    <polygon points="0,24 23,0 36,0 13,24" fill="#ca8a04" opacity="0.88"/>
+    <polygon points="4.5,24 27.5,0 31.5,0 8.5,24" fill="#111827" opacity="0.72"/>
+    <path d="M18,4.6 L23.4,7 v4.4 c0,3.8-2.4,6.4-5.4,7.6 c-3-1.2-5.4-3.8-5.4-7.6 V7 Z" fill="#14532d" stroke="#fef08a" stroke-width="1.2"/>
+    <polygon points="18,7.4 25.8,13.6 18,11.8 10.2,13.6" fill="#f8fafc"/>`},
+  // 7 黃大仙: Indigo-violet + Lion Rock mountain ridge + golden fortress crown star
+  {bg:'#2f1f5e', acc:'#facc15', sym:`
+    <path d="M0,24 L0,16.5 L7.5,10.5 L12.5,12.2 L17.6,7.2 L23.2,8.4 L28,12.8 L36,16.2 L36,24 Z" fill="#4c338f" stroke="#c4b5fd" stroke-width="0.8"/>
+    <rect x="12.2" y="15.2" width="11.6" height="5.2" fill="#f8fafc" stroke="#1e1b4b" stroke-width="0.7"/>
+    <path d="M9.6,15.2 Q18,11.8 26.4,15.2 Z" fill="#facc15"/>
+    <rect x="16.4" y="16.8" width="3.2" height="3.6" fill="#2f1f5e"/>
+    <polygon points="29.5,3.2 30.3,5.2 32.5,5.3 30.8,6.6 31.3,8.7 29.5,7.4 27.7,8.7 28.2,6.6 26.5,5.3 28.7,5.2" fill="#fde047"/>`},
+  // 8 觀塘: Amber-ochre & gunmetal vertical tricolor + industrial sawtooth & harbour span
+  {bg:'#8f6214', acc:'#f5d061', sym:`
+    <rect x="0" y="0" width="10" height="24" fill="#1f2937"/>
+    <rect x="26" y="0" width="10" height="24" fill="#1f2937"/>
+    <rect x="9.6" y="0" width="0.9" height="24" fill="#facc15"/>
+    <rect x="25.5" y="0" width="0.9" height="24" fill="#facc15"/>
+    <polygon points="5,18.5 5,10.8 10.6,14.5 10.6,10.8 16.2,14.5 16.2,10.8 21.8,14.5 21.8,18.5" fill="#fef08a"/>
+    <path d="M21.8,16 Q26.8,10.2 31.8,16" fill="none" stroke="#f8fafc" stroke-width="1.8"/>`},
+  // 9 葵青: Steel-cyan + maritime horizontal cross + Tsing Ma suspension cables
+  {bg:'#0f3c4c', acc:'#38bdf8', sym:`
+    <rect x="0" y="16.5" width="36" height="7.5" fill="#0c4a6e"/>
+    <rect x="0" y="9.8" width="36" height="3.2" fill="#1e293b"/>
+    <rect x="11.2" y="0" width="3.2" height="17" fill="#1e293b"/>
+    <path d="M8.5,6.2 L8.5,17 M27.5,6.2 L27.5,17 M2.5,14.6 L33.5,14.6" stroke="#f8fafc" stroke-width="1.65"/>
+    <path d="M2.5,13.6 Q8.5,7.2 18,12.8 Q27.5,7.2 33.5,13.6" fill="none" stroke="#f5d061" stroke-width="1.35"/>`},
+  // 10 荃灣: Magenta-plum + twin Tai Mo Shan peaks + summit radar star shield
+  {bg:'#521b3d', acc:'#f5d061', sym:`
+    <polygon points="2,21.5 12.6,8.2 19.6,15.2 25.4,9.8 34,21.5" fill="#702854" stroke="#fbcfe8" stroke-width="0.9"/>
+    <polygon points="6.2,21.5 18,7.4 29.8,21.5" fill="#3b152c" stroke="#f8fafc" stroke-width="1.15"/>
+    <polygon points="15.2,10.7 18,7.4 20.8,10.7 18,9.8" fill="#f8fafc"/>
+    <path d="M18,2.2 L20.6,3.4 v2.4 c0,1.6-1.1,2.6-2.6,3.2 c-1.5-.6-2.6-1.6-2.6-3.2 V3.4 Z" fill="#facc15" stroke="#451a03" stroke-width="0.5"/>`},
+  // 11 屯門: Forest green + dark gunmetal canton + Castle Peak high-voltage lightning shield
+  {bg:'#1c421e', acc:'#facc15', sym:`
+    <rect x="0" y="0" width="15" height="24" fill="#1e293b"/>
+    <line x1="15" y1="0" x2="15" y2="24" stroke="#facc15" stroke-width="1.2"/>
+    <polygon points="7.5,5.2 12.4,17.2 2.6,17.2" fill="#334155" stroke="#86efac" stroke-width="0.9"/>
+    <path d="M25.5,3.8 L31.2,6.2 v5.2 c0,4.2-2.5,7.2-5.7,8.8 c-3.2-1.6-5.7-4.6-5.7-8.8 V6.2 Z" fill="#0f172a" stroke="#facc15" stroke-width="1.15"/>
+    <polygon points="26.5,6.2 22.2,12.2 25.4,12.2 23.9,17.4 29.1,10.9 25.7,10.9" fill="#fde047"/>`},
+  // 12 元朗: Cobalt-violet & ochre bicolor + walled-village fortress battlement + sun
+  {bg:'#242159', acc:'#eab308', sym:`
+    <rect x="0" y="0" width="36" height="9.2" fill="#7c5611"/>
+    <rect x="0" y="8.8" width="36" height="1.2" fill="#facc15"/>
+    <circle cx="28.5" cy="4.6" r="2.5" fill="#fef08a"/>
+    <path d="M7.5,19.8 L7.5,11.6 L11.5,11.6 L11.5,13.6 L15.5,13.6 L15.5,10.8 L20.5,10.8 L20.5,13.6 L24.5,13.6 L24.5,11.6 L28.5,11.6 L28.5,19.8 Z" fill="#f8fafc" stroke="#1e1b4b" stroke-width="0.7"/>
+    <path d="M15.4,19.8 L15.4,15.6 A2.6,2.6 0 0,1 20.6,15.6 L20.6,19.8 Z" fill="#242159"/>`},
+  // 13 北區: Terracotta-rust + electric-cyan winding Shenzhen River + Muk Wu water droplet shield
+  {bg:'#5e2918', acc:'#38bdf8', sym:`
+    <path d="M0,6.8 Q6,3.4 12,6.8 T24,6.8 T36,6.8" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M0,6.8 Q6,3.4 12,6.8 T24,6.8 T36,6.8" fill="none" stroke="#e0f2fe" stroke-width="0.8"/>
+    <path d="M18,9.8 L24,12.2 v4.2 c0,3.2-2.6,5.2-6,6.2 c-3.4-1-6-3-6-6.2 v-4.2 Z" fill="#082f49" stroke="#f5d061" stroke-width="1"/>
+    <path d="M18,11.5 C18,11.5 21.4,15.3 21.4,17.2 A3.4,3.4 0 0,1 14.6,17.2 C14.6,15.3 18,11.5 18,11.5 Z" fill="#7dd3fc"/>`},
+  // 14 大埔: Jade-teal + coastal dam diagonal + turquoise reservoir droplet
+  {bg:'#0f4740', acc:'#2dd4bf', sym:`
+    <polygon points="0,16.5 36,8 36,24 0,24" fill="#0e5b6e"/>
+    <line x1="2" y1="16" x2="34" y2="8.5" stroke="#f5d061" stroke-width="2.3"/>
+    <line x1="2" y1="14.4" x2="34" y2="6.9" stroke="#0f172a" stroke-width="0.7"/>
+    <path d="M11.6,3.6 C11.6,3.6 15.6,8 15.6,10.2 A4,4 0 0,1 7.6,10.2 C7.6,8 11.6,3.6 11.6,3.6 Z" fill="#bae6fd" stroke="#082f49" stroke-width="0.7"/>
+    <polygon points="27,15.2 27.9,17.2 30.1,17.3 28.4,18.6 28.9,20.7 27,19.4 25.1,20.7 25.6,18.6 23.9,17.3 26.1,17.2" fill="#fde047"/>`},
+  // 15 沙田: Amethyst-magenta + Shing Mun sky-blue band + golden twin bridge arches & star
+  {bg:'#4d1d48', acc:'#38bdf8', sym:`
+    <rect x="0" y="14.4" width="36" height="4.4" fill="#0284c7"/>
+    <rect x="0" y="14" width="36" height="0.8" fill="#bae6fd"/>
+    <path d="M5,14.5 Q11.5,9.2 18,14.5 Q24.5,9.2 31,14.5" fill="none" stroke="#f5d061" stroke-width="2"/>
+    <polygon points="18,3.2 21.8,9.8 14.2,9.8" fill="#f8fafc" stroke="#4d1d48" stroke-width="0.6"/>
+    <circle cx="18" cy="7.6" r="1.2" fill="#f5d061"/>`},
+  // 16 西貢: Moss-lime + 3 vertical basalt column stripes + harbour wave & hydro droplet
+  {bg:'#294a17', acc:'#38bdf8', sym:`
+    <rect x="5.2" y="7.5" width="3.8" height="11.5" fill="#f5d061" stroke="#422006" stroke-width="0.5"/>
+    <rect x="10.4" y="4.8" width="3.8" height="14.2" fill="#fde68a" stroke="#422006" stroke-width="0.5"/>
+    <rect x="15.6" y="6.8" width="3.8" height="12.2" fill="#f5d061" stroke="#422006" stroke-width="0.5"/>
+    <path d="M0,19.4 Q6,17.2 12,19.4 T24,19.4 T36,19.4 L36,24 L0,24 Z" fill="#0c4a6e"/>
+    <path d="M27.4,5.6 C27.4,5.6 31.8,10.6 31.8,13.2 A4.4,4.4 0 0,1 23,13.2 C23,10.6 27.4,5.6 27.4,5.6 Z" fill="#7dd3fc" stroke="#f8fafc" stroke-width="0.8"/>`},
+  // 17 離島: Deep ocean blue + maritime saltire + twin peaks, lightning & compass star
+  {bg:'#102854', acc:'#eab308', sym:`
+    <polygon points="0,0 4.5,0 36,20.8 36,24 31.5,24 0,3.2" fill="#1e4976" opacity="0.85"/>
+    <polygon points="36,0 31.5,0 0,20.8 0,24 4.5,24 36,3.2" fill="#1e4976" opacity="0.85"/>
+    <polygon points="2,20.8 11.4,9.8 18,16.2 24.4,11 34,20.8" fill="#1d4ed8" opacity="0.55"/>
+    <polygon points="10.8,3.6 7.4,10.2 10.6,10.2 8.8,15.4 14.4,8.7 11.1,8.7" fill="#fde047" stroke="#451a03" stroke-width="0.45"/>
+    <polygon points="26.4,4.2 27.6,7.4 30.8,8.6 27.6,9.8 26.4,13 25.2,9.8 22,8.6 25.2,7.4" fill="#f8fafc"/>`}
 ];
 
 function flagSVG(fid, cls='aoc-flag'){
@@ -2514,13 +2682,17 @@ function flagSVG(fid, cls='aoc-flag'){
   const c = (typeof COLORS !== 'undefined' && COLORS[fid]) ? COLORS[fid] : F.acc;
   return `<svg class="${cls}" viewBox="0 0 36 24" aria-hidden="true" focusable="false">`+
     `<rect width="36" height="24" rx="2" fill="${F.bg}"/>`+
-    `<rect x="0" y="0" width="3.4" height="24" fill="${c}"/>`+
+    `<rect x="0" y="0" width="3.1" height="24" fill="${c}"/>`+
     F.sym+
     `<polygon points="0,0 36,0 0,24" fill="rgba(255,255,255,0.09)"/>`+
     `<polygon points="36,0 36,24 0,24" fill="rgba(0,0,0,0.17)"/>`+
     `<rect x="0.6" y="0.6" width="34.8" height="22.8" rx="1.6" fill="none" stroke="#d4af37" stroke-opacity="0.72" stroke-width="1.1"/>`+
     `<rect x="1.6" y="1.6" width="32.8" height="20.8" rx="1" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.6"/>`+
   `</svg>`;
+}
+
+function miniFlagSVG(fid){
+  return flagSVG(fid, 'nc-flag');
 }
 
 // ================== NATO APP-6 & MILITARY TACTICAL SVG ICONOGRAPHY ==================
@@ -2550,7 +2722,6 @@ function natoUnitSVG(type, cls='nato-sym') {
   } else if (type === 'drone') {
     inner = '<path d="M3.5 11.2L12 4.5l8.5 6.7-3.4-0.6L12 7.8l-5.1 2.8z" fill="currentColor"/><circle cx="12" cy="11.3" r="1.3" fill="currentColor"/>';
   } else {
-    // Classic NATO infantry crossed diagonals
     inner = '<line x1="1.6" y1="1.6" x2="22.4" y2="14.4" stroke="currentColor" stroke-width="1.35"/><line x1="22.4" y1="1.6" x2="1.6" y2="14.4" stroke="currentColor" stroke-width="1.35"/>';
   }
   return `<svg class="${cls}" viewBox="0 0 24 16" aria-hidden="true" focusable="false">${frame}${inner}</svg>`;
@@ -2607,6 +2778,57 @@ function railTrainSVG(cls='rail-ico') {
     `<rect x="4.6" y="4.4" width="10.8" height="3.2" rx="0.6" fill="currentColor"/>` +
     `<circle cx="6.2" cy="9.6" r="1.05" fill="currentColor"/><circle cx="13.8" cy="9.6" r="1.05" fill="currentColor"/>` +
     `<path d="M4.2 14.5l2.2-2.6M15.8 14.5l-2.2-2.6M3 14.6h14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>` +
+  `</svg>`;
+}
+
+// Live Real-Time Supply Train Sprite (Civilian or Armored Gunmetal+Gold) facing right (+X)
+function supplyTrainSpriteSVG(fid, isArmored) {
+  const c = (typeof COLORS !== 'undefined' && COLORS[fid]) ? COLORS[fid] : '#eab308';
+  if (isArmored) {
+    return `<svg class="train-svg armored" viewBox="0 0 42 14" aria-hidden="true" focusable="false">` +
+      `<rect x="1.5" y="3.2" width="11" height="7.6" rx="1" fill="#1e293b" stroke="#facc15" stroke-width="0.95"/>` +
+      `<rect x="3" y="4.8" width="8" height="4.4" fill="#334155" stroke="#94a3b8" stroke-width="0.5"/>` +
+      `<line x1="12.5" y1="7" x2="14.5" y2="7" stroke="#facc15" stroke-width="1.4"/>` +
+      `<rect x="14.5" y="3.2" width="11" height="7.6" rx="1" fill="#1e293b" stroke="#facc15" stroke-width="0.95"/>` +
+      `<rect x="16" y="5" width="8" height="4" fill="${c}" opacity="0.72"/>` +
+      `<line x1="25.5" y1="7" x2="27.5" y2="7" stroke="#facc15" stroke-width="1.4"/>` +
+      `<polygon points="27.5,2.6 38.2,2.6 41,7 38.2,11.4 27.5,11.4" fill="#0f172a" stroke="#facc15" stroke-width="1"/>` +
+      `<rect x="29.5" y="4.6" width="5.6" height="4.8" rx="0.8" fill="#475569" stroke="#facc15" stroke-width="0.6"/>` +
+      `<circle cx="32.3" cy="7" r="1.2" fill="#facc15"/>` +
+      `<circle cx="39.8" cy="7" r="1.35" fill="#fef08a"/>` +
+    `</svg>`;
+  }
+  return `<svg class="train-svg" viewBox="0 0 42 14" aria-hidden="true" focusable="false">` +
+    `<rect x="1.5" y="3.8" width="10.8" height="6.4" rx="1" fill="#1e293b" stroke="#cbd5e1" stroke-width="0.75"/>` +
+    `<rect x="2.8" y="5.1" width="8.2" height="3.8" fill="${c}" opacity="0.85"/>` +
+    `<line x1="12.3" y1="7" x2="14.3" y2="7" stroke="#94a3b8" stroke-width="1.2"/>` +
+    `<rect x="14.3" y="3.8" width="10.8" height="6.4" rx="1" fill="#1e293b" stroke="#cbd5e1" stroke-width="0.75"/>` +
+    `<rect x="15.6" y="5.1" width="8.2" height="3.8" fill="${c}" opacity="0.85"/>` +
+    `<line x1="25.1" y1="7" x2="27.1" y2="7" stroke="#94a3b8" stroke-width="1.2"/>` +
+    `<polygon points="27.1,3 37.8,3 40.6,7 37.8,11 27.1,11" fill="#0f172a" stroke="#e2e8f0" stroke-width="0.85"/>` +
+    `<rect x="29" y="4.5" width="4.4" height="5" fill="${c}"/>` +
+    `<rect x="34.8" y="4.9" width="2.6" height="4.2" rx="0.5" fill="#93c5fd"/>` +
+    `<circle cx="39.4" cy="7" r="1.2" fill="#fef08a"/>` +
+  `</svg>`;
+}
+
+// High-Speed Troop Express Train Sprite (silver-blue streamlined carriages + mini faction crest) facing right (+X)
+function troopExpressSpriteSVG(fid, isArmored) {
+  const c = (typeof COLORS !== 'undefined' && COLORS[fid]) ? COLORS[fid] : '#60a5fa';
+  const F = FACTION_FLAGS[fid] || FACTION_FLAGS[0];
+  const trim = isArmored ? '#facc15' : '#93c5fd';
+  return `<svg class="express-svg" viewBox="0 0 48 16" aria-hidden="true" focusable="false">` +
+    `<rect x="1.5" y="3.5" width="13.5" height="9" rx="1.2" fill="#0f172a" stroke="${trim}" stroke-width="0.95"/>` +
+    `<rect x="3" y="5.2" width="10.5" height="2.4" fill="#bae6fd" opacity="0.85"/>` +
+    `<rect x="3" y="8.4" width="10.5" height="2.3" fill="${c}"/>` +
+    `<line x1="15" y1="8" x2="17" y2="8" stroke="${trim}" stroke-width="1.4"/>` +
+    `<rect x="17" y="3.5" width="13.5" height="9" rx="1.2" fill="#0f172a" stroke="${trim}" stroke-width="0.95"/>` +
+    `<rect x="18.6" y="4.9" width="10.2" height="6.2" rx="0.6" fill="${F.bg}" stroke="#facc15" stroke-width="0.6"/>` +
+    `<rect x="18.6" y="4.9" width="3.2" height="6.2" fill="${c}"/>` +
+    `<line x1="30.5" y1="8" x2="32.5" y2="8" stroke="${trim}" stroke-width="1.4"/>` +
+    `<path d="M32.5,3 L41.5,3 Q46,3.5 46.8,8 Q46,12.5 41.5,13 L32.5,13 Z" fill="#1e293b" stroke="${trim}" stroke-width="1"/>` +
+    `<rect x="34.5" y="5.2" width="5.5" height="5.6" rx="0.6" fill="#38bdf8" opacity="0.88"/>` +
+    `<circle cx="44.8" cy="8" r="1.5" fill="#fff7cc"/>` +
   `</svg>`;
 }
 
@@ -3043,11 +3265,12 @@ function buildMap(){
 
 const MAP=buildMap(), ADJ=MAP.adj;
 // ================== MULTI-WAYPOINT CURVED HONG KONG ROUTE CORRIDORS ==================
-// Centripetal Catmull-Rom spline smoothing so every highway, tunnel, ferry fairway,
-// Water pipeline, Power transmission line, Railway track, and Attack arrow bends
-// realistically around Hong Kong geography (zero 2-point straight lines).
+// Centripetal Catmull-Rom + Chaikin fallback + strict bidirectional monotonic/non-self-intersecting
+// sanitizer so every highway, tunnel, ferry fairway, Water pipeline, Power line, Railway track,
+// and Attack arrow bends naturally around Hong Kong geography (zero Z-kinks, loops, or straight cuts).
 
 const _routeCurveCache = new Map();
+const _ROUTE_KX = Math.cos(22.35 * Math.PI / 180);
 
 const ROUTE_WAYPOINTS = {
   // --- Cross-Harbour Tunnels & Harbour Fairways ---
@@ -3057,7 +3280,7 @@ const ROUTE_WAYPOINTS = {
 
   // --- Tsing Ma Bridge / Lantau Link & Tuen Mun–Chek Lap Kok Tunnel ---
   '23-49': [[22.351, 114.076], [22.351, 114.061], [22.341, 114.041], [22.331, 114.027], [22.302, 113.972]], // 青馬大橋→馬灣→汲水門→欣澳→北大嶼公路
-  '29-49': [[22.371, 113.964], [22.344, 113.956], [22.316, 113.950], [22.295, 113.945]], // 屯赤隧道→港珠澳口岸→機場南
+  '29-49': [[22.362, 113.962], [22.338, 113.958], [22.316, 113.952], [22.299, 113.944]], // 屯赤隧道→港珠澳口岸→機場南
 
   // --- Major Mountain & Cross-District Road Tunnels ---
   '14-44': [[22.346, 114.179], [22.361, 114.177]], // 獅子山隧道
@@ -3080,8 +3303,8 @@ const ROUTE_WAYPOINTS = {
 
   // --- Tuen Mun Road / Castle Peak Coastline (屯門公路) ---
   '28-30': [[22.384, 113.980], [22.374, 114.000]],
-  '26-30': [[22.362, 114.028], [22.362, 114.045]],
-  '24-26': [[22.369, 114.075], [22.370, 114.095]],
+  '26-30': [[22.362, 114.045], [22.367, 114.028]], // FIXED monotonic 深井→大欖 along Castle Peak coast
+  '24-26': [[22.366, 114.095], [22.364, 114.075]], // FIXED monotonic 荃灣→深井 along Tuen Mun Rd
   '27-28': [[22.394, 113.944], [22.402, 113.962]],
   '27-29': [[22.382, 113.938], [22.376, 113.950]],
   '27-32': [[22.415, 113.945], [22.444, 113.967]],
@@ -3095,20 +3318,20 @@ const ROUTE_WAYPOINTS = {
   '31-33': [[22.438, 114.051], [22.437, 114.068]],
   '31-34': [[22.458, 114.039], [22.479, 114.055]],
   '32-34': [[22.482, 114.026], [22.492, 114.049]],
-  '33-34': [[22.458, 114.079], [22.478, 114.075]],
+  '33-34': [[22.456, 114.088], [22.478, 114.084]], // 錦田→新田 curve around Kai Kung Leng west
   '33-37': [[22.460, 114.099], [22.485, 114.111]],
-  '33-38': [[22.461, 114.118], [22.480, 114.139]],
+  '33-38': [[22.456, 114.102], [22.477, 114.124]], // 錦田→粉嶺 curved via Fan Kam Rd
   '33-39': [[22.443, 114.118], [22.447, 114.142]],
   '34-37': [[22.501, 114.092], [22.503, 114.108]],
 
-  // --- North District, Muk Wu Water Conduit & Plover Cove Dam ---
-  '35-36': [[22.539, 114.198], [22.537, 114.218]],
-  '35-38': [[22.517, 114.205], [22.504, 114.181]],
+  // --- North District, Sha Tau Kok Rd, Muk Wu Conduit & Plover Cove Dam ---
+  '35-36': [[22.543, 114.212], [22.545, 114.184]], // FIXED non-looping smooth arc 沙頭角→木湖
+  '35-38': [[22.540, 114.212], [22.531, 114.194], [22.520, 114.176], [22.507, 114.160]], // Real Sha Tau Kok Rd (石涌凹→禾坑→馬尾下→龍躍頭)
   '35-40': [[22.514, 114.236], [22.499, 114.241]],
   '36-37': [[22.521, 114.139], [22.510, 114.130]],
-  '36-38': [[22.519, 114.158], [22.506, 114.159]], // 東江水木湖→粉嶺主輸水管
+  '36-38': [[22.523, 114.167], [22.507, 114.165]], // Ping Che valley curved Muk Wu→Fanling conduit
   '37-38': [[22.497, 114.139]],
-  '38-39': [[22.476, 114.159], [22.461, 114.162]], // 粉嶺公路→大埔
+  '38-39': [[22.477, 114.151], [22.460, 114.154]], // Fanling Hwy curving along Kau Lung Hang
   '38-40': [[22.489, 114.188], [22.488, 114.214]],
   '39-40': [[22.468, 114.205], [22.472, 114.230]], // 汀角路＋船灣淡水湖主壩
 
@@ -3160,7 +3383,7 @@ const ROUTE_WAYPOINTS = {
   '22-24': [[22.367, 114.123]],
   '24-25': [[22.389, 114.119]],
   '25-26': [[22.389, 114.088]],
-  '25-39': [[22.426, 114.142]], // 林錦公路
+  '25-39': [[22.426, 114.115], [22.442, 114.132], [22.449, 114.149]], // Real Lam Kam Rd (林錦公路)
   '25-44': [[22.393, 114.149]],
   '26-33': [[22.400, 114.069]],
 
@@ -3173,9 +3396,9 @@ const ROUTE_WAYPOINTS = {
   '2-7':   [[22.261, 114.158]],
   '3-4':   [[22.285, 114.199]], // 東區走廊
   '4-5':   [[22.286, 114.216]], // 東區走廊
-  '4-8':   [[22.270, 114.196]],
+  '4-8':   [[22.274, 114.205], [22.260, 114.197]], // Tai Hang Rd curved ridge
   '5-6':   [[22.272, 114.234]], // 柴灣道
-  '5-8':   [[22.263, 114.205]],
+  '5-8':   [[22.268, 114.217], [22.256, 114.201]], // Tai Tam Rd / Wong Nai Chung curve
   '5-9':   [[22.256, 114.228]], // 大潭道
   '6-9':   [[22.248, 114.239]], // 石澳道
   '7-8':   [[22.251, 114.163]], // 黃竹坑道
@@ -3183,81 +3406,166 @@ const ROUTE_WAYPOINTS = {
 
   // --- Outlying Island Curved Marine Channels & Submarine Cables ---
   '7-52':  [[22.244, 114.152], [22.233, 114.142], [22.226, 114.122]], // 香港仔↔南丫島 / 南丫電廠海底電纜
-  '0-53':  [[22.287, 114.156], [22.284, 114.115], [22.280, 114.055], [22.250, 114.042], [22.219, 114.031]], // 中環↔長洲航道
-  '0-51':  [[22.287, 114.156], [22.284, 114.112], [22.282, 114.072], [22.272, 114.032], [22.262, 114.003]], // 中環↔梅窩航道
+  '0-53':  [[22.285, 114.138], [22.283, 114.100], [22.275, 114.055], [22.248, 114.040], [22.222, 114.032]], // 中環↔長洲航道
+  '0-51':  [[22.285, 114.136], [22.283, 114.102], [22.278, 114.065], [22.268, 114.028]], // 中環↔梅窩航道
   '39-41': [[22.448, 114.205], [22.445, 114.236], [22.437, 114.265]], // 吐露港渡輪
   '51-53': [[22.246, 114.010], [22.228, 114.018]], // 芝麻灣航道
-  '52-53': [[22.208, 114.058], [22.211, 114.088]]  // 南丫西海峽
+  '52-53': [[22.219, 114.092], [22.219, 114.060]]  // FIXED gentle monotonic marine arc 南丫島→長洲
 };
 
+function _projT(p, A, B) {
+  const dx = (B[1] - A[1]) * _ROUTE_KX, dy = B[0] - A[0];
+  const len2 = dx * dx + dy * dy || 1e-12;
+  return (((p[1] - A[1]) * _ROUTE_KX) * dx + (p[0] - A[0]) * dy) / len2;
+}
+
+function sanitizeWaypoints(ptA, ptB, rawMid) {
+  if (!Array.isArray(rawMid) || !rawMid.length) return [];
+  let arr = rawMid.map(p => [p[0], p[1]]);
+  // Auto-reverse if waypoints run backward relative to A -> B
+  if (arr.length >= 2 && _projT(arr[0], ptA, ptB) > _projT(arr[arr.length - 1], ptA, ptB)) {
+    arr.reverse();
+  }
+  const out = [];
+  let prevT = 0.0;
+  for (const p of arr) {
+    const t = _projT(p, ptA, ptB);
+    if (t > 0.04 && t < 0.96 && t >= prevT + 0.04) {
+      out.push(p);
+      prevT = t;
+    }
+  }
+  return out;
+}
+
+function _segsIntersect(a, b, c, d) {
+  const ccw = (p1, p2, p3) => (p3[0] - p1[0]) * (p2[1] - p1[1]) > (p2[0] - p1[0]) * (p3[1] - p1[1]);
+  return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+}
+
+function isCurveMonotonicAndSimple(pts, ptA, ptB) {
+  if (!pts || pts.length < 3) return true;
+  let prevT = -0.02;
+  for (let i = 0; i < pts.length; i++) {
+    const t = _projT(pts[i], ptA, ptB);
+    if (t < prevT - 0.015) return false;
+    if (t > prevT) prevT = t;
+  }
+  const m = pts.length - 1;
+  for (let i = 0; i < m; i++) {
+    for (let j = i + 2; j < m; j++) {
+      if (_segsIntersect(pts[i], pts[i + 1], pts[j], pts[j + 1])) return false;
+    }
+  }
+  return true;
+}
+
+// Centripetal Catmull-Rom spline (alpha=0.5 prevents cusps & loop overshoot)
 function catmullRomSpline(ctrlPts, segsPerSpan) {
   const n = ctrlPts.length;
   if (n < 2) return ctrlPts.slice();
   const segs = segsPerSpan || 5;
+  const distPow = (p, q) => Math.max(1e-5, Math.pow(Math.hypot((q[1] - p[1]) * _ROUTE_KX, q[0] - p[0]), 0.5));
+  const lerpPt = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
   const out = [];
   for (let i = 0; i < n - 1; i++) {
-    const p0 = ctrlPts[Math.max(0, i - 1)];
-    const p1 = ctrlPts[i];
-    const p2 = ctrlPts[i + 1];
-    const p3 = ctrlPts[Math.min(n - 1, i + 2)];
+    const p1 = ctrlPts[i], p2 = ctrlPts[i + 1];
+    const p0 = i > 0 ? ctrlPts[i - 1] : [2 * p1[0] - p2[0], 2 * p1[1] - p2[1]];
+    const p3 = i < n - 2 ? ctrlPts[i + 2] : [2 * p2[0] - p1[0], 2 * p2[1] - p1[1]];
+    const t0 = 0;
+    const t1 = t0 + distPow(p0, p1);
+    const t2 = t1 + distPow(p1, p2);
+    const t3 = t2 + distPow(p2, p3);
     for (let s = 0; s < segs; s++) {
-      const t = s / segs, t2 = t * t, t3 = t2 * t;
-      const lat = 0.5 * (
-        (2 * p1[0]) +
-        (-p0[0] + p2[0]) * t +
-        (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 +
-        (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3
-      );
-      const lng = 0.5 * (
-        (2 * p1[1]) +
-        (-p0[1] + p2[1]) * t +
-        (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 +
-        (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3
-      );
-      out.push([lat, lng]);
+      const t = t1 + (t2 - t1) * (s / segs);
+      const A1 = lerpPt(p0, p1, (t - t0) / (t1 - t0));
+      const A2 = lerpPt(p1, p2, (t - t1) / (t2 - t1));
+      const A3 = lerpPt(p2, p3, (t - t2) / (t3 - t2));
+      const B1 = lerpPt(A1, A2, (t - t0) / (t2 - t0));
+      const B2 = lerpPt(A2, A3, (t - t1) / (t3 - t1));
+      const C  = lerpPt(B1, B2, (t - t1) / (t2 - t1));
+      out.push(C);
     }
   }
   out.push([ctrlPts[n - 1][0], ctrlPts[n - 1][1]]);
   return out;
 }
 
+// Variation-diminishing Chaikin corner-cutting fallback (guaranteed inside convex hull)
+function chaikinSmooth(ctrlPts, passes) {
+  let pts = ctrlPts.map(p => [p[0], p[1]]);
+  if (pts.length < 2) return pts;
+  const iters = passes || 3;
+  for (let k = 0; k < iters; k++) {
+    const next = [pts[0]];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      next.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]]);
+      next.push([0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]);
+    }
+    next.push(pts[pts.length - 1]);
+    pts = next;
+  }
+  return pts;
+}
+
 function _offsetCurvePts(pts, lateralOffset) {
   if (!lateralOffset || pts.length < 2) return pts;
-  const kx = Math.cos(22.35 * Math.PI / 180);
   const out = [];
   for (let i = 0; i < pts.length; i++) {
     const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(pts.length - 1, i + 1)];
-    const dLat = p1[0] - p0[0], dLng = (p1[1] - p0[1]) * kx;
+    const dLat = p1[0] - p0[0], dLng = (p1[1] - p0[1]) * _ROUTE_KX;
     const len = Math.hypot(dLng, dLat) || 1e-6;
-    const nLat = -dLng / len, nLng = (dLat / len) / kx;
+    const nLat = -dLng / len, nLng = (dLat / len) / _ROUTE_KX;
     out.push([pts[i][0] + nLat * lateralOffset, pts[i][1] + nLng * lateralOffset]);
   }
   return out;
 }
 
+function _buildCanonicalCurve(lo, hi) {
+  const A = DEFS[lo], B = DEFS[hi];
+  const ptA = [A.labelLat, A.labelLng], ptB = [B.labelLat, B.labelLng];
+  const ck = lo + '-' + hi;
+  let mid = sanitizeWaypoints(ptA, ptB, ROUTE_WAYPOINTS[ck]);
+  if (!mid.length) {
+    // Guaranteed gentle curved fallback (never a ruler-straight 2-point segment!)
+    const mx = (ptA[0] + ptB[0]) * 0.5, my = (ptA[1] + ptB[1]) * 0.5;
+    const dLat = ptB[0] - ptA[0], dLng = (ptB[1] - ptA[1]) * _ROUTE_KX;
+    const len = Math.hypot(dLat, dLng) || 0.01;
+    const bend = Math.min(0.010, Math.max(0.0024, len * 0.14));
+    mid = [[mx - (dLng / len) * bend, my + ((dLat / len) * bend) / _ROUTE_KX]];
+  }
+  const ctrl = [ptA].concat(mid, [ptB]);
+  const segs = ctrl.length >= 4 ? 4 : 6;
+  let smooth = catmullRomSpline(ctrl, segs);
+  if (!isCurveMonotonicAndSimple(smooth, ptA, ptB)) {
+    smooth = chaikinSmooth(ctrl, 3);
+  }
+  if (!isCurveMonotonicAndSimple(smooth, ptA, ptB)) {
+    // Ultimate safety fallback: gentle single-arc spline guaranteed monotonic & simple
+    const mx = (ptA[0] + ptB[0]) * 0.5, my = (ptA[1] + ptB[1]) * 0.5;
+    const dLat = ptB[0] - ptA[0], dLng = (ptB[1] - ptA[1]) * _ROUTE_KX;
+    const len = Math.hypot(dLat, dLng) || 0.01;
+    const bend = Math.min(0.008, Math.max(0.0022, len * 0.12));
+    smooth = chaikinSmooth([ptA, [mx - (dLng / len) * bend, my + ((dLat / len) * bend) / _ROUTE_KX], ptB], 3);
+  }
+  return smooth;
+}
+
 function _baseRouteCurve(fromId, toId) {
   const key = fromId + '>' + toId;
   if (_routeCurveCache.has(key)) return _routeCurveCache.get(key);
-  const A = DEFS[fromId], B = DEFS[toId];
   const lo = Math.min(fromId, toId), hi = Math.max(fromId, toId);
-  const rev = fromId > toId;
-  const ck = lo + '-' + hi;
-  let mid = ROUTE_WAYPOINTS[ck];
-  if (mid && mid.length) {
-    mid = rev ? mid.slice().reverse() : mid.slice();
-  } else {
-    // Guaranteed curved fallback (never a ruler-straight 2-point segment!)
-    const mx = (A.labelLat + B.labelLat) * 0.5, my = (A.labelLng + B.labelLng) * 0.5;
-    const dLat = B.labelLat - A.labelLat, dLng = B.labelLng - A.labelLng;
-    const len = Math.hypot(dLat, dLng) || 0.01;
-    const bend = Math.min(0.010, Math.max(0.0022, len * 0.16));
-    mid = [[mx - (dLng / len) * bend, my + (dLat / len) * bend]];
+  const canonKey = lo + '>' + hi;
+  let canon = _routeCurveCache.get(canonKey);
+  if (!canon) {
+    canon = _buildCanonicalCurve(lo, hi);
+    _routeCurveCache.set(canonKey, canon);
   }
-  const ctrl = [[A.labelLat, A.labelLng]].concat(mid, [[B.labelLat, B.labelLng]]);
-  const segs = ctrl.length >= 4 ? 4 : 6;
-  const smooth = catmullRomSpline(ctrl, segs);
-  _routeCurveCache.set(key, smooth);
-  return smooth;
+  if (fromId === lo) return canon;
+  const rev = canon.slice().reverse();
+  _routeCurveCache.set(key, rev);
+  return rev;
 }
 
 function getRouteCurve(fromId, toId, lateralOffset) {
@@ -3769,6 +4077,222 @@ function railPathBottleneck(path) {
   return minLv;
 }
 
+function findFriendlyPath(fromId, toId, fid) {
+  if (!G || fromId == null || toId == null || fromId === toId) return null;
+  const A = G.districts[fromId], B = G.districts[toId];
+  if (!A || !B || A.owner !== fid || B.owner !== fid) return null;
+  const prev = {};
+  const seen = new Set([fromId]);
+  const q = [fromId];
+  while (q.length) {
+    const cur = q.shift();
+    for (const nxt of ADJ[cur]) {
+      if (seen.has(nxt) || G.districts[nxt].owner !== fid) continue;
+      seen.add(nxt);
+      prev[nxt] = cur;
+      if (nxt === toId) {
+        const path = [toId];
+        let p = cur;
+        while (p !== undefined) { path.push(p); p = prev[p]; }
+        return path.reverse();
+      }
+      q.push(nxt);
+    }
+  }
+  return null;
+}
+
+function queueRailPath(fromId, toId, fid) {
+  const path = findFriendlyPath(fromId, toId, fid);
+  if (!path) return { ok: false, queued: 0, skipped: 0, path: null, msg: '兩地之間沒有相連的我方領地，無法鋪軌' };
+  if (path.length === 2) {
+    const r = queueRail(fromId, toId, fid);
+    return { ...r, queued: r.ok ? 1 : 0, skipped: r.ok ? 0 : 1, path };
+  }
+  let queued = 0, skipped = 0, totalCost = 0, stopReason = '';
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i], b = path[i + 1];
+    const r = getRail(a, b);
+    if (r && (r.level >= 1 || r.building || (r.repairDays && r.repairDays > 0.01))) {
+      skipped++;
+      continue;
+    }
+    const cost = railBuildCost(a, b, r);
+    const res = queueRail(a, b, fid);
+    if (!res.ok) {
+      stopReason = res.msg;
+      break;
+    }
+    queued++;
+    totalCost += cost;
+  }
+  if (queued === 0 && skipped === path.length - 1) {
+    return { ok: false, alreadyConnected: true, queued: 0, skipped, path, msg: '沿途鐵路皆已連通或施工中' };
+  }
+  if (queued === 0) {
+    return { ok: false, queued: 0, skipped, path, stopReason, msg: stopReason || '無法鋪設沿途鐵路' };
+  }
+  const routeNames = path.map(id => DEFS[id].short).join(' → ');
+  const tail = stopReason ? `（後續停於：${stopReason}）` : (skipped > 0 ? `（略過已建 ${skipped} 段）` : '');
+  return {
+    ok: true, queued, skipped, totalCost, path, stopReason,
+    msg: `已排入 ${queued} 段鐵路（${totalCost} 金）：${routeNames}${tail}`
+  };
+}
+
+function isRailStation(did, fid) {
+  if (!G || !G.rails || !ADJ[did]) return false;
+  return ADJ[did].some(n => {
+    const r = getRail(did, n);
+    return r && (fid == null || r.owner === fid) && (r.level >= 1 || r.building);
+  });
+}
+
+// ================== TRAIN FLEET POOL, ARMORED TRAINS & SHORTAGE SCALING ==================
+function ensureFactionTrains(F) {
+  if (!F) return { civ: 0, arm: 0 };
+  if (!F.trains || typeof F.trains !== 'object') F.trains = { civ: 0, arm: 0 };
+  if (typeof F.trains.civ !== 'number') F.trains.civ = 0;
+  if (typeof F.trains.arm !== 'number') F.trains.arm = 0;
+  if (!Array.isArray(F.trainQ)) F.trainQ = [];
+  if (typeof F.gotStarterTrains !== 'boolean') F.gotStarterTrains = false;
+  if (typeof F.trainAttrAcc !== 'number') F.trainAttrAcc = 0;
+  return F.trains;
+}
+
+function ownedTrainsOf(fid) {
+  const F = G && G.factions[fid];
+  if (!F) return 0;
+  const tr = ensureFactionTrains(F);
+  return Math.max(0, (tr.civ | 0) + (tr.arm | 0));
+}
+
+function activeTroopTrainsOf(fid) {
+  if (!G || !Array.isArray(G.marches)) return 0;
+  let cnt = 0;
+  for (const m of G.marches) if (m.owner === fid && m.isRail) cnt++;
+  return cnt;
+}
+
+function freeTrainsOf(fid) {
+  return Math.max(0, ownedTrainsOf(fid) - activeTroopTrainsOf(fid));
+}
+
+function factionRailStats(fid, topoOpt) {
+  const F = G && G.factions[fid];
+  if (!F) return { hasRail: false, segCount: 0, connectedHubs: 0, owned: 0, civ: 0, arm: 0, activeTroop: 0, free: 0, required: 0, ratio: 1 };
+  const tr = ensureFactionTrains(F);
+  let segCount = 0;
+  if (G.rails) {
+    for (const k of Object.keys(G.rails)) {
+      if (isRailOperational(G.rails[k], fid)) segCount++;
+    }
+  }
+  const activeTroop = activeTroopTrainsOf(fid);
+  const owned = Math.max(0, (tr.civ | 0) + (tr.arm | 0));
+  const free = Math.max(0, owned - activeTroop);
+  if (segCount === 0) {
+    return { hasRail: false, segCount: 0, connectedHubs: 0, owned, civ: tr.civ | 0, arm: tr.arm | 0, activeTroop, free, required: activeTroop, ratio: 1 };
+  }
+  const topo = topoOpt || computeLogisticsTopo();
+  const cap = capitalOf(fid);
+  let connectedHubs = 0;
+  for (const d of ownedBy(fid)) {
+    if (d.id !== cap && d.b && d.b.hub > 0 && topo.railTier[d.id] > 0) connectedHubs++;
+  }
+  const required = Math.max(1, Math.ceil(segCount / 2) + connectedHubs + activeTroop);
+  const ratio = clamp(owned / required, 0, 1);
+  return { hasRail: true, segCount, connectedHubs, owned, civ: tr.civ | 0, arm: tr.arm | 0, activeTroop, free, required, ratio };
+}
+
+function logisticsAttritionMul(fid) {
+  const F = G && G.factions[fid];
+  if (!F) return 1.0;
+  const tr = ensureFactionTrains(F);
+  return (tr.arm | 0) > 0 ? (1 - ARMORED_ATTRITION_REDUCTION) : 1.0;
+}
+
+function grantStarterTrainsIfNeeded(fid) {
+  const F = G && G.factions[fid];
+  if (!F) return false;
+  const tr = ensureFactionTrains(F);
+  if (F.gotStarterTrains) return false;
+  F.gotStarterTrains = true;
+  tr.civ = (tr.civ | 0) + STARTER_TRAINS;
+  G.ver++;
+  G.uiDirty++;
+  if (fid === G.playerId) {
+    emitEvent({ type: 'toast', msg: '首段鐵路通車！已免費配發 2 列普通補給列車', kind: 'win' });
+  }
+  return true;
+}
+
+function canQueueTrain(fid, kind) {
+  const F = G && G.factions[fid];
+  if (!F || !F.alive) return '無效勢力';
+  const tr = ensureFactionTrains(F);
+  if (F.trainQ.length >= 4) return '列車建造佇列已滿（最多 4 列）';
+  if (kind !== 'civ' && kind !== 'arm' && kind !== 'upg') return '未知列車類型';
+  if (kind === 'upg') {
+    if ((tr.civ | 0) < 1) return '沒有可升級的普通列車';
+    if (freeTrainsOf(fid) < 1) return '所有列車皆在執行任務，無法進廠改裝';
+  }
+  const cost = kind === 'civ' ? TRAIN_CIV_COST : kind === 'arm' ? TRAIN_ARM_COST : TRAIN_ARM_UPG_COST;
+  if (F.gold < cost) return `資金不足（需 ${cost} 金）`;
+  return null;
+}
+
+function queueTrain(fid, kind) {
+  const e = canQueueTrain(fid, kind);
+  if (e) return { ok: false, msg: e };
+  const F = G.factions[fid];
+  const tr = ensureFactionTrains(F);
+  const cost = kind === 'civ' ? TRAIN_CIV_COST : kind === 'arm' ? TRAIN_ARM_COST : TRAIN_ARM_UPG_COST;
+  const dur = kind === 'civ' ? TRAIN_CIV_DAYS : TRAIN_ARM_DAYS;
+  F.gold -= cost;
+  if (kind === 'upg') tr.civ = Math.max(0, (tr.civ | 0) - 1);
+  F.trainQ.push({ id: G.nextId++, kind, cost, totalDays: dur, remDays: dur });
+  G.ver++;
+  G.uiDirty++;
+  const lbl = kind === 'civ' ? '普通列車' : kind === 'arm' ? '裝甲列車' : '升級裝甲列車';
+  return { ok: true, msg: `已開始建造${lbl}（${cost} 金 · ${dur.toFixed(1)} 天）` };
+}
+
+function cancelTrainBuild(fid, qid) {
+  const F = G && G.factions[fid];
+  if (!F) return { ok: false, msg: '無效勢力' };
+  const tr = ensureFactionTrains(F);
+  const idx = F.trainQ.findIndex(q => q.id === qid);
+  if (idx < 0) return { ok: false, msg: '找不到列車建造項目' };
+  const item = F.trainQ.splice(idx, 1)[0];
+  F.gold += item.cost;
+  if (item.kind === 'upg') tr.civ = (tr.civ | 0) + 1;
+  G.ver++;
+  G.uiDirty++;
+  return { ok: true, msg: `已取消列車工程並退還 ${item.cost} 金` };
+}
+
+function applyLogisticsAttrition(fid, rawAmount, did) {
+  if (!G || rawAmount <= 0) return;
+  const F = G.factions[fid];
+  if (!F || !F.alive) return;
+  const tr = ensureFactionTrains(F);
+  if ((tr.civ | 0) <= 0) return;
+  const st = (did != null && G.districts[did]) ? dStatus(did) : null;
+  if (!st || st.railTier <= 0) return;
+  const eff = rawAmount * logisticsAttritionMul(fid);
+  F.trainAttrAcc = (F.trainAttrAcc || 0) + eff;
+  while (F.trainAttrAcc >= 1.0 && (tr.civ | 0) > 0) {
+    F.trainAttrAcc -= 1.0;
+    tr.civ -= 1;
+    G.ver++;
+    G.uiDirty++;
+    if (fid === G.playerId) {
+      emitEvent({ type: 'toast', msg: '⚠️ 戰區砲火損毀 1 列普通補給列車！（建造裝甲列車可降 70% 戰損）', kind: 'lose' });
+    }
+  }
+}
+
 // ================== LAST STAND (背水一戰) HELPERS ==================
 function isUnderAttack(did) {
   if (!G || !G.districts[did]) return false;
@@ -3940,6 +4464,10 @@ function computeLogisticsTopo() {
 
 function computeLogistics() {
   const topo = computeLogisticsTopo();
+  const rsMap = {};
+  for (const F of G.factions) {
+    if (F && F.alive) rsMap[F.id] = factionRailStats(F.id, topo);
+  }
   const dist = DEFS.map((_, i) => {
     const d = G.districts[i];
     const maxR = maxResOf(d.owner);
@@ -3961,7 +4489,12 @@ function computeLogistics() {
     // Supply Demand = garrison + active friendly attacking troops based from this district
     const btl = findBattleAt(i);
     const supplyDemand = total(d.units) + ((btl && btl.attOwner === d.owner) ? total(btl.attUnits) : 0);
-    const cap = topo.supplyCap[i];
+    const hs = topo.hubSource[i];
+    const rs = rsMap[d.owner] || { hasRail: false, ratio: 1, owned: 0, required: 0 };
+    const rawCap = topo.supplyCap[i];
+    const cap = (hs && hs.kind === 'hub' && hs.tier > 0 && rs.hasRail && rs.ratio < 1)
+      ? Math.round(rawCap * rs.ratio)
+      : rawCap;
     const hop = topo.hopDist[i];
     const hasLocalHub = !!(d.b && d.b.hub > 0);
     const cutOff = (hop === Infinity && !hasLocalHub);
@@ -3980,10 +4513,13 @@ function computeLogistics() {
       railTier: topo.railTier[i],
       railBottleneck: topo.railBottleneck[i],
       supplyCap: cap,
+      supplyCapRaw: rawCap,
       supplyDemand,
       supplyCutOff: cutOff,
       supplyShort,
-      hubSource: topo.hubSource[i]
+      hubSource: hs,
+      trainRatio: rs.ratio,
+      trainShort: !!(rs.hasRail && rs.owned < rs.required)
     };
   });
 
@@ -4222,6 +4758,7 @@ function beginReturnMarch(m) {
     returnUnitsToProvince(m.from, m.owner, m.units, m.org);
     const idx = G.marches.indexOf(m);
     if (idx >= 0) G.marches.splice(idx, 1);
+    if (m.isRail) G.ver++;
   } else {
     m.returning = true;
     m.duration = Math.max(0.25, m.duration * m.progress);
@@ -4229,6 +4766,41 @@ function beginReturnMarch(m) {
     m.startDay = G.day;
   }
   G.uiDirty++;
+}
+
+function disembarkCutRailMarches() {
+  if (!G || !Array.isArray(G.marches) || !G.marches.length) return;
+  let anyCut = false;
+  for (let i = G.marches.length - 1; i >= 0; i--) {
+    const m = G.marches[i];
+    if (!m.isRail || !Array.isArray(m.railPath) || m.railPath.length < 2) continue;
+    const path = m.returning ? m.railPath.slice().reverse() : m.railPath;
+    const segCount = path.length - 1;
+    const curIdx = clamp(Math.floor(m.progress * segCount), 0, segCount - 1);
+    let broken = false;
+    for (let j = curIdx + 1; j < path.length; j++) {
+      if (G.districts[path[j]].owner !== m.owner) { broken = true; break; }
+    }
+    if (!broken) {
+      for (let j = curIdx; j < segCount; j++) {
+        if (!isRailOperational(getRail(path[j], path[j + 1]), m.owner)) { broken = true; break; }
+      }
+    }
+    if (!broken) continue;
+    let safeStation = null;
+    for (let k = curIdx; k >= 0; k--) {
+      if (G.districts[path[k]].owner === m.owner) { safeStation = path[k]; break; }
+    }
+    if (safeStation === null) safeStation = capitalOf(m.owner);
+    G.marches.splice(i, 1);
+    const dest = returnUnitsToProvince(safeStation, m.owner, m.units, m.org);
+    const destName = dest != null ? DEFS[dest].short : '後方';
+    anyCut = true;
+    const msg = `⚠️ 前方鐵路遭敵截斷！運兵專列已緊急停靠 ${destName} 安全下車。`;
+    logEv(msg, 'elim', [m.owner]);
+    if (m.owner === G.playerId) emitEvent({ type: 'toast', msg, kind: 'lose' });
+  }
+  if (anyCut) { G.ver++; G.uiDirty++; }
 }
 
 function cancelMarch(mid) {
@@ -4254,7 +4826,7 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     if (S.owner !== owner) continue;
     let railPath = null;
     if (useRail) {
-      if (T.owner !== owner) return { ok: false, msg: '鐵路戰略調動僅限己方領地之間' };
+      if (T.owner !== owner) return { ok: false, msg: '鐵路載人調動僅限己方領地之間' };
       railPath = findOperationalRailPath(s.from, to, owner);
       if (!railPath) continue;
     } else if (!ADJ[s.from].includes(to)) {
@@ -4269,6 +4841,18 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     if (cnt > 0) clean.push({ from: s.from, send, cnt, org: getOrg(S), railPath });
   }
   if (!clean.length) return { ok: false, msg: useRail ? '兩地之間沒有已完工的己方鐵路相連' : '沒有可出發的部隊' };
+
+  // Reserve 1 free train per new non-merging Express Troop Train
+  if (useRail) {
+    let needTrains = 0;
+    for (const c of clean) {
+      const canMerge = G.marches.some(m => !m.returning && m.isRail && m.owner === owner && m.from === c.from && m.to === to && m.progress < 0.35);
+      if (!canMerge) needTrains++;
+    }
+    if (needTrains > 0 && freeTrainsOf(owner) < needTrains) {
+      return { ok: false, msg: '可用列車不足（請等待運兵專列返還或增造列車）' };
+    }
+  }
 
   const targetOwner = T.owner;
   if (targetOwner !== owner) {
@@ -4346,6 +4930,7 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     }
   }
 
+  if (useRail) G.ver++;
   G.uiDirty++;
   return { ok: true, count: clean.length, total: total(mergedSend), marches: launched, isAtk: targetOwner !== owner, isRail: useRail };
 }
@@ -4378,6 +4963,7 @@ function captureProvince(T, newOwner, units, orgVal) {
       }
     }
   }
+  disembarkCutRailMarches();
   G.ver++;
   G.uiDirty++;
   if (ownedBy(prev).length === 0) {
@@ -4661,6 +5247,8 @@ function stepBattle(b, dt) {
 
   b.defCasAcc += f.defN * 0.085 * Math.pow(ratioAD, 0.65) * dt * (f.lsActive ? 1.60 : 1.0);
   b.attCasAcc += f.attN * 0.090 * Math.pow(1 / ratioAD, 0.65) * smokeMul * n2CasMul * dt;
+  applyLogisticsAttrition(b.defOwner, 0.08 * dt, b.to);
+  applyLogisticsAttrition(b.attOwner, 0.06 * dt, b.attOrigin);
 
   if (b.defCasAcc >= 1) {
     const k = Math.min(f.defN, Math.floor(b.defCasAcc));
@@ -4728,6 +5316,7 @@ function battleArtillery(bid, callerFid) {
     setOrg(T, getOrg(T) - orgDmg);
     T.units = scaleUnitsToTotal(T.units, total(T.units) - cas);
     b.defLoss += cas;
+    applyLogisticsAttrition(b.defOwner, 0.35, b.to);
     b.defFlashUntil = Date.now() + 900;
     emitEvent({ type: 'artFlash', bid: b.id, side: 'def' });
     G.uiDirty++;
@@ -4741,6 +5330,7 @@ function battleArtillery(bid, callerFid) {
     b.attOrg = clamp(b.attOrg - orgDmg, 0, 100);
     b.attUnits = scaleUnitsToTotal(b.attUnits, total(b.attUnits) - cas);
     b.attLoss += cas;
+    applyLogisticsAttrition(b.attOwner, 0.35, b.attOrigin);
     b.flashUntil = Date.now() + 900;
     emitEvent({ type: 'artFlash', bid: b.id, side: 'att' });
     G.uiDirty++;
@@ -4790,8 +5380,8 @@ function battleDroneSurrender(bid, callerFid) {
     }
     return { ok: true, surrendered: true, msg: `廣播逼降成功（${Math.round(ch * 100)}%）！敵軍棄械投降！` };
   }
-  if (isAtt) setOrg(T, Math.max(4, getOrg(T) - 10));
-  else b.attOrg = Math.max(4, b.attOrg - 10);
+  if (isAtt) { setOrg(T, Math.max(4, getOrg(T) - 10)); applyLogisticsAttrition(b.defOwner, 0.25, b.to); }
+  else { b.attOrg = Math.max(4, b.attOrg - 10); applyLogisticsAttrition(b.attOwner, 0.25, b.attOrigin); }
   G.uiDirty++;
   return { ok: true, surrendered: false, msg: `逼降未果，但敵方組織度動搖 −10%` };
 }
@@ -4903,6 +5493,28 @@ function aiTick(fid) {
       }
       candPairs.sort((x, y) => y.score - x.score);
       if (candPairs.length) queueRail(candPairs[0].a, candPairs[0].b, fid);
+    }
+  }
+
+  // 2c. AI Train Fleet Purchasing (Civilian shortage refill & Armored Trains)
+  {
+    const tr = ensureFactionTrains(F);
+    const rs = factionRailStats(fid);
+    if (rs.hasRail && F.trainQ.length < 2) {
+      if (rs.owned < rs.required + 1) {
+        if (G.difficulty === 'hardcore' && rs.arm === 0 && F.gold >= TRAIN_ARM_COST + 20) {
+          queueTrain(fid, 'arm');
+        } else if (F.gold >= TRAIN_CIV_COST + 15) {
+          queueTrain(fid, 'civ');
+        }
+      } else if (rs.arm === 0) {
+        const upgKind = (tr.civ | 0) > 0 && rs.free >= 1 ? 'upg' : 'arm';
+        const needGold = upgKind === 'upg' ? TRAIN_ARM_UPG_COST + 25 : TRAIN_ARM_COST + 30;
+        const prob = G.difficulty === 'hardcore' ? 0.52 : 0.28;
+        if (F.gold >= needGold && Math.random() < prob) {
+          queueTrain(fid, upgKind);
+        }
+      }
     }
   }
 
@@ -5052,11 +5664,11 @@ function aiTick(fid) {
     if (G.marches.some(m => m.owner === fid && m.from === d.id)) continue;
     const send = scaleUnitsToTotal(d.units, Math.round(total(d.units) * 0.55));
     if (total(send) < 200) continue;
-    if (dval >= 2) {
+    if (dval >= 2 && freeTrainsOf(fid) >= 1) {
       const railDest = mine.find(x => distToFront[x.id] === 1 && x.id !== d.id && findOperationalRailPath(d.id, x.id, fid));
       if (railDest) {
-        launchMarch([{ from: d.id, send }], railDest.id, false, { rail: true });
-        continue;
+        const res = launchMarch([{ from: d.id, send }], railDest.id, false, { rail: true });
+        if (res.ok) continue;
       }
     }
     const next = ADJ[d.id].find(n => G.districts[n].owner === fid && distToFront[n] === dval - 1);
@@ -5168,6 +5780,7 @@ function stepSimulation(dtDays) {
             if (r.owner === G.playerId) {
               emitEvent({ type: 'toast', msg: `${DEFS[r.a].short}–${DEFS[r.b].short} 鐵路修復通車！`, kind: 'win' });
             }
+            grantStarterTrainsIfNeeded(r.owner);
           }
         }
         if (r.building) {
@@ -5180,13 +5793,36 @@ function stepSimulation(dtDays) {
             if (r.owner === G.playerId) {
               emitEvent({ type: 'toast', msg: `${DEFS[r.a].short}–${DEFS[r.b].short} ${RAIL_TIER_NAMES[doneLv]}竣工通車！`, kind: 'win' });
             }
+            if (doneLv >= 1) grantStarterTrainsIfNeeded(r.owner);
           }
         }
       }
       if (railChanged) { G.ver++; G.uiDirty++; }
     }
 
-    // 4. Advance real-time marches
+    // 3c. Advance faction Train Fleet build/upgrade queues
+    for (const F of G.factions) {
+      if (!F.alive) continue;
+      const tr = ensureFactionTrains(F);
+      if (F.trainQ.length > 0) {
+        const q = F.trainQ[0];
+        q.remDays -= step;
+        if (q.remDays <= 0) {
+          F.trainQ.shift();
+          if (q.kind === 'civ') tr.civ = (tr.civ | 0) + 1;
+          else tr.arm = (tr.arm | 0) + 1;
+          G.ver++;
+          G.uiDirty++;
+          if (F.id === G.playerId) {
+            const lbl = q.kind === 'civ' ? '普通補給列車' : q.kind === 'arm' ? '裝甲列車（後勤戰損 −70%）' : '裝甲列車改裝';
+            emitEvent({ type: 'toast', msg: `${lbl}已竣工投入營運！`, kind: 'win' });
+          }
+        }
+      }
+    }
+
+    // 4. Advance real-time marches (guarding mid-transit railway cuts first!)
+    disembarkCutRailMarches();
     for (let i = G.marches.length - 1; i >= 0; i--) {
       const m = G.marches[i];
       m.progress += step / Math.max(0.1, m.duration);
@@ -5194,18 +5830,23 @@ function stepSimulation(dtDays) {
         if (m.returning) {
           G.marches.splice(i, 1);
           returnUnitsToProvince(m.from, m.owner, m.units, m.org);
+          if (m.isRail) G.ver++;
           G.uiDirty++;
         } else {
           const T = G.districts[m.to];
           if (T.owner === m.owner) {
             G.marches.splice(i, 1);
             returnUnitsToProvince(m.to, m.owner, m.units, m.org);
+            if (m.isRail) G.ver++;
             G.uiDirty++;
           } else if (!atWar(m.owner, T.owner)) {
             beginReturnMarch(m);
           } else {
             const consumed = startOrJoinBattle(m);
-            if (consumed) G.marches.splice(i, 1);
+            if (consumed) {
+              G.marches.splice(i, 1);
+              if (m.isRail) G.ver++;
+            }
           }
         }
       }
@@ -5287,6 +5928,10 @@ function newGame(playerId, difficulty) {
       tech: {},
       aggr: 0.85 + Math.random() * 0.3,
       pref,
+      trains: { civ: 0, arm: 0 },
+      trainQ: [],
+      gotStarterTrains: false,
+      trainAttrAcc: 0,
       nextAiDay: 1.4 + Math.random() * 0.9
     });
   });
@@ -5296,12 +5941,12 @@ function newGame(playerId, difficulty) {
 
 // ===== RWP FLOATING HUD, BUBBLES, AMPHIBIOUS CANVAS & MAP CONTROLLER =====
 // ================== RWP SAVE / LOAD ==================
-const SAVE_KEY = 'hk18_war_save_rwp_v2';
+const SAVE_KEY = 'hk18_war_save_rwp_v3';
 function saveGame() {
   if (!G || G.playerId < 0 || ui.screen !== 'play') return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      v: 2,
+      v: 3,
       G: {
         day: G.day, lastWholeDay: G.lastWholeDay, speed: G.speed, paused: G.paused,
         autoPause: G.autoPause, difficulty: G.difficulty, playerId: G.playerId,
@@ -5320,10 +5965,10 @@ function saveGame() {
 }
 function loadGame() {
   try {
-    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('hk18_war_save_rwp_v1');
+    const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('hk18_war_save_rwp_v2') || localStorage.getItem('hk18_war_save_rwp_v1');
     if (!raw) return null;
     const d = JSON.parse(raw);
-    if (!d || (d.v !== 1 && d.v !== 2) || !d.G || !Array.isArray(d.G.districts) || d.G.districts.length !== DEFS.length) return null;
+    if (!d || (d.v !== 1 && d.v !== 2 && d.v !== 3) || !d.G || !Array.isArray(d.G.districts) || d.G.districts.length !== DEFS.length) return null;
     d.G.difficulty = normalizeDiff(d.G.difficulty);
     d.G.events = [];
     d.G.logiC = null;
@@ -5343,11 +5988,28 @@ function loadGame() {
       if (typeof x.bufPwr !== 'number') x.bufPwr = MAX_RES;
       if (typeof x.bufWat !== 'number') x.bufWat = MAX_RES;
     });
+    d.G.factions.forEach(F => {
+      if (!F.trains || typeof F.trains !== 'object') F.trains = { civ: 0, arm: 0 };
+      if (typeof F.trains.civ !== 'number') F.trains.civ = 0;
+      if (typeof F.trains.arm !== 'number') F.trains.arm = 0;
+      if (!Array.isArray(F.trainQ)) F.trainQ = [];
+      if (typeof F.gotStarterTrains !== 'boolean') F.gotStarterTrains = false;
+      if (typeof F.trainAttrAcc !== 'number') F.trainAttrAcc = 0;
+      const hasOpRail = Object.values(d.G.rails).some(r => r && r.owner === F.id && r.level >= 1);
+      if (hasOpRail && !F.gotStarterTrains && F.trains.civ === 0 && F.trains.arm === 0) {
+        F.gotStarterTrains = true;
+        F.trains.civ = STARTER_TRAINS;
+      }
+    });
     return d;
   } catch (_) { return null; }
 }
 function clearSave() {
-  try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('hk18_war_save_rwp_v1'); } catch (_) {}
+  try {
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem('hk18_war_save_rwp_v2');
+    localStorage.removeItem('hk18_war_save_rwp_v1');
+  } catch (_) {}
 }
 
 // ================== JS-DRIVEN ORIENTATION & FULLSCREEN ENGINE ==================
@@ -5366,10 +6028,11 @@ const ui = {
 const tipEl = $('#maptip');
 
 let lmap = null, satBaseLayer = null, polBaseLayer = null, roadsLayer = null, activeBase = null;
-let cellLayers = [], innerGlowLayers = [], terrainLayers = [], ovLayers = [], borderLayers = [], hovLayer = null, seaGroup = null, railGroup = null, logiGroup = null;
-let marchPaneGroup = null, bubblePaneGroup = null;
+let cellLayers = [], innerGlowLayers = [], terrainLayers = [], ovLayers = [], borderLayers = [], hovLayer = null, seaGroup = null, railGroup = null, logiGroup = null, hubsGroup = null;
+let trainPaneGroup = null, marchPaneGroup = null, marchPillsGroup = null, bubblePaneGroup = null;
 let subMarkers = [], hubMarkers = [], vicLabel = null, terrainPaneEl = null;
-let marchVisuals = new Map(), bubbleVisuals = new Map();
+let marchVisuals = new Map(), bubbleVisuals = new Map(), supplyTrainSprites = [];
+let lastTrainNetKey = '';
 let homeZoom = 10, homeCenter = null, HK_HOME_BOUNDS = null, HK_MAX_BOUNDS = null;
 let tileOk = 0, tileErr = 0, tilesBlocked = false, tileWarned = false;
 let reflowTimer = 0;
@@ -5467,9 +6130,13 @@ document.addEventListener('webkitfullscreenchange', () => { syncFullscreenButton
 
 function clearLiveOverlays() {
   if (marchPaneGroup) marchPaneGroup.clearLayers();
+  if (marchPillsGroup) marchPillsGroup.clearLayers();
+  if (trainPaneGroup) trainPaneGroup.clearLayers();
   if (bubblePaneGroup) bubblePaneGroup.clearLayers();
   marchVisuals.clear();
   bubbleVisuals.clear();
+  supplyTrainSprites = [];
+  lastTrainNetKey = '';
 }
 function setScreen(scr) {
   ui.screen = scr;
@@ -5487,26 +6154,38 @@ function toggleRailMode(force) {
   ui.railMode = next;
   if (next) {
     ui.railView = true;
-    const src = myDistrict();
-    ui.railAnchor = src ? src.id : null;
+    ui.railAnchor = null; // Explicit point-to-point Start Anchor A
   } else {
     ui.railAnchor = null;
   }
   document.body.classList.toggle('rail-mode', next);
   const btn = $('#btn-rail-build'); if (btn) btn.classList.toggle('on', next);
+  const pbtn = $('#btn-port-rail'); if (pbtn) pbtn.classList.toggle('on', next);
   syncRailBar();
   lastRailKey = '';
   if (lmap && G) renderMap();
 }
 function syncRailBar() {
-  const txt = $('#railbar-txt'); if (!txt || !G) return;
-  if (!ui.railMode) return;
+  const txt = $('#railbar-txt'), fleet = $('#railbar-fleet'), reBtn = $('#btn-rail-reanchor');
+  if (!txt || !G || !ui.railMode) return;
   if (ui.railAnchor == null) {
-    txt.textContent = '鐵路鋪設模式：點擊任一我方分區設為起點（可連續鋪設含跨海橋隧）';
+    txt.textContent = '鋪軌模式：請點選起點地塊（可點既有車站續接或分岔）';
   } else {
     const nm = DEFS[ui.railAnchor] ? DEFS[ui.railAnchor].short : '';
-    const adjOwn = ADJ[ui.railAnchor].filter(n => G.districts[n].owner === G.playerId && canBuildOrUpgradeRail(ui.railAnchor, n, G.playerId) === null).length;
-    txt.textContent = `起點：${nm}（可接續鋪設/升級 ${adjOwn} 條路段 · 陸22金/2天 · 海40金/4天）`;
+    txt.textContent = `起點：${nm}（再點另一我方地塊連通 · 陸22金/2天 · 海40金/4天）`;
+  }
+  if (reBtn) reBtn.disabled = ui.railAnchor == null;
+  if (fleet && G.playerId >= 0) {
+    const rs = factionRailStats(G.playerId);
+    const short = rs.hasRail && rs.owned < rs.required;
+    const warn = short ? ' · <span style="color:#fca5a5">列車不足，補給效率下降！</span>' : '';
+    const civErr = canQueueTrain(G.playerId, 'civ');
+    const armErr = canQueueTrain(G.playerId, 'arm');
+    fleet.innerHTML = `<span class="rf-cnt ${short ? 'warn' : ''}">🚆 列車：${rs.owned} / ${rs.required}${rs.arm > 0 ? `（裝甲${rs.arm}）` : ''}${warn}</span>` +
+      `<div class="rf-acts">` +
+      `<button type="button" class="btn sm" data-act="qtrain" data-k="civ" ${civErr ? 'disabled' : ''} title="${civErr || ''}">+普通 ${TRAIN_CIV_COST}金</button>` +
+      `<button type="button" class="btn sm amber" data-act="qtrain" data-k="arm" ${armErr ? 'disabled' : ''} title="${armErr || ''}">+裝甲 ${TRAIN_ARM_COST}金</button>` +
+      `</div>`;
   }
 }
 function syncCollapsedClass() {
@@ -5569,39 +6248,123 @@ function ensureTerrainDefs() {
   svg.insertBefore(defs, svg.firstChild);
 }
 function marchCurvePoints(fromId, toId) {
-  return getRouteCurve(fromId, toId, 0.0014);
+  return getRouteCurve(fromId, toId, 0.0007);
 }
 function corridorCurvePoints(fromId, toId, offsetLatLng) {
   return getRouteCurve(fromId, toId, offsetLatLng || 0);
 }
-function buildTaperedArrowPoly(pts, baseW, tipW, headLenFrac, headW) {
-  if (!pts || pts.length < 3) return [];
+function hubAnchorLatLng(i) {
+  const D = DEFS[i];
+  if (!D) return [22.3, 114.17];
+  // Extra offset for 龍鼓灘 (27) so 青山發電廠 never collides with the 龍鼓灘 badge
+  if (i === 27) return [D.labelLat - 0.0115, D.labelLng + 0.004];
+  return [D.labelLat - 0.010, D.labelLng];
+}
+function buildArcMeta(pts) {
+  const cum = [0];
+  let sum = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dx = (pts[i][1] - pts[i - 1][1]) * Math.cos(22.35 * Math.PI / 180);
+    const dy = pts[i][0] - pts[i - 1][0];
+    sum += Math.hypot(dx, dy);
+    cum.push(sum);
+  }
+  return { pts, cum, totalLen: Math.max(1e-6, sum) };
+}
+function interpArcPt(meta, u) {
+  const pts = meta.pts, cum = meta.cum;
+  if (!pts.length) return { lat: 22.3, lng: 114.17, i: 0 };
+  const target = clamp(u, 0, 1) * meta.totalLen;
+  let lo = 0, hi = cum.length - 1;
+  while (lo < hi - 1) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] <= target) lo = mid; else hi = mid;
+  }
+  const span = Math.max(1e-9, cum[hi] - cum[lo]);
+  const f = (target - cum[lo]) / span;
+  return {
+    lat: pts[lo][0] + (pts[hi][0] - pts[lo][0]) * f,
+    lng: pts[lo][1] + (pts[hi][1] - pts[lo][1]) * f,
+    i: lo
+  };
+}
+function screenAngleAt(meta, u) {
+  if (!lmap || meta.pts.length < 2) return 0;
+  const eps = 0.03;
+  const p0 = interpArcPt(meta, Math.max(0, u - eps));
+  const p1 = interpArcPt(meta, Math.min(1, u + eps));
+  const s0 = lmap.latLngToContainerPoint([p0.lat, p0.lng]);
+  const s1 = lmap.latLngToContainerPoint([p1.lat, p1.lng]);
+  return Math.atan2(s1.y - s0.y, s1.x - s0.x) * 180 / Math.PI;
+}
+// Screen-space proportional slim tactical arrows: shaft 4.0px -> 6.4px, head 11.6px wide x 12px long at ALL zoom levels!
+function buildScreenArrowPoly(pts, z, isRail) {
+  if (!lmap || !pts || pts.length < 2) return [];
+  const rawPx = pts.map(p => {
+    const pr = lmap.project(p, z);
+    return [pr.x, pr.y];
+  });
+  const cum = [0];
+  for (let i = 1; i < rawPx.length; i++) {
+    cum.push(cum[i - 1] + Math.hypot(rawPx[i][0] - rawPx[i - 1][0], rawPx[i][1] - rawPx[i - 1][1]));
+  }
+  const totalPx = cum[cum.length - 1];
+  if (totalPx < 10) return [];
+  // Trim trailing pixels so arrow tip kisses the target counter without burying it
+  const trimEnd = Math.min(12, totalPx * 0.14);
+  const trimStart = Math.min(6, totalPx * 0.06);
+  const usableStart = trimStart;
+  const usableEnd = Math.max(usableStart + 10, totalPx - trimEnd);
+  const sampleAt = dist => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi - 1) {
+      const m = (lo + hi) >> 1;
+      if (cum[m] <= dist) lo = m; else hi = m;
+    }
+    const span = Math.max(1e-6, cum[hi] - cum[lo]);
+    const f = (dist - cum[lo]) / span;
+    return [rawPx[lo][0] + (rawPx[hi][0] - rawPx[lo][0]) * f, rawPx[lo][1] + (rawPx[hi][1] - rawPx[lo][1]) * f];
+  };
+  const usableLen = usableEnd - usableStart;
+  const headLenPx = Math.min(12, Math.max(8, usableLen * 0.34));
+  const bodyEndDist = usableEnd - headLenPx;
+  const baseHalf = isRail ? 1.8 : 2.0;   // 3.6–4.0px shaft base
+  const tipHalf  = isRail ? 2.8 : 3.2;   // 5.6–6.4px shaft tip (strictly inside 4–7px!)
+  const headHalf = isRail ? 5.2 : 5.8;   // 10.4–11.6px head (strictly inside 10–13px!)
+
+  const steps = Math.min(28, Math.max(8, Math.round((bodyEndDist - usableStart) / 6)));
+  const bodyPts = [];
+  for (let i = 0; i <= steps; i++) {
+    bodyPts.push(sampleAt(usableStart + (bodyEndDist - usableStart) * (i / steps)));
+  }
+  const tipPx = sampleAt(usableEnd);
   const left = [], right = [];
-  const n = pts.length;
-  const bodyEnd = Math.max(2, Math.floor((n - 1) * (1 - headLenFrac)));
-  const kx = Math.cos(22.35 * Math.PI / 180);
-  function normalAt(i) {
-    const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(n - 1, i + 1)];
-    const dy = (p1[0] - p0[0]), dx = (p1[1] - p0[1]) * kx;
-    const len = Math.hypot(dx, dy) || 1e-6;
-    return [-dx / len, (dy / len) / kx]; // [dLat, dLng]
+  const norm = i => {
+    const p0 = bodyPts[Math.max(0, i - 1)], p1 = bodyPts[Math.min(bodyPts.length - 1, i + 1)];
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+    const l = Math.hypot(dx, dy) || 1e-6;
+    return [-dy / l, dx / l];
+  };
+  for (let i = 0; i < bodyPts.length; i++) {
+    const f = i / Math.max(1, bodyPts.length - 1);
+    const w = baseHalf + (tipHalf - baseHalf) * f;
+    const [nx, ny] = norm(i);
+    left.push([bodyPts[i][0] + nx * w, bodyPts[i][1] + ny * w]);
+    right.push([bodyPts[i][0] - nx * w, bodyPts[i][1] - ny * w]);
   }
-  for (let i = 0; i <= bodyEnd; i++) {
-    const f = i / bodyEnd;
-    const w = baseW + (tipW - baseW) * f;
-    const [nLat, nLng] = normalAt(i);
-    left.push([pts[i][0] + nLat * w, pts[i][1] + nLng * w]);
-    right.push([pts[i][0] - nLat * w, pts[i][1] - nLng * w]);
-  }
-  const [hLat, hLng] = normalAt(bodyEnd);
-  const shoulder = pts[bodyEnd];
-  const tip = pts[n - 1];
-  const poly = left.concat([
-    [shoulder[0] + hLat * headW, shoulder[1] + hLng * headW],
-    tip,
-    [shoulder[0] - hLat * headW, shoulder[1] - hLng * headW]
+  const sh = bodyPts[bodyPts.length - 1];
+  const hdx = tipPx[0] - sh[0], hdy = tipPx[1] - sh[1];
+  const hl = Math.hypot(hdx, hdy) || 1e-6;
+  const hnx = -hdy / hl, hny = hdx / hl;
+  const allPx = left.concat([
+    [sh[0] + hnx * headHalf, sh[1] + hny * headHalf],
+    tipPx,
+    [sh[0] - hnx * headHalf, sh[1] - hny * headHalf]
   ], right.reverse());
-  return poly;
+  return allPx.map(p => {
+    const ll = lmap.unproject(L.point(p[0], p[1]), z);
+    return [ll.lat, ll.lng];
+  });
 }
 function interpPolyline(pts, t) {
   if (!pts.length) return [22.3, 114.17];
@@ -5700,8 +6463,15 @@ function declutterLabels(z) {
   items.sort((a, b) => b.prio - a.prio);
 
   const placed = [];
+  // Pre-seed Water & Power Hub emblems so NO district badge (e.g. 龍鼓灘) ever covers 青山發電廠 or any hub!
+  DEFS.forEach((D, i) => {
+    if (!D.powerHub && !D.waterHub) return;
+    const hll = hubAnchorLatLng(i);
+    const hp = lmap.latLngToContainerPoint(hll);
+    placed.push({ x: hp.x, y: hp.y, w: isOverview ? 26 : 62, h: isOverview ? 26 : 42, isHubObstacle: true });
+  });
   const gapX = isOverview ? 4 : 3, gapY = isOverview ? 3 : 3;
-  const maxShift = isOverview ? (z < 11 ? 30 : 24) : 16;
+  const maxShift = isOverview ? (z < 11 ? 30 : 24) : 22;
 
   // Candidate offset ring for gentle local nudging before deciding to hide in ultra-dense cores
   const offsets = [
@@ -5777,6 +6547,7 @@ function syncZoomUI() {
     el.classList.toggle('z-hi', z >= 13.5);
   }
   declutterLabels(z);
+  if (G && ui.screen === 'play') syncLiveMapOverlays();
 }
 function resetMapView() {
   if (!lmap || !HK_HOME_BOUNDS) return;
@@ -5811,11 +6582,14 @@ function initMap() {
   lmap.createPane('frontlines').style.zIndex = 425;
   lmap.createPane('rings').style.zIndex = 430;
   lmap.createPane('roads').style.zIndex = 510;
-  lmap.createPane('rails').style.zIndex = 540;
-  lmap.createPane('sealinks').style.zIndex = 560;
-  lmap.createPane('logipane').style.zIndex = 580;
+  lmap.createPane('logipane').style.zIndex = 535;
+  lmap.createPane('sealinks').style.zIndex = 545;
+  lmap.createPane('rails').style.zIndex = 560;
+  lmap.createPane('trains').style.zIndex = 575;
+  lmap.createPane('marches').style.zIndex = 590;
   lmap.createPane('labels').style.zIndex = 620;
-  lmap.createPane('marches').style.zIndex = 650;
+  lmap.createPane('hubs').style.zIndex = 635;
+  lmap.createPane('marchpills').style.zIndex = 655;
   lmap.createPane('bubbles').style.zIndex = 680;
 
   function watchTiles(lyr) {
@@ -5889,14 +6663,17 @@ function initMap() {
   hovLayer = L.geoJSON(null, { pane: 'rings', interactive: false }).addTo(lmap);
 
   roadsLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {
-    pane: 'roads', maxZoom: 16, maxNativeZoom: 18, detectRetina: true, opacity: .90, attribution: 'Esri Roads'
+    pane: 'roads', maxZoom: 16, maxNativeZoom: 18, detectRetina: true, opacity: .78, attribution: 'Esri Roads'
   });
   watchTiles(roadsLayer);
 
   seaGroup = L.layerGroup().addTo(lmap);
   railGroup = L.layerGroup().addTo(lmap);
   logiGroup = L.layerGroup().addTo(lmap);
+  hubsGroup = L.layerGroup().addTo(lmap);
+  trainPaneGroup = L.layerGroup().addTo(lmap);
   marchPaneGroup = L.layerGroup().addTo(lmap);
+  marchPillsGroup = L.layerGroup().addTo(lmap);
   bubblePaneGroup = L.layerGroup().addTo(lmap);
 
   DEFS.forEach((D, id) => {
@@ -5973,6 +6750,14 @@ function renderMap() {
     let cls = [], pr = 0, stS = { stroke: false, fill: false, dashArray: null };
     if (isSetup) {
       if (pickedInSetup) { pr = 3; stS = { color: '#f2d26b', weight: 3.0, opacity: 1, fillColor: '#fde68a', fillOpacity: .18, dashArray: null }; }
+    } else if (ui.railMode && d.owner === G.playerId) {
+      if (ui.railAnchor === d.id) {
+        pr = 3; stS = { color: '#38bdf8', weight: 3.6, opacity: 1, fillColor: '#38bdf8', fillOpacity: .22, dashArray: null };
+      } else if (ui.railAnchor != null && findFriendlyPath(ui.railAnchor, d.id, G.playerId)) {
+        pr = 2; stS = { color: '#67e8f9', weight: 2.2, opacity: .95, fillColor: '#0284c7', fillOpacity: .12, dashArray: '5 4' };
+      } else {
+        pr = 1; stS = { color: isRailStation(d.id, G.playerId) ? '#facc15' : 'rgba(125,211,252,.55)', weight: isRailStation(d.id, G.playerId) ? 2.0 : 1.2, opacity: .85, fillColor: '#38bdf8', fillOpacity: .06, dashArray: null };
+      }
     } else if (ui.sel === d.id) {
       pr = 3; stS = { color: '#f2d26b', weight: 3.4, opacity: 1, fillColor: '#fff', fillOpacity: .12, dashArray: null };
     } else if (src && ADJ[src.id].includes(d.id)) {
@@ -6057,17 +6842,17 @@ function renderMap() {
     seaGroup.clearLayers();
     MAP.seaLinks.forEach(L0 => {
       const hot = isSetup ? (DEFS[L0.a].p === ui.pick || DEFS[L0.b].p === ui.pick) : (ui.sel === L0.a || ui.sel === L0.b);
-      const pts = getRouteCurve(L0.a, L0.b);
+      const pts = getRouteCurve(L0.a, L0.b, 0);
       const col = hot ? '#fde68a' : '#67e8f9';
-      L.polyline(pts, { pane: 'sealinks', interactive: false, smoothFactor: 0, color: '#0b111e', weight: hot ? 5.6 : 3.4, opacity: .55, lineCap: 'round' }).addTo(seaGroup);
-      L.polyline(pts, { pane: 'sealinks', interactive: false, smoothFactor: 0, color: col, weight: hot ? 2.4 : 1.6, opacity: hot ? .98 : .76, dashArray: '7 6', lineCap: 'round' }).addTo(seaGroup);
+      L.polyline(pts, { pane: 'sealinks', interactive: false, smoothFactor: 0, color: '#0b111e', weight: hot ? 4.4 : 3.0, opacity: .50, lineCap: 'round' }).addTo(seaGroup);
+      L.polyline(pts, { pane: 'sealinks', interactive: false, smoothFactor: 0, color: col, weight: hot ? 2.1 : 1.4, opacity: hot ? .95 : .70, dashArray: '6 6', lineCap: 'round' }).addTo(seaGroup);
       [pts[0], pts[pts.length - 1]].forEach(pt => {
-        L.circleMarker(pt, { pane: 'sealinks', interactive: false, radius: hot ? 4.4 : 3.2, color: '#081220', weight: 1.4, fillColor: col, fillOpacity: 1 }).addTo(seaGroup);
+        L.circleMarker(pt, { pane: 'sealinks', interactive: false, radius: hot ? 3.8 : 2.8, color: '#081220', weight: 1.2, fillColor: col, fillOpacity: 0.95 }).addTo(seaGroup);
       });
     });
   }
 
-  // Free-Build HOI4 Dashed Curved Railways (zero pre-built tracks at game start)
+  // Free-Build HOI4 Dashed Curved Railways + Station Junction Dots
   const rKeys = Object.keys(G.rails || {}).sort().map(k => {
     const r = G.rails[k];
     return `${k}:${r.owner}:${r.level}:${r.building ? r.building.targetLv : 0}:${r.repairDays > 0 ? 1 : 0}`;
@@ -6077,18 +6862,20 @@ function renderMap() {
     lastRailKey = rlKey;
     railGroup.clearLayers();
     if ((ui.railView || ui.railMode) && mode !== 'clean') {
-      // Built / Building / Repairing custom tracks
+      const stationDeg = {};
       for (const k of Object.keys(G.rails || {})) {
         const r = G.rails[k];
-        const pts = getRouteCurve(r.a, r.b);
+        const pts = getRouteCurve(r.a, r.b, r.sea ? 0 : 0.0005);
         const mid = interpPolyline(pts, 0.5);
         if (r.level >= 1) {
+          stationDeg[r.a] = (stationDeg[r.a] || 0) + 1;
+          stationDeg[r.b] = (stationDeg[r.b] || 0) + 1;
           const isRep = r.repairDays > 0.01;
-          const baseW = r.level === 3 ? 5.6 : r.level === 2 ? 4.6 : 3.6;
-          const dashW = r.level === 3 ? 2.6 : r.level === 2 ? 2.0 : 1.5;
+          const baseW = r.level === 3 ? 5.0 : r.level === 2 ? 4.2 : 3.4;
+          const dashW = r.level === 3 ? 2.2 : r.level === 2 ? 1.8 : 1.4;
           const dashArr = r.level === 3 ? '7 4' : r.level === 2 ? '5 4' : '4 6';
           if (r.level === 3 && !isRep) {
-            L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 7.4, opacity: 0.42, lineCap: 'butt' }).addTo(railGroup);
+            L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 6.6, opacity: 0.36, lineCap: 'butt' }).addTo(railGroup);
           }
           L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: isRep ? '#7f1d1d' : '#0b111e', weight: baseW, opacity: 0.94, lineCap: 'butt' }).addTo(railGroup);
           L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: isRep ? '#fca5a5' : '#f8fafc', weight: dashW, opacity: 0.96, dashArray: dashArr, lineCap: 'butt' }).addTo(railGroup);
@@ -6098,67 +6885,91 @@ function renderMap() {
           }
         }
         if (r.building) {
-          const bl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 3.0, opacity: 0.92, dashArray: '5 5', lineCap: 'round' }).addTo(railGroup);
+          const bl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.8, opacity: 0.92, dashArray: '5 5', lineCap: 'round' }).addTo(railGroup);
           if (bl._path) bl._path.classList.add('rail-build-anim');
           const lbl = r.level === 0 ? (r.sea ? '跨海鋪軌' : '鋪軌') : `升Lv.${r.building.targetLv}`;
           const pHtml = `<div class="rail-pill" data-railrem="${k}">${lbl} ${r.building.remDays.toFixed(1)}天</div>`;
           L.marker(mid, { pane: 'rails', interactive: false, icon: L.divIcon({ className: 'dist-icon', html: pHtml, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(railGroup);
         }
       }
+      // Subtle station junction dots (larger gold-rimmed dot at Y-junctions degree>=3, capitals, or hubs)
+      Object.keys(stationDeg).forEach(sidStr => {
+        const sid = +sidStr, D = DEFS[sid], d = G.districts[sid];
+        if (!D || !d) return;
+        const isMajor = stationDeg[sid] >= 3 || sid === capitalOf(d.owner) || (d.b && d.b.hub > 0);
+        L.circleMarker([D.labelLat, D.labelLng], {
+          pane: 'rails', interactive: false,
+          radius: isMajor ? 4.4 : 3.1,
+          color: isMajor ? '#facc15' : '#0b111e',
+          weight: isMajor ? 1.5 : 1.1,
+          fillColor: isMajor ? '#0f172a' : '#f8fafc',
+          fillOpacity: 0.95
+        }).addTo(railGroup);
+      });
       // Candidate build-guide lines when in Tap-to-Lay Rail Build Mode
       if (ui.railMode && ui.railAnchor != null && G.districts[ui.railAnchor] && G.districts[ui.railAnchor].owner === G.playerId) {
         ADJ[ui.railAnchor].forEach(nid => {
           if (G.districts[nid].owner !== G.playerId) return;
           const err = canBuildOrUpgradeRail(ui.railAnchor, nid, G.playerId);
           if (err !== null && err.includes('最高')) return;
-          const pts = getRouteCurve(ui.railAnchor, nid);
+          const pts = getRouteCurve(ui.railAnchor, nid, 0.0005);
           const col = err === null ? '#38bdf8' : '#f59e0b';
-          const gl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: col, weight: 3.2, opacity: 0.78, dashArray: '6 5', lineCap: 'round' }).addTo(railGroup);
+          const gl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: col, weight: 2.8, opacity: 0.78, dashArray: '6 5', lineCap: 'round' }).addTo(railGroup);
           if (gl._path) gl._path.classList.add('rail-cand-line');
         });
       }
     }
   }
 
-  // Animated Water & Power Corridor Pulses + Military-Grade Diamond Hub Emblems + Supply Hub Badges
+  // Animated Water & Power Corridor Pulses (parallel offsets -0.0018 / +0.0018) + Elevated Hub Emblems
   const lKey = ui.screen + ':' + (ui.logistics ? '1' : '0') + ':' + G.playerId + ':' + G.ver + ':' + mode;
   if (lKey !== lastLogiKey) {
     lastLogiKey = lKey;
     logiGroup.clearLayers();
+    if (hubsGroup) hubsGroup.clearLayers();
     if (ui.logistics && mode !== 'clean') {
       logi.pwrEdges.forEach(([a, b]) => {
-        const pts = corridorCurvePoints(a, b, -0.0012);
-        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 5.2, opacity: .65, lineCap: 'round' }).addTo(logiGroup);
-        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.6, opacity: .88, lineCap: 'round' }).addTo(logiGroup);
-        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#fef08a', weight: 2.2, opacity: .95, dashArray: '6 18', lineCap: 'round', className: 'logi-pulse-pwr' }).addTo(logiGroup);
+        const pts = corridorCurvePoints(a, b, -0.0018);
+        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 3.6, opacity: .58, lineCap: 'round' }).addTo(logiGroup);
+        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.0, opacity: .78, lineCap: 'round' }).addTo(logiGroup);
+        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#fef08a', weight: 1.6, opacity: .92, dashArray: '5 18', lineCap: 'round', className: 'logi-pulse-pwr' }).addTo(logiGroup);
         if (pulse._path) pulse._path.classList.add('logi-pulse-pwr');
       });
       logi.watEdges.forEach(([a, b]) => {
-        const pts = corridorCurvePoints(a, b, 0.0016);
-        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 5.0, opacity: .65, lineCap: 'round' }).addTo(logiGroup);
-        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0ea5e9', weight: 2.4, opacity: .88, lineCap: 'round' }).addTo(logiGroup);
-        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#bae6fd', weight: 2.0, opacity: .95, dashArray: '6 18', lineCap: 'round', className: 'logi-pulse-wat' }).addTo(logiGroup);
+        const pts = corridorCurvePoints(a, b, 0.0018);
+        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 3.6, opacity: .58, lineCap: 'round' }).addTo(logiGroup);
+        L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0ea5e9', weight: 2.0, opacity: .78, lineCap: 'round' }).addTo(logiGroup);
+        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#bae6fd', weight: 1.6, opacity: .92, dashArray: '5 18', lineCap: 'round', className: 'logi-pulse-wat' }).addTo(logiGroup);
         if (pulse._path) pulse._path.classList.add('logi-pulse-wat');
       });
     }
-    if (mode !== 'clean') {
-      // Strategic Water/Power Hub diamond emblems + custom Supply Hub badges
+    if (mode !== 'clean' && hubsGroup) {
+      // Strategic Water/Power Hub diamond emblems sit cleanly in elevated hubs pane (zIndex 635)
       DEFS.forEach((D, i) => {
         const s = logi.dist[i];
         const d = G.districts[i];
         if (D.powerHub) {
           const stKey = s.pwrMode === 'off' ? 'off' : s.pwrMode === 'res' ? 'res' : 'ok';
-          L.marker([D.labelLat - 0.0085, D.labelLng], { pane: 'logipane', interactive: false, icon: L.divIcon({ className: 'dist-icon', html: hubDiamondHTML('pwr', stKey, D.hubName, false), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(logiGroup);
+          L.marker(hubAnchorLatLng(i), { pane: 'hubs', interactive: false, zIndexOffset: 240, icon: L.divIcon({ className: 'dist-icon', html: hubDiamondHTML('pwr', stKey, D.hubName, false), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(hubsGroup);
         }
         if (D.waterHub) {
           const stKey = s.watMode === 'off' ? 'off' : s.watMode === 'res' ? 'res' : 'ok';
-          L.marker([D.labelLat - 0.0085, D.labelLng], { pane: 'logipane', interactive: false, icon: L.divIcon({ className: 'dist-icon', html: hubDiamondHTML('wat', stKey, D.hubName, false), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(logiGroup);
+          L.marker(hubAnchorLatLng(i), { pane: 'hubs', interactive: false, zIndexOffset: 240, icon: L.divIcon({ className: 'dist-icon', html: hubDiamondHTML('wat', stKey, D.hubName, false), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(hubsGroup);
         }
         if (d.b && d.b.hub > 0 && !isSetup) {
-          L.marker([D.labelLat + 0.0076, D.labelLng], { pane: 'logipane', interactive: false, icon: L.divIcon({ className: 'dist-icon', html: supplyHubBadgeHTML(s.railTier, s.supplyShort), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(logiGroup);
+          L.marker([D.labelLat + 0.0082, D.labelLng], { pane: 'hubs', interactive: false, zIndexOffset: 120, icon: L.divIcon({ className: 'dist-icon', html: supplyHubBadgeHTML(s.railTier, s.supplyShort), iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(hubsGroup);
         }
       });
     }
+  }
+
+  // Rebuild live Supply Train routes whenever railway topology, ownership, or fleet changes
+  if (ui.screen === 'play' && mode !== 'clean' && (ui.railView || ui.railMode)) {
+    rebuildSupplyTrainRoutes();
+  } else if (trainPaneGroup && supplyTrainSprites.length) {
+    trainPaneGroup.clearLayers();
+    supplyTrainSprites = [];
+    lastTrainNetKey = '';
   }
 
   updateDistrictBadges(logi, isSetup);
@@ -6173,29 +6984,15 @@ function updateDistrictBadges(logi, isSetup) {
     const stL = logi.dist[d.id];
     const r = (!isSetup && !mine && G.playerId >= 0) ? rel(G.playerId, d.owner) : '';
     const isCap = (d.id === capitalOf(d.owner));
-    const isSel = isSetup ? (d.id === FDEFS[ui.pick].capId) : (ui.railMode && ui.railAnchor === d.id ? true : ui.sel === d.id);
+    const isAnchor = !isSetup && ui.railMode && ui.railAnchor === d.id;
+    const isSel = isSetup ? (d.id === FDEFS[ui.pick].capId) : (isAnchor ? true : ui.sel === d.id);
     const facCol = COLORS[d.owner] || '#d4af37';
     const lsActive = !isSetup && isLastStandActive(d.id);
 
-    const domUnit = n > 0 ? dominantUnitType(d.units) : 'inf';
-    const unitSvg = natoUnitSVG(domUnit);
-    const starSvg = isCap ? hqStarSVG() : '';
-    const lsSvg = lsActive ? shieldStandSVG('nc-ls-ico') : '';
-    const shortSvg = (!isSetup && stL.supplyShort) ? `<span class="nc-short" title="斷補／超載">${supplyShortSVG()}</span>` : '';
-    const numTxt = n > 0 ? fmtCompactTroops(n) : '空防';
-    const numCls = n > 0 ? 'nc-num' : 'nc-num empty';
-
-    // Tactical zoom detail line (hidden automatically in overview zoom <= 11.5 via CSS LOD)
-    const fortTag = (d.b && d.b.fort > 0) ? `<span class="nc-fort">Lv${d.b.fort}</span>` : '';
-    const occTag = d.owner !== D.p ? `<span class="nc-occ">${FDEFS[d.owner].name}</span>` : '';
-    const relTag = r === 'ally' ? '<span class="nc-rel ally">盟</span>' : (r === 'nap' || r === 'truce') ? '<span class="nc-rel peace">和</span>' : r === 'war' ? '<span class="nc-rel">戰</span>' : '';
     let hubDot = '';
     if (!isSetup && (!stL.pwr || !stL.wat)) hubDot = '<i class="nc-hub-dot off" title="斷水或斷電"></i>';
     else if (D.powerHub) hubDot = '<i class="nc-hub-dot pwr" title="電力樞紐"></i>';
     else if (D.waterHub) hubDot = '<i class="nc-hub-dot wat" title="供水樞紐"></i>';
-
-    const hpPct = n > 0 ? clamp(Math.round((n / Math.max(400, (DEFS[d.id].units ? total(DEFS[d.id].units) : 600))) * 100), 18, 100) : 0;
-    const orgLoCls = org < 35 ? 'lo' : '';
 
     let qPct = 0;
     if (!isSetup && d.recruitQ && d.recruitQ.length > 0) {
@@ -6207,14 +7004,36 @@ function updateDistrictBadges(logi, isSetup) {
       qPct = Math.max(qPct, clamp(((bq.totalDays - bq.remDays) / Math.max(0.1, bq.totalDays)) * 100, 3, 100));
     }
     const qBarHtml = qPct > 0 ? `<div class="nc-bar q"><i style="width:${Math.round(qPct)}%"></i></div>` : '';
+    const anchorTag = isAnchor ? '<span class="anchor-tag">起點</span>' : '';
 
-    const html = `<div class="dbadge ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
-      `<div class="nc-top">${unitSvg}${starSvg}${lsSvg}<span class="${numCls}">${numTxt}</span>${shortSvg}${hubDot}</div>` +
-      `<div class="nc-meta"><span class="nc-name">${D.short || D.name}</span>${fortTag}${occTag}${relTag}</div>` +
-      `<div class="nc-bars"><div class="nc-bar hp"><i style="width:${hpPct}%"></i></div><div class="nc-bar org"><i class="${orgLoCls}" style="width:${org}%"></i></div>${qBarHtml}</div>` +
-      `</div>`;
+    let html = '';
+    if (n <= 0) {
+      // Slim, low-profile muted mini-badge for ungarrisoned 空防 provinces (~50% footprint!)
+      html = `<div class="dbadge is-empty ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+        `${anchorTag}<div class="nc-top"><span class="nc-empty-nm">${D.short || D.name}</span><span class="nc-empty-tag">空防</span>${hubDot}</div>` +
+        (qBarHtml ? `<div class="nc-bars">${qBarHtml}</div>` : '') +
+        `</div>`;
+    } else {
+      const domUnit = dominantUnitType(d.units);
+      const flagHtml = miniFlagSVG(d.owner);
+      const unitSvg = natoUnitSVG(domUnit);
+      const starSvg = isCap ? hqStarSVG() : '';
+      const lsSvg = lsActive ? shieldStandSVG('nc-ls-ico') : '';
+      const shortSvg = (!isSetup && stL.supplyShort) ? `<span class="nc-short" title="斷補／超載">${supplyShortSVG()}</span>` : '';
+      const numTxt = fmtCompactTroops(n);
+      const fortTag = (d.b && d.b.fort > 0) ? `<span class="nc-fort">Lv${d.b.fort}</span>` : '';
+      const occTag = d.owner !== D.p ? `<span class="nc-occ">${FDEFS[d.owner].name}</span>` : '';
+      const relTag = r === 'ally' ? '<span class="nc-rel ally">盟</span>' : (r === 'nap' || r === 'truce') ? '<span class="nc-rel peace">和</span>' : r === 'war' ? '<span class="nc-rel">戰</span>' : '';
+      const hpPct = clamp(Math.round((n / Math.max(400, (DEFS[d.id].units ? total(DEFS[d.id].units) : 600))) * 100), 18, 100);
+      const orgLoCls = org < 35 ? 'lo' : '';
+      html = `<div class="dbadge ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+        `${anchorTag}<div class="nc-top">${flagHtml}${unitSvg}${starSvg}${lsSvg}<span class="nc-num">${numTxt}</span>${shortSvg}${hubDot}</div>` +
+        `<div class="nc-meta"><span class="nc-name">${D.short || D.name}</span>${fortTag}${occTag}${relTag}</div>` +
+        `<div class="nc-bars"><div class="nc-bar hp"><i style="width:${hpPct}%"></i></div><div class="nc-bar org"><i class="${orgLoCls}" style="width:${org}%"></i></div>${qBarHtml}</div>` +
+        `</div>`;
+    }
 
-    if (subMarkers[d.id]) subMarkers[d.id].setZIndexOffset(isSel ? 200 : (lsActive ? 160 : (isCap ? 100 : (mine ? 60 : 10))));
+    if (subMarkers[d.id]) subMarkers[d.id].setZIndexOffset(isAnchor ? 260 : isSel ? 200 : (lsActive ? 160 : (n <= 0 ? -40 : (isCap ? 100 : (mine ? 60 : 10)))));
     if (lastSubLabels[d.id] !== html) {
       lastSubLabels[d.id] = html;
       const el = subMarkers[d.id] && subMarkers[d.id].getElement();
@@ -6233,9 +7052,100 @@ function updateDistrictBadges(logi, isSetup) {
   });
 }
 
-// ================== TAPERED CURVED OPERATIONAL ARROWS & HOI4 COMBAT DIALS ==================
+// ================== LIVE REAL-TIME SUPPLY TRAINS (RWP-CLOCK-SYNCED) ==================
+function pingPong01(phase) {
+  const f = ((phase % 2) + 2) % 2;
+  return f <= 1 ? f : 2 - f;
+}
+
+function rebuildSupplyTrainRoutes() {
+  if (!lmap || !G || !trainPaneGroup) return;
+  const key = G.ver + ':' + (ui.railView ? '1' : '0') + ':' + (ui.railMode ? 'M' : 'N') + ':' +
+    Object.values(G.rails || {}).filter(r => r && r.level >= 1).map(r => `${r.a}-${r.b}:${r.owner}:${r.repairDays > 0 ? 1 : 0}`).join(',') + ':' +
+    G.factions.filter(f => f.alive).map(f => {
+      const tr = ensureFactionTrains(f);
+      return `${f.id}=${tr.civ}/${tr.arm}`;
+    }).join(',');
+  if (key === lastTrainNetKey) return;
+  lastTrainNetKey = key;
+  trainPaneGroup.clearLayers();
+  supplyTrainSprites = [];
+  if (!G.rails) return;
+
+  const MAX_TOTAL_SPRITES = 14;
+  for (const F of G.factions) {
+    if (!F.alive || supplyTrainSprites.length >= MAX_TOTAL_SPRITES) continue;
+    const tr = ensureFactionTrains(F);
+    const totalOwned = (tr.civ | 0) + (tr.arm | 0);
+    if (totalOwned <= 0) continue;
+    const cap = capitalOf(F.id);
+    if (cap == null) continue;
+    const reachable = Array.from(operationalRailReachable(cap, F.id));
+    if (!reachable.length) continue;
+
+    // Pick up to 2 trunk corridors: prioritize Supply Hubs, then longest rail endpoint
+    const candidates = reachable.map(tid => {
+      const path = findOperationalRailPath(cap, tid, F.id);
+      if (!path || path.length < 2) return null;
+      const d = G.districts[tid];
+      const isHub = !!(d && d.b && d.b.hub > 0);
+      return { path, score: (isHub ? 100 : 0) + path.length * 10 + (DEFS[tid].powerHub || DEFS[tid].waterHub ? 20 : 0) };
+    }).filter(Boolean).sort((a, b) => b.score - a.score);
+
+    const chosen = [];
+    for (const c of candidates) {
+      if (chosen.length >= 2) break;
+      const endId = c.path[c.path.length - 1];
+      // Avoid duplicating identical sub-paths unless only 1 trunk exists
+      const dup = chosen.some(x => x.path.includes(endId));
+      if (!dup) chosen.push(c);
+    }
+    if (!chosen.length) continue;
+
+    let armRemaining = tr.arm | 0;
+    const spritesPerFac = Math.min(2, totalOwned);
+    for (let idx = 0; idx < spritesPerFac && supplyTrainSprites.length < MAX_TOTAL_SPRITES; idx++) {
+      const pick = chosen[idx % chosen.length];
+      const curvePts = getMultiHopCurve(pick.path, 0.0005);
+      if (curvePts.length < 2) continue;
+      const meta = buildArcMeta(curvePts);
+      const isArmored = armRemaining > 0;
+      if (isArmored) armRemaining--;
+      const offset = idx * 0.85 + (F.id * 0.37);
+      const speed = 0.38 + (idx * 0.06);
+      const u0 = pingPong01(G.day * speed + offset);
+      const p0 = interpArcPt(meta, u0);
+      const html = `<div class="train-wrap"><div class="train-rot">${supplyTrainSpriteSVG(F.id, isArmored)}</div></div>`;
+      const mk = L.marker([p0.lat, p0.lng], {
+        pane: 'trains', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'train-icon', html, iconSize: [0, 0], iconAnchor: [0, 0] })
+      }).addTo(trainPaneGroup);
+      supplyTrainSprites.push({ fid: F.id, meta, mk, offset, speed, isArmored });
+    }
+  }
+  syncSupplyTrains();
+}
+
+function syncSupplyTrains() {
+  if (!lmap || !G) return;
+  document.body.dataset.supplyTrains = String(supplyTrainSprites.length);
+  for (const sp of supplyTrainSprites) {
+    const rawPhase = ((G.day * sp.speed + sp.offset) % 2 + 2) % 2;
+    const forward = rawPhase <= 1;
+    const u = forward ? rawPhase : (2 - rawPhase);
+    const p = interpArcPt(sp.meta, u);
+    sp.mk.setLatLng([p.lat, p.lng]);
+    let ang = screenAngleAt(sp.meta, u);
+    if (!forward) ang += 180;
+    const el = sp.mk.getElement();
+    const rot = el && el.querySelector('.train-rot');
+    if (rot) rot.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+  }
+}
+
+// ================== SLIM ZOOM-PROPORTIONAL ARROWS, EXPRESS TRAINS & HOI4 COMBAT DIALS ==================
 function syncLiveMapOverlays() {
-  if (!lmap || !G || ui.screen !== 'play' || !marchPaneGroup || !bubblePaneGroup) return;
+  if (!lmap || !G || ui.screen !== 'play' || !marchPaneGroup || !marchPillsGroup || !bubblePaneGroup) return;
 
   // Update live railway build/repair countdown pills in-place (no layer thrashing)
   if (G.rails) {
@@ -6245,59 +7155,107 @@ function syncLiveMapOverlays() {
       if (r.repairDays > 0.01) el.textContent = `修復 ${r.repairDays.toFixed(1)}天`;
       else if (r.building) {
         const lbl = r.level === 0 ? (r.sea ? '跨海鋪軌' : '鋪軌') : `升Lv.${r.building.targetLv}`;
-        el.textContent = `${lbl} ${Math.max(0, r.building.remDays).toFixed(1)}天`;
+        el.textContent = `${lbl} ${Math.max(0.1, r.building.remDays).toFixed(1)}天`;
       }
     });
   }
 
-  // 1. Marches: tapered curved SVG arrow (multi-hop along custom tracks for Strategic Redeployment!)
+  // Update live Supply Trains strictly synchronized to RWP G.day (freezes cleanly on Pause!)
+  syncSupplyTrains();
+
+  // Gather visible division counter screen bounding boxes for non-overlapping ETA pill placement
+  const z = lmap.getZoom();
+  const sz = lmap.getSize();
+  const counterRects = [];
+  for (let i = 0; i < subMarkers.length; i++) {
+    const el = subMarkers[i] && subMarkers[i].getElement();
+    const badge = el && el.firstChild;
+    if (!badge || badge.classList.contains('lod-hide')) continue;
+    const r = badge.getBoundingClientRect();
+    if (r.width <= 0 || r.right < 0 || r.left > sz.x || r.bottom < 0 || r.top > sz.y) continue;
+    counterRects.push({ l: r.left - 3, r: r.right + 3, t: r.top - 2, b: r.bottom + 2 });
+  }
+  const placedPillRects = [];
+  const collidesRect = (cx, cy, w, h, list) => list.some(b =>
+    !(cx + w * 0.5 < b.l || cx - w * 0.5 > b.r || cy + h * 0.5 < b.t || cy - h * 0.5 > b.b)
+  );
+
+  // 1. Marches: slim screen-space proportional curved arrows + Express Troop Train sprites
   const activeMids = new Set();
-  const overviewZ = lmap.getZoom() <= 11.5;
-  const placedPills = [];
   for (const m of G.marches) {
     activeMids.add(m.id);
     const fromId = m.returning ? m.to : m.from;
     const toId = m.returning ? m.from : m.to;
     const pts = (m.isRail && Array.isArray(m.railPath) && m.railPath.length >= 2)
-      ? getMultiHopCurve(m.returning ? m.railPath.slice().reverse() : m.railPath, 0.0006)
+      ? getMultiHopCurve(m.returning ? m.railPath.slice().reverse() : m.railPath, 0.0005)
       : marchCurvePoints(fromId, toId);
-    const pos = interpPolyline(pts, clamp(m.progress, 0.08, 0.88));
+    const meta = buildArcMeta(pts);
+    const progU = clamp(m.progress, 0.05, 0.94);
+    const trainPt = interpArcPt(meta, progU);
     const isMine = m.owner === G.playerId;
+    const isAtk = G.districts[m.to].owner !== m.owner;
     const isEnemy = !isMine && G.districts[m.to].owner === G.playerId;
-    const fillCol = m.isRail ? '#f59e0b' : m.sea ? '#0ea5e9' : isMine ? '#eab308' : isEnemy ? '#dc2626' : '#94a3b8';
-    const flowCol = m.isRail ? '#fef9c3' : m.sea ? '#bae6fd' : isMine ? '#fef9c3' : isEnemy ? '#fecaca' : '#f1f5f9';
-    const arrowPolyPts = buildTaperedArrowPoly(pts, m.isRail ? 0.0012 : 0.0014, m.isRail ? 0.0024 : 0.0028, 0.18, m.isRail ? 0.0048 : 0.0056);
+    const fillCol = m.isRail ? '#60a5fa' : m.sea ? '#06b6d4' : isAtk ? '#dc2626' : '#eab308';
+    const strokeCol = m.isRail ? '#1e3a8a' : m.sea ? '#083344' : isAtk ? '#450a0a' : '#422006';
+    const flowCol = m.isRail ? '#e0f2fe' : m.sea ? '#cffafe' : isAtk ? '#fecaca' : '#fef9c3';
+    const arrowPolyPts = buildScreenArrowPoly(pts, z, !!m.isRail);
     const eta = Math.max(0.1, (1 - m.progress) * m.duration).toFixed(1);
     const leadIcon = m.isRail ? railTrainSVG() : (m.sea ? anchorMiniSVG() : (m.returning ? '↩' : '▸'));
 
-    // Urban march pill merging at overview zoom (avoid cluttered overlapping ETA badges)
-    let hiddenByMerge = false, mergeCount = 0;
-    if (overviewZ) {
-      const sp = lmap.latLngToContainerPoint(pos);
-      const hit = placedPills.find(p => Math.hypot(p.x - sp.x, p.y - sp.y) < 28);
-      if (hit) { hiddenByMerge = true; hit.cnt++; hit.vis && (hit.mergeDirty = true); }
-      else placedPills.push({ x: sp.x, y: sp.y, cnt: 0, m, vis: null, eta, leadIcon, isEnemy });
+    // Non-overlapping ETA pill placement along t = 0.5, 0.35, 0.65 (hides when dense at z < 13)
+    const pillW = m.isRail ? 52 : 44, pillH = 18;
+    let pillPos = interpArcPt(meta, 0.5);
+    let hidePill = false;
+    {
+      let chosen = null;
+      for (const tc of [0.5, 0.35, 0.65]) {
+        const cand = interpArcPt(meta, tc);
+        const sp = lmap.latLngToContainerPoint([cand.lat, cand.lng]);
+        if (!collidesRect(sp.x, sp.y, pillW, pillH, counterRects) && !collidesRect(sp.x, sp.y, pillW, pillH, placedPillRects)) {
+          chosen = { cand, sp };
+          break;
+        }
+      }
+      if (chosen) {
+        pillPos = chosen.cand;
+        placedPillRects.push({ l: chosen.sp.x - pillW * 0.5, r: chosen.sp.x + pillW * 0.5, t: chosen.sp.y - pillH * 0.5, b: chosen.sp.y + pillH * 0.5 });
+      } else if (z < 13) {
+        hidePill = true;
+      } else {
+        const sp = lmap.latLngToContainerPoint([pillPos.lat, pillPos.lng]);
+        placedPillRects.push({ l: sp.x - pillW * 0.5, r: sp.x + pillW * 0.5, t: sp.y - pillH * 0.5, b: sp.y + pillH * 0.5 });
+      }
     }
-    const pillHtml = `<div class="march-pill ${m.isRail ? 'rail' : ''} ${isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}">${leadIcon}<span>${eta}天</span></div>`;
+
+    const pillCls = `march-pill ${m.isRail ? 'rail' : ''} ${isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}`;
+    const hasArm = G.factions[m.owner] && ensureFactionTrains(G.factions[m.owner]).arm > 0;
+    const pillHtml = `<div class="${pillCls}">${leadIcon}<span>${eta}天</span></div>`;
+    const trainHtml = m.isRail
+      ? `<div class="train-wrap"><div class="express-rot">${troopExpressSpriteSVG(m.owner, hasArm)}</div></div>`
+      : '';
 
     let vis = marchVisuals.get(m.id);
     if (!vis) {
-      const poly = L.polygon(arrowPolyPts, {
+      const poly = L.polygon(arrowPolyPts.length ? arrowPolyPts : pts, {
         pane: 'marches', interactive: false,
-        color: '#0b111e', weight: 1.4, opacity: 0.9,
-        fillColor: fillCol, fillOpacity: m.returning ? 0.34 : (m.isRail ? 0.72 : 0.62),
+        color: strokeCol, weight: 1.0, opacity: 0.90,
+        fillColor: fillCol, fillOpacity: m.returning ? 0.30 : (m.isRail ? 0.56 : 0.60),
         lineJoin: 'round'
       }).addTo(marchPaneGroup);
       const chev = L.polyline(pts.slice(0, Math.max(2, pts.length - 1)), {
         pane: 'marches', interactive: false,
-        color: flowCol, weight: m.isRail ? 2.2 : 2.0, opacity: 0.92,
-        dashArray: m.returning ? '3 8' : (m.isRail ? '7 6' : '5 9'), lineCap: 'round'
+        color: flowCol, weight: 1.5, opacity: 0.88,
+        dashArray: m.returning ? '3 8' : (m.isRail ? '6 6' : '4 8'), lineCap: 'round'
       }).addTo(marchPaneGroup);
       if (chev._path) chev._path.classList.add('march-chevron-flow');
-      const mk = L.marker(pos, {
-        pane: 'marches', interactive: true,
+      const trainMk = m.isRail ? L.marker([trainPt.lat, trainPt.lng], {
+        pane: 'marches', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'train-icon', html: trainHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
+      }).addTo(marchPaneGroup) : null;
+      const mk = L.marker([pillPos.lat, pillPos.lng], {
+        pane: 'marchpills', interactive: true,
         icon: L.divIcon({ className: 'march-icon', html: pillHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
-      }).addTo(marchPaneGroup);
+      }).addTo(marchPillsGroup);
       const mid = m.id;
       mk.on('click', e => {
         L.DomEvent.stopPropagation(e);
@@ -6305,45 +7263,59 @@ function syncLiveMapOverlays() {
         if (cur && cur.owner === G.playerId) selectDistrict(cur.from, true);
         else if (cur) selectDistrict(cur.to, true);
       });
-      vis = { poly, chev, mk, lastHtml: pillHtml, lastRet: m.returning };
+      vis = { poly, chev, mk, trainMk, lastHtml: pillHtml, lastTrainHtml: trainHtml, lastRet: m.returning, lastZoom: z, lastLen: pts.length, lastIsRail: !!m.isRail };
       marchVisuals.set(m.id, vis);
     } else {
-      if (vis.lastRet !== m.returning) {
+      if (vis.lastZoom !== z || vis.lastRet !== m.returning || vis.lastLen !== pts.length) {
+        vis.lastZoom = z;
         vis.lastRet = m.returning;
-        vis.poly.setLatLngs(arrowPolyPts);
-        vis.poly.setStyle({ fillOpacity: m.returning ? 0.34 : (m.isRail ? 0.72 : 0.62) });
+        vis.lastLen = pts.length;
+        if (arrowPolyPts.length) vis.poly.setLatLngs(arrowPolyPts);
+        vis.poly.setStyle({ fillOpacity: m.returning ? 0.30 : (m.isRail ? 0.56 : 0.60), color: strokeCol, fillColor: fillCol });
         vis.chev.setLatLngs(pts.slice(0, Math.max(2, pts.length - 1)));
-        vis.chev.setStyle({ dashArray: m.returning ? '3 8' : (m.isRail ? '7 6' : '5 9') });
+        vis.chev.setStyle({ dashArray: m.returning ? '3 8' : (m.isRail ? '6 6' : '4 8'), color: flowCol });
       }
-      vis.mk.setLatLng(pos);
+      vis.mk.setLatLng([pillPos.lat, pillPos.lng]);
+      if (m.isRail) {
+        if (!vis.trainMk) {
+          vis.trainMk = L.marker([trainPt.lat, trainPt.lng], {
+            pane: 'marches', interactive: false, keyboard: false,
+            icon: L.divIcon({ className: 'train-icon', html: trainHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
+          }).addTo(marchPaneGroup);
+          vis.lastTrainHtml = trainHtml;
+        } else {
+          vis.trainMk.setLatLng([trainPt.lat, trainPt.lng]);
+        }
+      } else if (vis.trainMk) {
+        marchPaneGroup.removeLayer(vis.trainMk);
+        vis.trainMk = null;
+      }
     }
     const el = vis.mk.getElement();
-    if (el) el.style.opacity = hiddenByMerge ? '0' : '1';
-    if (!overviewZ && vis.lastHtml !== pillHtml) {
+    if (el) {
+      el.style.opacity = hidePill ? '0' : '1';
+      el.style.pointerEvents = hidePill ? 'none' : 'auto';
+    }
+    if (vis.lastHtml !== pillHtml) {
       vis.lastHtml = pillHtml;
       if (el) el.innerHTML = pillHtml;
-    } else if (overviewZ && !hiddenByMerge) {
-      placedPills[placedPills.length - 1].vis = vis;
     }
-  }
-  if (overviewZ) {
-    for (const p of placedPills) {
-      if (!p.vis) continue;
-      const m = p.m;
-      const extra = p.cnt > 0 ? `<small style="color:#fde047;margin-left:1px">+${p.cnt}</small>` : '';
-      const html = `<div class="march-pill ${m.isRail ? 'rail' : ''} ${p.isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}">${p.leadIcon}<span>${p.eta}天</span>${extra}</div>`;
-      if (p.vis.lastHtml !== html) {
-        p.vis.lastHtml = html;
-        const el = p.vis.mk.getElement();
-        if (el) el.innerHTML = html;
+    if (m.isRail && vis.trainMk) {
+      const tel = vis.trainMk.getElement();
+      if (vis.lastTrainHtml !== trainHtml && tel) {
+        vis.lastTrainHtml = trainHtml;
+        tel.innerHTML = trainHtml;
       }
+      const rot = tel && tel.querySelector('.express-rot');
+      if (rot) rot.style.transform = `rotate(${screenAngleAt(meta, progU).toFixed(1)}deg)`;
     }
   }
   for (const [mid, vis] of marchVisuals) {
     if (!activeMids.has(mid)) {
       marchPaneGroup.removeLayer(vis.poly);
       marchPaneGroup.removeLayer(vis.chev);
-      marchPaneGroup.removeLayer(vis.mk);
+      if (vis.trainMk) marchPaneGroup.removeLayer(vis.trainMk);
+      marchPillsGroup.removeLayer(vis.mk);
       marchVisuals.delete(mid);
     }
   }
@@ -6577,15 +7549,18 @@ function renderDispatchShell() {
       ${fronts.map((f, i) => `<button type="button" class="mf-chip ${f.active ? 'on' : ''}" data-act="togfront" data-idx="${i}">${f.active ? '✓' : '□'} ${DEFS[f.from].short} (${fmtNum(f.maxTot)})${isSeaLink(f.from, to) ? ' ⚓' : ''}</button>`).join('')}
     </div>` : '';
 
+  const rsP = factionRailStats(G.playerId);
+  const hasFreeTrain = rsP.free >= 1;
+  const railUsable = !!(railPath && hasFreeTrain);
   const railBoxHtml = !isAtk ? `
-    <div class="rail-toggle-box ${useRail ? 'on' : ''} ${railPath ? '' : 'disabled'}" id="rail-toggle-box" data-act="tograil">
-      <label>${railTrainSVG()}<span>鐵路戰略調動（3.5× 速）</span></label>
-      <span class="tc-pill" style="${useRail ? 'border-color:#facc15;color:#fef08a' : ''}">${railPath ? (useRail ? `已啟用 · ${railPath.length - 1} 段` : (isAdj ? '點擊啟用' : '強制啟用')) : '無已完工鐵路'}</span>
+    <div class="rail-toggle-box ${useRail ? 'on' : ''} ${railUsable ? '' : 'disabled'}" id="rail-toggle-box" data-act="tograil">
+      <label>${railTrainSVG()}<span>🚆 鐵路載人調動（3.5× 速 · 暫佔 1 列）</span></label>
+      <span class="tc-pill" style="${useRail ? 'border-color:#93c5fd;color:#e0f2fe' : ''}">${!railPath ? '無已完工鐵路' : (!hasFreeTrain ? `可用列車 0/${rsP.owned}` : (useRail ? `已啟用 · 可用${rsP.free}/${rsP.owned}` : `可用 ${rsP.free}/${rsP.owned}`))}</span>
     </div>
-    <div class="rail-warn" id="rail-warn" style="display:${useRail ? 'block' : 'none'}">⚠️ 組織度將降至 15%，請勿直衝交戰前線！</div>
+    <div class="rail-warn" id="rail-warn" style="display:${useRail ? 'block' : 'none'}">⚠️ 運兵專列期間組織度降至 15%，請送至前線後方安全站重整！</div>
   ` : '';
 
-  const ctaTxt = !isAtk ? (useRail ? '確認鐵路調動' : '➜ 確認調動')
+  const ctaTxt = !isAtk ? (useRail ? '🚆 派出運兵專列' : '➜ 確認調動')
     : relState === 'neutral' ? `⚔ 宣戰並${sea ? '渡海登陸' : '進軍'}`
     : (sea ? '⚓ 發動渡海登陸' : '⚔ 發動進軍');
 
@@ -6594,7 +7569,7 @@ function renderDispatchShell() {
       <div style="display:flex;align-items:center;gap:9px">
         ${flagSVG(T.owner, 'aoc-flag')}
         <div>
-          <h2>${isAtk ? (sea ? getCrossingTitle(from, to) : '即時進軍派兵') : (useRail ? '鐵路戰略調動' : '戰區調動增援')}</h2>
+          <h2>${isAtk ? (sea ? getCrossingTitle(from, to) : '即時進軍派兵') : (useRail ? '鐵路運兵專列調動' : '戰區調動增援')}</h2>
           <small style="color:var(--muted);font-size:11px" id="disp-sub">${DEFS[from].name} → ${DEFS[to].name}</small>
         </div>
       </div>
@@ -6675,15 +7650,17 @@ function updateDispatchLive() {
   const etaEl = $('#sl-eta');
   if (etaEl) {
     etaEl.className = 'sl-width ' + (hasSea ? 'bad' : 'ok');
-    etaEl.textContent = useRail ? `鐵路疾行約 ${maxDur.toFixed(1)} 天抵達` : `${hasSea ? '⚓ 渡海約 ' : '預計約 '}${maxDur.toFixed(1)} 天抵達`;
+    etaEl.textContent = useRail ? `專列疾駛約 ${maxDur.toFixed(1)} 天抵達` : `${hasSea ? '⚓ 渡海約 ' : '預計約 '}${maxDur.toFixed(1)} 天抵達`;
   }
 
+  const rsP = factionRailStats(G.playerId);
+  const railNoTrain = useRail && rsP.free < 1;
   const rWarn = $('#rail-warn');
   if (rWarn) rWarn.style.display = useRail ? 'block' : 'none';
   const rBox = $('#rail-toggle-box');
   if (rBox) rBox.classList.toggle('on', !!useRail);
   const cBtn = $('#btn-confirm-move');
-  if (cBtn && !isAtk) cBtn.textContent = useRail ? '確認鐵路調動' : '➜ 確認調動';
+  if (cBtn && !isAtk) cBtn.textContent = useRail ? '🚆 派出運兵專列' : '➜ 確認調動';
 
   const sumEl = $('#disp-summary');
   if (sumEl) {
@@ -6691,7 +7668,7 @@ function updateDispatchLive() {
     sumEl.innerHTML = `<div class="win-meter-card">
       <div class="wm-head">
         <span class="wm-title">${isAtk ? `目標守軍 <b>${fmtNum(defN)}</b> 人（組織度 ${defOrg}%）` : `友軍駐防 <b>${fmtNum(defN)}</b> 人`}</span>
-        <b style="color:${isAtk ? '#fca5a5' : (useRail ? '#fde047' : '#8ee6b3')}">${isAtk ? `${active.length} 路進攻` : (useRail ? '鐵路調動 3.5×' : '增援調動')}</b>
+        <b style="color:${isAtk ? '#fca5a5' : (useRail ? '#93c5fd' : '#8ee6b3')}">${isAtk ? `${active.length} 路進攻` : (useRail ? '運兵專列 3.5×' : '增援調動')}</b>
       </div>
       <div class="wm-cas" style="margin-top:4px">
         <span>兵種：${UT.filter(t => merged[t] > 0).map(t => `${UNITS[t].icon}${fmtNum(merged[t])}`).join(' · ') || '未選擇'}</span>
@@ -6719,6 +7696,7 @@ function updateDispatchLive() {
     } else if (useRail && railPath) {
       const btlLv = railPathBottleneck(railPath);
       chips.push(`<span class="mtag good">軌道最低等級 Lv.${btlLv}</span>`);
+      chips.push(`<span class="mtag good">暫佔 1 列列車（剩 ${Math.max(0, rsP.free - 1)}/${rsP.owned}）</span>`);
       chips.push(`<span class="mtag bad">組織度降至 ${RAIL_REDEPLOY_ORG}%</span>`);
     }
     chipsEl.innerHTML = chips.join('');
@@ -6726,8 +7704,10 @@ function updateDispatchLive() {
 
   const warnEl = $('#disp-warn'), btn = $('#btn-confirm-move');
   const needGround = isAtk && total(T.units) === 0 && !findBattleAt(to) && !hasGround(merged);
-  if (warnEl) warnEl.textContent = needGround ? '⚠️ 空防分區需編入步兵或裝甲部隊才可佔領。' : (hasSea ? '提示：渡海接戰時將開啟專屬渡海作戰指揮畫面，可施放艦砲壓制與煙幕掩護。' : '');
-  if (btn) btn.disabled = totSend <= 0 || needGround;
+  if (warnEl) warnEl.textContent = railNoTrain
+    ? '⚠️ 目前無可用列車，請先等待專列抵達或增造普通／裝甲列車。'
+    : (needGround ? '⚠️ 空防分區需編入步兵或裝甲部隊才可佔領。' : (hasSea ? '提示：渡海接戰時將開啟專屬渡海作戰指揮畫面，可施放艦砲壓制與煙幕掩護。' : ''));
+  if (btn) btn.disabled = totSend <= 0 || needGround || railNoTrain;
 }
 
 // ================== LAND BATTLE MODAL & HOI4 AMPHIBIOUS CROSSING MODAL ==================
@@ -6784,8 +7764,8 @@ function renderLandBattleModal() {
         <div class="modal-body">
           <div class="battle-done-banner ${win ? '' : 'lose'}">${rep.attackerWon ? '突破佔領' : '守軍成功擊退進攻'}${rep.encircled ? ' · 包圍全殲敵軍！' : ''}</div>
           <div class="cmd-grid">
-            <div class="cmd-card att"><b>攻方 ${nat(rep.attOwner)}</b><div class="cmd-meta">傷亡 ${fmtNum(rep.attLoss)} · 殘部 ${fmtNum(rep.attRem)}</div></div>
-            <div class="cmd-card def"><b>守方 ${nat(rep.defOwner)}</b><div class="cmd-meta">傷亡 ${fmtNum(rep.defLoss)} · 殘部 ${fmtNum(rep.defRem)}</div></div>
+            <div class="cmd-card att"><div class="cmd-head" style="margin-bottom:3px">${flagSVG(rep.attOwner, 'aoc-flag sm')}<b>攻方 ${nat(rep.attOwner)}</b></div><div class="cmd-meta">傷亡 ${fmtNum(rep.attLoss)} · 殘部 ${fmtNum(rep.attRem)}</div></div>
+            <div class="cmd-card def"><div class="cmd-head" style="margin-bottom:3px">${flagSVG(rep.defOwner, 'aoc-flag sm')}<b>守方 ${nat(rep.defOwner)}</b></div><div class="cmd-meta">傷亡 ${fmtNum(rep.defLoss)} · 殘部 ${fmtNum(rep.defRem)}</div></div>
           </div>
         </div>
         <div class="modal-foot"><button class="btn btn-gold" data-act="closebattle">返回地圖</button></div>`;
@@ -6857,8 +7837,8 @@ function renderAmphibModal() {
         <div class="modal-body">
           <div class="battle-done-banner ${win ? '' : 'lose'}">${rep.attackerWon ? '搶灘成功，佔領陣地！' : '登陸受挫，艦隊撤回'}${rep.encircled ? ' · 守軍遭全殲投降！' : ''}</div>
           <div class="cmd-grid">
-            <div class="cmd-card att"><b>登陸攻方 · ${nat(rep.attOwner)}</b><div class="cmd-meta">傷亡 ${fmtNum(rep.attLoss)} · 殘部 ${fmtNum(rep.attRem)}</div></div>
-            <div class="cmd-card def"><b>沿岸守方 · ${nat(rep.defOwner)}</b><div class="cmd-meta">傷亡 ${fmtNum(rep.defLoss)} · 殘部 ${fmtNum(rep.defRem)}</div></div>
+            <div class="cmd-card att"><div class="cmd-head" style="margin-bottom:3px">${flagSVG(rep.attOwner, 'aoc-flag sm')}<b>登陸攻方 · ${nat(rep.attOwner)}</b></div><div class="cmd-meta">傷亡 ${fmtNum(rep.attLoss)} · 殘部 ${fmtNum(rep.attRem)}</div></div>
+            <div class="cmd-card def"><div class="cmd-head" style="margin-bottom:3px">${flagSVG(rep.defOwner, 'aoc-flag sm')}<b>沿岸守方 · ${nat(rep.defOwner)}</b></div><div class="cmd-meta">傷亡 ${fmtNum(rep.defLoss)} · 殘部 ${fmtNum(rep.defRem)}</div></div>
           </div>
         </div>
         <div class="modal-foot"><button class="btn btn-gold" data-act="closebattle">返回戰略地圖</button></div>`;
@@ -7085,8 +8065,20 @@ function renderStats() {
     : resDs.length ? `<b style="color:#fde68a">⏳${Math.ceil(minRes)}天</b>` : '<b style="color:var(--ok)">正常</b>';
   const dayInt = curDayInt();
 
+  const rs = factionRailStats(p);
+  const trF = ensureFactionTrains(f);
+  const showTrainHud = rs.hasRail || rs.owned > 0 || f.trainQ.length > 0;
+  const trShort = rs.hasRail && rs.owned < rs.required;
+  const trainChipHtml = showTrainHud
+    ? `<div class="res-chip train-chip"><span>🚆<i class="rlab" style="font-style:normal">列車</i></span><b style="color:${trShort ? '#fca5a5' : '#8ce2b0'}">${rs.owned}/${rs.required}</b></div>`
+    : '';
   const hp = $('#hud-player');
   if (hp) {
+    hp.dataset.trainPool = `${rs.owned}/${rs.required}`;
+    hp.dataset.trainFree = String(rs.free);
+    hp.dataset.trainArm = String(trF.arm | 0);
+    hp.dataset.paused = G.paused ? '1' : '0';
+    hp.dataset.day = G.day.toFixed(2);
     hp.innerHTML = `
       <div class="hp-ident" data-act="focuscap" title="點擊聚焦首都">
         ${flagSVG(p, 'aoc-flag')}
@@ -7100,6 +8092,7 @@ function renderStats() {
         <div class="res-chip"><span>👥<i class="rlab" style="font-style:normal">人力</i></span><b>${fmtCompactTroops(f.mp)}<em>+${fmtCompactTroops(mpG)}</em></b></div>
         <div class="res-chip"><span>🔬<i class="rlab" style="font-style:normal">科技</i></span><b>${Math.round(f.rp)}<em>+${rpG}</em></b></div>
         <div class="res-chip"><span>⚡💧<i class="rlab" style="font-style:normal">水電</i></span>${utilTxt}</div>
+        ${trainChipHtml}
       </div>`;
   }
 
@@ -7172,6 +8165,15 @@ function updateLiveBarsInPanel() {
     if (bi) bi.style.width = clamp(m.progress * 100, 0, 100).toFixed(1) + '%';
     if (st) st.textContent = `${m.returning ? '撤回剩 ' : '抵達剩 '}${Math.max(0, (1 - m.progress) * m.duration).toFixed(1)} 天`;
   });
+  const Fp = G.factions[G.playerId];
+  if (Fp && Array.isArray(Fp.trainQ) && Fp.trainQ.length > 0) {
+    const tq = Fp.trainQ[0];
+    const pct = clamp(((tq.totalDays - tq.remDays) / Math.max(0.1, tq.totalDays)) * 100, 0, 100);
+    const bi = document.querySelector(`[data-tqbar="${tq.id}"]`);
+    const st = document.querySelector(`[data-tqrem="${tq.id}"]`);
+    if (bi) bi.style.width = pct.toFixed(1) + '%';
+    if (st) st.textContent = `剩餘 ${Math.max(0, tq.remDays).toFixed(1)} 天`;
+  }
 }
 
 function renderPanel() {
@@ -7252,12 +8254,38 @@ function renderPanel() {
       const tag = r === 'self' ? (railReach.has(nid) ? '鐵路' : '調動') : sea ? '渡海' : (r === 'war' ? '進攻' : r === 'neutral' ? '中立' : REL_TXT[r]);
       return `<button class="adj-btn ${cls}" data-act="opendisp" data-from="${id}" data-to="${nid}" ${r === 'ally' || r === 'truce' ? 'disabled' : ''}>${sea ? '⚓' : (r === 'self' ? '➜' : '⚔')} ${DEFS[nid].short} <small style="opacity:.8">${tag}</small></button>`;
     }).join('');
-    h += farRail.map(nid => `<button class="adj-btn ally" data-act="opendisp" data-from="${id}" data-to="${nid}" style="border-color:#facc15;color:#fef3c7">🚆 ${DEFS[nid].short} <small style="opacity:.85">鐵路調動</small></button>`).join('');
+    h += farRail.map(nid => `<button class="adj-btn ally" data-act="opendisp" data-from="${id}" data-to="${nid}" style="border-color:#60a5fa;color:#e0f2fe">🚆 ${DEFS[nid].short} <small style="opacity:.85">運兵專列</small></button>`).join('');
     h += `</div>`;
 
-    // Custom Railway Builder & Segment Upgrade/Cancel Section (also works cleanly on Mobile Portrait!)
+    // Custom Railway Builder, Extensible Segment Upgrade/Cancel & Train Fleet Pool Section
     const adjOwn = adjList.filter(nid => G.districts[nid].owner === G.playerId);
-    h += `<h3>鐵路網建設<span><button class="btn sm ${ui.railMode ? 'amber' : ''}" data-act="railmode" style="padding:1px 6px;font-size:9.8px">${ui.railMode ? '退出鋪軌模式' : '地圖連續鋪軌'}</button></span></h3>`;
+    h += `<h3>鐵路網建設<span><button class="btn sm ${ui.railMode ? 'amber' : ''}" data-act="railmode" style="padding:1px 6px;font-size:9.8px">${ui.railMode ? '完成鋪軌' : '地圖自由鋪軌'}</button></span></h3>`;
+    {
+      const Fp = G.factions[G.playerId];
+      const rs = factionRailStats(G.playerId);
+      const tShort = rs.hasRail && rs.owned < rs.required;
+      const civErr = canQueueTrain(G.playerId, 'civ');
+      const armErr = canQueueTrain(G.playerId, 'arm');
+      const upgErr = canQueueTrain(G.playerId, 'upg');
+      const tqHtml = (Fp.trainQ || []).map((q, idx) => {
+        const pct = idx === 0 ? clamp(((q.totalDays - q.remDays) / Math.max(0.1, q.totalDays)) * 100, 0, 100) : 0;
+        const lbl = q.kind === 'civ' ? '普通補給列車' : q.kind === 'arm' ? '裝甲列車' : '升級裝甲列車';
+        return `<div class="q-item" style="margin:4px 0 2px"><div class="q-top"><b>🚆 ${lbl}</b><button class="btn sm war" data-act="canceltrain" data-qid="${q.id}" style="padding:1px 5px;font-size:9.2px">取消退費</button></div>` +
+          `<div class="q-bar"><i data-tqbar="${q.id}" style="width:${pct.toFixed(1)}%"></i></div>` +
+          `<div class="q-sub"><span data-tqrem="${q.id}">${idx === 0 ? `剩餘 ${q.remDays.toFixed(1)} 天` : '排隊等待中'}</span><span>${q.cost}金</span></div></div>`;
+      }).join('');
+      h += `<div class="train-fleet-box">` +
+        `<div class="tf-head"><span>列車池與裝甲列車</span><span class="tf-ratio ${tShort ? 'short' : ''}">🚆 列車：${rs.owned} / ${rs.required}</span></div>` +
+        `<div class="tf-stats"><span>普通 <b>${rs.civ}</b></span><span>裝甲 <b>${rs.arm}</b></span><span>運兵佔用 <b>${rs.activeTroop}</b></span><span>可用 <b>${rs.free}</b></span></div>` +
+        (tShort ? `<div class="tf-warn">⚠️ 列車不足，補給效率下降！（樞紐上限 ×${Math.round(rs.ratio * 100)}%）</div>` : '') +
+        (rs.arm > 0 ? `<div class="tf-arm">🛡️ 裝甲列車服役中：戰鬥／砲火／無人機後勤戰損 −70%</div>` : '') +
+        tqHtml +
+        `<div class="tf-acts">` +
+        `<button class="btn sm" data-act="qtrain" data-k="civ" ${civErr ? 'disabled' : ''} title="${civErr || ''}">普通列車 (${TRAIN_CIV_COST}金/1.5天)</button>` +
+        `<button class="btn sm amber" data-act="qtrain" data-k="arm" ${armErr ? 'disabled' : ''} title="${armErr || ''}">裝甲列車 (${TRAIN_ARM_COST}金/2.5天)</button>` +
+        `<button class="btn sm ok" data-act="qtrain" data-k="upg" ${upgErr ? 'disabled' : ''} title="${upgErr || ''}">升級裝甲 (${TRAIN_ARM_UPG_COST}金/2.5天)</button>` +
+        `</div></div>`;
+    }
     if (adjOwn.length) {
       h += adjOwn.map(nid => {
         const r = getRail(id, nid), sea = isSeaLink(id, nid);
@@ -7472,31 +8500,28 @@ function onCellClick(id) {
     }
     if (ui.railAnchor == null) {
       ui.railAnchor = id;
-      syncRailBar();
-      renderMap();
-      return;
-    }
-    if (ui.railAnchor === id) {
-      syncRailBar();
-      return;
-    }
-    if (ADJ[ui.railAnchor].includes(id)) {
-      const r = queueRail(ui.railAnchor, id, G.playerId);
-      toast(r.msg, r.ok ? 'win' : 'lose');
-      if (r.ok) {
-        ui.railAnchor = id; // Chain consecutive segments effortlessly!
-        ui.sel = id;
-        saveGame();
-      } else {
-        ui.railAnchor = id;
-      }
+      ui.sel = id;
       lastRailKey = '';
+      syncRailBar();
       render();
       return;
     }
-    ui.railAnchor = id;
-    ui.sel = id;
-    syncRailBar();
+    if (ui.railAnchor === id) {
+      toast('已鎖定起點，請點選另一我方地塊連通鋪軌', 'win');
+      syncRailBar();
+      return;
+    }
+    const r = queueRailPath(ui.railAnchor, id, G.playerId);
+    toast(r.msg, r.ok || r.alreadyConnected ? 'win' : 'lose');
+    if (r.ok || r.alreadyConnected) {
+      ui.railAnchor = id; // Auto-chain B as the new Start Anchor!
+      ui.sel = id;
+      if (r.ok) saveGame();
+    } else if (!r.path) {
+      ui.railAnchor = id;
+      ui.sel = id;
+    }
+    lastRailKey = '';
     render();
     return;
   }
@@ -7558,6 +8583,7 @@ function tickLoop(ts) {
     const dirtyChanged = G.uiDirty !== lastPanelDirty;
     if (dirtyChanged) {
       lastPanelDirty = G.uiDirty;
+      if (ui.railMode) syncRailBar();
       renderStats();
       renderMap();
       renderInspectorHeader();
@@ -7679,6 +8705,7 @@ document.addEventListener('click', e => {
   else if (a === 'logistics') { ui.logistics = !ui.logistics; saveGame(); renderMap(); if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }
   else if (a === 'railview') { ui.railView = !ui.railView; saveGame(); renderMap(); if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }
   else if (a === 'railmode') { $('#settingsov').classList.remove('on'); toggleRailMode(); if (ui.screen === 'play') renderPanel(); }
+  else if (a === 'railreanchor') { ui.railAnchor = null; lastRailKey = ''; syncRailBar(); renderMap(); toast('已清除起點，請重新點選起點地塊', 'win'); }
   else if (a === 'legend') { ui.legend = !ui.legend; renderMap(); }
   else if (a === 'tab') { ui.tab = b.dataset.v; if (ui.panelCollapsed) setPanelCollapsed(false); saveGame(); render(); }
   else if (a === 'qrec') { const r = queueRecruit(ui.sel, b.dataset.t, +b.dataset.n); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
@@ -7687,6 +8714,8 @@ document.addEventListener('click', e => {
   else if (a === 'cancelbuild') { const r = cancelBuild(+b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'qrail') { const r = queueRail(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
   else if (a === 'cancelrail') { const r = cancelRailBuild(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
+  else if (a === 'qtrain') { const r = queueTrain(G.playerId, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'canceltrain') { const r = cancelTrainBuild(G.playerId, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'cancelmarch') { const r = cancelMarch(+b.dataset.mid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'tech') { const r = buyTech(G.playerId, b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'dip') { const r = dipAction(G.playerId, +b.dataset.f, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
@@ -7696,7 +8725,8 @@ document.addEventListener('click', e => {
   else if (a === 'dpreset' && ui.disp) { applyDispPreset(b.dataset.p); updateDispatchLive(); }
   else if (a === 'tograil' && ui.disp && !ui.disp.isAtk) {
     if (!ui.disp.railPath) { toast('兩地之間沒有已完工的己方鐵路', 'lose'); return; }
-    if (!ui.disp.isAdj) { toast('非相鄰分區必須啟用鐵路調動', 'win'); return; }
+    if (!ui.disp.useRail && freeTrainsOf(G.playerId) < 1) { toast('可用列車不足，請先增造列車或等待專列返還', 'lose'); return; }
+    if (!ui.disp.isAdj) { toast('非相鄰分區必須啟用鐵路載人調動', 'win'); return; }
     ui.disp.useRail = !ui.disp.useRail;
     updateDispatchLive();
   }
@@ -7715,7 +8745,7 @@ document.addEventListener('click', e => {
     closeDispatch();
     const r = launchMarch(srcs, to, true, { rail: useRail });
     if (!r.ok) toast(r.msg, 'lose');
-    else toast(`${r.isRail ? '已啟動鐵路調動' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win');
+    else toast(`${r.isRail ? '已派出運兵專列前往' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win');
     saveGame(); render();
   }
   else if (a === 'laststand') { const r = activateLastStand(+b.dataset.id, G.playerId); if (!r.ok) toast(r.msg, 'lose'); drainEvents(); saveGame(); render(); }
