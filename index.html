@@ -2287,6 +2287,138 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
 #lmap.z-overview .bplan-target-mk{padding:1px 3.5px;font-size:7.8px;transform:translate(-50%,-135%)}
 #lmap.z-overview .bplan-target-mk .bp-cross-ico{width:9.5px;height:9.5px}
 
+/* ================== TACTICAL CANVAS OVERLAY (1-UNIT-PER-TILE + LIVE FIREFIGHTS) ================== */
+#tactical-canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:450;display:block;
+}
+body.scr-title #tactical-canvas,
+body.scr-setup #tactical-canvas{display:none}
+
+/* ================== AIR SUPERIORITY MODE & HOI4 COMMAND SCREEN ================== */
+#btn-layer-air.on, #btn-bot-air.on, #btn-port-air.on{
+  background:linear-gradient(180deg,rgba(14,116,144,.95),rgba(12,74,110,.96)) !important;
+  border-color:#38bdf8 !important;color:#e0f2fe !important;
+  box-shadow:0 0 10px rgba(56,189,248,.45);
+}
+#btn-tfa-mode.on, #btn-port-tfa.on{
+  background:linear-gradient(180deg,rgba(180,83,9,.96),rgba(120,53,15,.98)) !important;
+  border-color:#fbbf24 !important;color:#fef3c7 !important;
+  box-shadow:0 0 10px rgba(251,191,36,.45);
+}
+.air-zone-badge{
+  pointer-events:auto;cursor:pointer;
+  padding:4px 9px;border-radius:8px;
+  font-size:11px;font-weight:800;line-height:1.25;text-align:center;
+  color:#f8fafc;white-space:nowrap;
+  background:rgba(15,23,42,.88);border:1.5px solid #94a3b8;
+  box-shadow:0 3px 10px rgba(0,0,0,.65);
+  transform:translate(-50%,-50%);
+}
+.air-zone-badge.st-friendly{border-color:#22c55e;background:rgba(6,78,59,.88);color:#dcfce7}
+.air-zone-badge.st-contested{border-color:#f59e0b;background:rgba(120,53,15,.90);color:#fef3c7}
+.air-zone-badge.st-enemy{border-color:#ef4444;background:rgba(127,29,29,.90);color:#fee2e2}
+.air-zone-badge.is-sel{box-shadow:0 0 0 2px #fde047,0 4px 14px rgba(0,0,0,.85)}
+.air-zone-badge small{display:block;font-size:9.5px;opacity:.92;font-variant-numeric:tabular-nums}
+
+#airpanel{
+  position:fixed;top:64px;left:12px;width:min(360px,calc(100vw - 24px));
+  max-height:calc(100dvh - 140px);overflow-y:auto;
+  z-index:840;padding:10px 12px;border-radius:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+#airpanel[hidden]{display:none !important}
+.airp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(217,178,94,.28);padding-bottom:6px}
+.airp-head h3{margin:0;font-size:14px;color:#e0f2fe;display:flex;align-items:center;gap:6px}
+.air-zone-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.air-zone-tabs button{
+  padding:3px 7px;border-radius:6px;font-size:10.5px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.75);color:#cbd5e1;
+}
+.air-zone-tabs button.on{border-color:#38bdf8;background:rgba(14,116,144,.85);color:#fff}
+.air-zone-tabs button.st-friendly::before{content:'● ';color:#22c55e}
+.air-zone-tabs button.st-contested::before{content:'● ';color:#f59e0b}
+.air-zone-tabs button.st-enemy::before{content:'● ';color:#ef4444}
+.air-sup-bar{
+  height:14px;border-radius:7px;overflow:hidden;display:flex;
+  background:rgba(51,65,85,.75);border:1px solid rgba(255,255,255,.18);
+  position:relative;
+}
+.air-sup-bar .fr{background:linear-gradient(90deg,#16a34a,#22c55e);transition:width .25s ease}
+.air-sup-bar .en{background:linear-gradient(90deg,#dc2626,#ef4444);transition:width .25s ease}
+.air-sup-meta{display:flex;justify-content:space-between;font-size:11px;font-variant-numeric:tabular-nums;color:#e2e8f0}
+.air-counts-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.air-cnt-box{padding:6px 8px;border-radius:8px;background:rgba(15,23,42,.72);border:1px solid rgba(148,163,184,.25);font-size:11px}
+.air-cnt-box.fr{border-color:rgba(34,197,94,.45)}
+.air-cnt-box.en{border-color:rgba(239,68,68,.45)}
+.air-missions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.air-missions button{
+  padding:6px 4px;border-radius:7px;font-size:10.5px;font-weight:700;cursor:pointer;line-height:1.25;
+  border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.75);color:#cbd5e1;
+}
+.air-missions button.on{border-color:#fde047;background:rgba(180,83,9,.85);color:#fff}
+.air-deploy-list{display:flex;flex-direction:column;gap:4px;max-height:170px;overflow-y:auto}
+.air-dep-row{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:5px 7px;border-radius:7px;background:rgba(15,23,42,.68);
+  border:1px solid rgba(148,163,184,.22);font-size:11px;
+}
+
+/* ================== TARGET-FIRST AUTO-ATTACK BAR & MODAL ================== */
+#tfabar{
+  position:fixed;top:60px;left:50%;transform:translateX(-50%);
+  z-index:860;display:flex;align-items:center;gap:10px;
+  padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fef3c7;
+  border-color:#fbbf24;max-width:calc(100vw - 24px);
+}
+#tfabar[hidden]{display:none !important}
+.tfacard{width:min(580px,96vw);max-height:88dvh;overflow-y:auto}
+.tfa-svc-group{
+  margin-top:8px;padding:8px 10px;border-radius:9px;
+  background:rgba(15,23,42,.62);border:1px solid rgba(148,163,184,.24);
+}
+.tfa-svc-title{font-size:11.5px;font-weight:800;color:#fde047;margin-bottom:5px;display:flex;justify-content:space-between}
+.tfa-unit-row{display:flex;flex-wrap:wrap;gap:6px}
+.tfa-unit-pill{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;
+  background:rgba(30,41,59,.88);border:1px solid rgba(148,163,184,.3);font-size:11px;font-variant-numeric:tabular-nums;
+}
+.tfa-commit-seg{display:flex;gap:6px;margin-top:8px}
+.tfa-commit-seg button{flex:1}
+.tfa-force-badge{
+  margin-top:10px;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:center;
+  background:linear-gradient(180deg,rgba(180,83,9,.85),rgba(120,53,15,.92));
+  border:1.5px solid #fbbf24;color:#fef3c7;font-size:13px;font-weight:800;
+  box-shadow:0 0 12px rgba(251,191,36,.35);
+}
+.tfa-force-badge:hover{filter:brightness(1.1)}
+.tfa-split-card{
+  margin-top:6px;padding:6px 9px;border-radius:8px;
+  background:rgba(15,23,42,.74);border:1px solid rgba(56,189,248,.35);font-size:11px;
+}
+.tfa-stage-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tfa-stage-chip{
+  padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;
+  border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.72);color:#cbd5e1;
+}
+.tfa-stage-chip.on{border-color:#22c55e;background:rgba(6,78,59,.85);color:#dcfce7}
+
+.svc-group-hdr{
+  font-size:10.5px;font-weight:800;letter-spacing:.4px;color:#fde047;
+  margin:8px 0 4px;padding-bottom:2px;border-bottom:1px solid rgba(250,204,21,.24);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.air-dur-tag{
+  display:inline-block;padding:0 5px;border-radius:4px;font-size:9.5px;font-weight:800;
+  background:rgba(14,116,144,.85);color:#e0f2fe;border:1px solid #38bdf8;margin-left:4px;
+}
+
+@media (max-width:760px){
+  #airpanel{top:auto;bottom:68px;left:8px;right:8px;width:auto;max-height:54dvh}
+  #tfabar{top:56px;border-radius:12px;flex-wrap:wrap;justify-content:center}
+}
+
+
 
 
 
@@ -2297,6 +2429,7 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
 <!-- 1. Full-Screen 100dvw x 100dvh Map Stage -->
 <main id="mapstage">
   <div id="lmap" aria-label="香港十八區全螢幕戰略地圖"></div>
+  <canvas id="tactical-canvas" aria-hidden="true"></canvas>
 </main>
 
 <!-- Shared Floating Zoom Stack (Left-edge in Landscape, Middle-Right in Portrait) -->
@@ -2390,6 +2523,7 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
           <button class="on" data-act="roads" aria-pressed="true">路網</button>
           <button data-act="logistics" aria-pressed="false">水電</button>
           <button class="on" data-act="railview" aria-pressed="true">鐵路</button>
+          <button id="btn-layer-air" data-act="airmode" aria-pressed="false" title="切換 HOI4 空軍制空權獨立視圖">✈️ 制空權</button>
           <button class="hm-port" data-act="legend" title="顯示或隱藏圖例">圖例</button>
         </div>
         <div class="sys-pill aoc-glass" id="hud-sys" role="group" aria-label="橫直切換與全螢幕">
@@ -2430,6 +2564,18 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
     </div>
   </div>
 
+  <!-- Floating Target-First Auto-Attack Guidance Bar -->
+  <div id="tfabar" class="aoc-glass aoc-gold-rim" role="status" aria-live="polite" hidden>
+    <span id="tfabar-txt">自動攻擊：請點選 1 個或多個敵方目標</span>
+    <div class="rb-btns">
+      <button type="button" class="btn sm amber" id="btn-tfa-next" data-act="tfanext" disabled>下一步：安排兵力</button>
+      <button type="button" class="btn sm war" id="btn-tfa-cancel" data-act="tfacancel">取消</button>
+    </div>
+  </div>
+
+  <!-- HOI4-Style Dedicated Air Superiority Command Screen -->
+  <aside id="airpanel" class="aoc-glass aoc-gold-rim" aria-label="空軍制空權指揮畫面" hidden></aside>
+
   <!-- Compact HOI4 Battleplan Control Bar & Expandable Manager Drawer -->
   <aside id="plandock" class="aoc-glass aoc-gold-rim" aria-label="作戰計畫指揮台" hidden></aside>
 
@@ -2453,7 +2599,9 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
     <button class="btn aoc-glass" id="btn-land-help" data-act="help">📖 玩法</button>
     <button class="btn aoc-glass offer-badge-host" id="btn-land-overview" data-act="openoverview" data-tab="dip">🏛 外交總覽</button>
     <button class="btn aoc-glass" id="btn-rail-build" data-act="railmode" title="點擊地圖連續鋪設、續接或分支自建鐵路">🛤️ 鋪設鐵路</button>
-    <button class="btn aoc-glass plan-badge-host" id="btn-plan-mode" data-act="planmode" title="點選起點與敵方目標擬定自動推進作戰計畫（最多3線）">⚔️ 作戰計畫</button>
+    <button class="btn aoc-glass" id="btn-bot-air" data-act="airmode" title="開啟 HOI4 空軍制空權獨立畫面">✈️ 制空權</button>
+    <button class="btn aoc-glass" id="btn-tfa-mode" data-act="tfamode" title="先選敵方目標，再安排三軍兵力並平分發動進攻">⚔️ 自動攻擊</button>
+    <button class="btn aoc-glass plan-badge-host" id="btn-plan-mode" data-act="planmode" title="點選起點與敵方目標擬定自動推進作戰計畫（最多3線）">🗺 作戰計畫</button>
   </div>
   <div class="play-bot-right">
     <div class="timepod aoc-glass aoc-gold-rim" id="timepod-land" role="group" aria-label="時間與速度控制">
@@ -2469,7 +2617,9 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
     <button class="btn" id="btn-port-settings" data-act="opensettings">⚙ 設定</button>
     <button class="btn offer-badge-host" id="btn-port-overview" data-act="openoverview" data-tab="dip">📜 總覽</button>
     <button class="btn" id="btn-port-rail" data-act="railmode" title="鋪設鐵路">🛤 鋪軌</button>
-    <button class="btn plan-badge-host" id="btn-port-plan" data-act="planmode" title="作戰計畫">⚔️ 計畫</button>
+    <button class="btn" id="btn-port-air" data-act="airmode" title="空軍制空權">✈️ 空域</button>
+    <button class="btn" id="btn-port-tfa" data-act="tfamode" title="自動攻擊（先選目標）">⚔️ 自動</button>
+    <button class="btn plan-badge-host" id="btn-port-plan" data-act="planmode" title="作戰計畫">🗺 計畫</button>
     <div class="timepod port" id="timepod-port" role="group" aria-label="時間與速度控制">
       <button type="button" class="tp-pause" data-act="togglepause" title="暫停或繼續">⏸ 暫停</button>
       <button type="button" class="tp-spd on" data-act="setspeed" data-v="1">1×</button>
@@ -2511,11 +2661,20 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
         <li><b>多路夾擊</b>每多 1 路 <b>+20% 攻擊</b>；<b>包圍全殲</b>無退路守軍。點擊戰況撥盤可施放<b>「砲火支援」</b>、<b>「無人機逼降」</b>（敵組織度 &lt;35%）或渡海戰<b>「艦砲壓制／煙幕掩護」</b>。</li>
         <li><b>🛡️ 背水一戰</b>：防區受襲時可花費 <b>120 金</b>（冷卻 5 天，持續 3 天），使<b>組織度損耗 −80%</b> 並獲 <b>+25% 防禦穩定</b>，代價是<b>部隊傷亡 +60%</b> 且停止恢復組織度。</li>
       </ul>
-      <h4>5. 作戰計畫（自動推進線）、計畫加成與三檔激進度</h4>
+      <h4>5. 海陸空三軍、即時部隊與互相開火動畫</h4>
       <ul>
-        <li><b>自動推進線（最多 3 線）</b>：點擊底部指令列或我方分區面板的<b>「⚔️ 作戰計畫」</b>→ 點選我方<b>出發起點</b> → 再點選敵方<b>目標終點</b>（可跨多格深入敵境，如「沙田 → 尖沙咀」），系統自動沿真實地形計算彎曲推進走廊。</li>
-        <li><b>計畫加成（3 天蓄滿 +20%）</b>：計畫處於<b>「籌備中」</b>且出發區駐有部隊時，將在 <b>3 天（72 小時）</b>內平滑蓄滿最高 <b>+20% 攻擊與突破加成</b>。啟動<b>「▶ 執行計畫」</b>後加成套用至沿線會戰並緩慢衰減（<b>−2%/日</b>）；若改以手動微操強攻，加成仍生效但衰減加快（<b>−6%/日</b>）。</li>
-        <li><b>三檔激進度與 25% 自動留守</b>：可即時切換 <b>🛡️ 謹慎</b>（預估勝率 ≥65%、組織度 ≥70% 且敵無背水一戰）、<b>⚔️ 平衡</b>（預設，勝率 ≥50%、組織度 ≥50%）或 <b>🔥 激進</b>（勝率 ≥35%、組織度 ≥30%）。每次推進與奪取新地塊皆自動保留 <b>25% 後衛駐軍</b>守護補給鐵路線，重整組織度後再進攻下一站；攻克最終目標即自動完成（若與目標方停戰或結盟則自動終止），並與手動夾擊、運兵專列完美並存。</li>
+        <li><b>全 18 國三軍編制</b>：<b>陸軍</b>（步兵／裝甲／炮兵，<b>2.0 天</b>）、<b>海軍</b>（沿海招募，<b>2.0 天</b>）、<b>空軍</b>（<b>空軍 4.0 天</b>／無人機分隊 2.0 天）。任何國家皆可在任意己方分區招募空軍，不受機場或海岸限制。</li>
+        <li><b>單一 Canvas 即時戰場</b>：每個陸地分區顯示 1 個代表兵種單位，海峽航道顯示軍艦。交戰時攻守雙方會<b>互相射擊</b>：步兵金色曳光彈、裝甲橙白炮彈、炮兵高拋砲彈與爆環、海軍艦砲齊射，空域有空中支援時還會出現戰機掃射與空戰交火。動畫隨 <b>1× / 2× / 4×</b> 縮放，暫停時完全靜止。</li>
+      </ul>
+      <h4>6. HOI4 獨立「✈️ 制空權」空域畫面</h4>
+      <ul>
+        <li>點擊右上圖層列或底部指令列的<b>「✈️ 制空權」</b>切換至空域戰略模式，全港劃分為 <b>5 大空域</b>（新界北、新界西／大嶼山、九龍、港島、外海），以綠／琥珀／紅顯示制空控制率（&gt;60% 綠／40–60% 爭奪／&lt;40% 紅）。</li>
+        <li>可一鍵從己方分區派駐空軍與無人機進入空域，並為各空域指派三種任務：<b>🛡️ 奪取制空權</b>、<b>💣 密接空中支援（CAS）</b>、<b>🛸 無人機偵察壓制</b>。空優與支援效果直接計入即時會戰並顯示於<b>戰況撥盤</b>。</li>
+      </ul>
+      <h4>7. 先選目標自動攻擊（平分兵力）與無條件「🔥 強攻」</h4>
+      <ul>
+        <li>點擊<b>「⚔️ 自動攻擊」</b>：<b>第一步</b>點選 1 個或多個敵方目標 → <b>第二步</b>勾選己方出發分區並按<b>陸／海／空三軍</b>設定 <b>50% / 75% / 100%</b> 投入比例 → <b>第三步</b>點擊兵力徽章執行<b>「⚖️ 平分兵力」</b>均分各兵種至所有戰線並發動進攻（奪城自動保留 <b>25% 留守</b>）。</li>
+        <li><b>三檔激進度（無戰前勝率劇透）</b>：<b>🛡️ 謹慎</b>（組織≥70% 且避開背水一戰）、<b>⚔️ 平衡</b>（組織≥50%）、<b>🔥 強攻</b>（<b>無條件強攻</b>，組織≥10% 即刻發動，不因強敵、背水一戰或渡海而擋單）。圓形<b>戰況撥盤</b>僅在部隊實際交火後出現。</li>
       </ul>
     </div>
     <div class="modal-foot">
@@ -2568,6 +2727,10 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
   <div class="modal-card aoc-glass aoc-gold-rim amphibcard" id="amphibcard"></div>
 </div>
 
+<div class="overlay" id="tfaov">
+  <div class="modal-card aoc-glass aoc-gold-rim tfacard" id="tfacard"></div>
+</div>
+
 <div class="overlay" id="endov">
   <div class="modal-card aoc-glass aoc-gold-rim" style="width:min(460px,100%);text-align:center">
     <div class="modal-head" style="justify-content:center">
@@ -2588,12 +2751,18 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
 
 <script>
 // ===== CORE DEFINITIONS, EMBLEMS, GEOGRAPHY, CURVED ROUTES & RWP SIMULATION =====
-const UT=['inf','tank','art','navy','drone'];
+const UT=['inf','tank','art','navy','air','drone'];
 const TROOP_BATCH=200;
 const DAY_MS=3500;
 const MAX_RES=7;
 const RECRUIT_DAYS=2;
+const AIR_RECRUIT_DAYS=4;
 const BUILD_DAYS=3;
+const SERVICE_GROUPS=[
+  {key:'land', label:'陸軍', types:['inf','tank','art']},
+  {key:'navy', label:'海軍', types:['navy']},
+  {key:'air',  label:'空軍', types:['air','drone']}
+];
 const ART_SUP_COST=12;
 const DRONE_PSY_COST=8;
 const NAVAL_SUP_COST=14;
@@ -2630,7 +2799,7 @@ const TRAIN_ARM_UPG_COST=110;
 const TRAIN_ARM_DAYS=2.5;
 const ARMORED_ATTRITION_REDUCTION=0.70;
 
-// HOI4 Battleplan Auto-Attack System Constants ("自動推進線 + 三檔激進度 + 計畫加成")
+// HOI4 Battleplan Auto-Attack System Constants ("先選目標 → 安排三軍兵力 → 平分兵力")
 const MAX_BATTLEPLANS=3;
 const PLAN_MAX_BONUS=20;
 const PLAN_PREP_DAYS=3.0;
@@ -2641,17 +2810,18 @@ const PLAN_GARRISON_RATIO=0.25;
 const PLAN_EVAL_INTERVAL=0.15;
 
 const PLAN_POSTURES={
-  careful   :{key:'careful',   label:'🛡️ 謹慎',short:'謹慎',minWin:65,minOrg:70,blockLastStand:true, desc:'勝率≥65% · 組織≥70% · 避開背水一戰'},
-  balanced  :{key:'balanced',  label:'⚔️ 平衡',short:'平衡',minWin:50,minOrg:50,blockLastStand:false,desc:'勝率≥50% · 組織≥50% · 穩健推進前線'},
-  aggressive:{key:'aggressive',label:'🔥 激進',short:'激進',minWin:35,minOrg:30,blockLastStand:false,desc:'勝率≥35% · 組織≥30% · 強行突破弱敵'}
+  careful   :{key:'careful',   label:'🛡️ 謹慎',short:'謹慎',minOrg:70,blockLastStand:true, unconditional:false,desc:'組織度≥70% · 避開背水一戰 · 穩守補給線'},
+  balanced  :{key:'balanced',  label:'⚔️ 平衡',short:'平衡',minOrg:50,blockLastStand:false,unconditional:false,desc:'組織度≥50% · 穩健推進前線並保留 25% 留守'},
+  aggressive:{key:'aggressive',label:'🔥 強攻',short:'強攻',minOrg:10,blockLastStand:false,unconditional:true, desc:'無條件強攻 · 組織度≥10% 即刻發動（不避背水一戰／渡海）'}
 };
 
 const UNITS={
-  inf  :{name:'步兵',     icon:'兵',atk:4.5,def:5.5,hp:10,cost:12,mp:200,move:1,ground:true, upkeep:0.3,role:'市區與山地駐防骨幹，維持戰線與奪取控制權'},
-  tank :{name:'裝甲',     icon:'坦',atk:9.0,def:6.0,hp:16,cost:24,mp:200,move:1,ground:true, upkeep:0.8,role:'開闊公路突擊核心，迅速衝擊敵軍組織度'},
-  art  :{name:'炮兵',     icon:'炮',atk:8.5,def:3.0,hp:8, cost:20,mp:200,move:1,ground:true, upkeep:0.6,role:'提升會戰火力並強化「砲火支援」破防效果'},
-  navy :{name:'海軍',     icon:'艦',atk:8.0,def:7.0,hp:18,cost:24,mp:200,move:2,naval:true,  upkeep:0.8,role:'僅限沿海招募；渡海戰提供護航加成 +8%'},
-  drone:{name:'無人機分隊',icon:'機',atk:7.0,def:3.5,hp:9, cost:18,mp:200,move:2,air:true,   upkeep:0.4,role:'壓制市區掩護並強化「無人機逼降」效率'}
+  inf  :{name:'步兵',     icon:'兵',atk:4.5, def:5.5,hp:10,cost:12,mp:200,move:1,ground:true, service:'land',recruitDays:2.0,upkeep:0.3,role:'市區與山地駐防骨幹，維持戰線與奪取控制權'},
+  tank :{name:'裝甲',     icon:'坦',atk:9.0, def:6.0,hp:16,cost:24,mp:200,move:1,ground:true, service:'land',recruitDays:2.0,upkeep:0.8,role:'開闊公路突擊核心，迅速衝擊敵軍組織度'},
+  art  :{name:'炮兵',     icon:'炮',atk:8.5, def:3.0,hp:8, cost:20,mp:200,move:1,ground:true, service:'land',recruitDays:2.0,upkeep:0.6,role:'提升會戰火力並強化「砲火支援」破防效果'},
+  navy :{name:'海軍',     icon:'艦',atk:8.0, def:7.0,hp:18,cost:24,mp:200,move:2,naval:true,  service:'navy',recruitDays:2.0,upkeep:0.8,role:'僅限沿海招募；渡海戰提供護航加成 +8% 與艦砲支援'},
+  air  :{name:'空軍',     icon:'空',atk:10.5,def:4.5,hp:12,cost:28,mp:200,move:3,air:true,    service:'air', recruitDays:4.0,upkeep:0.9,role:'全 18 國皆可招募（4.0 天/批）；奪取制空權與密接空中支援'},
+  drone:{name:'無人機分隊',icon:'機',atk:7.0, def:3.5,hp:9, cost:18,mp:200,move:2,air:true,    service:'air', recruitDays:2.0,upkeep:0.4,role:'壓制市區掩護、強化空域偵察壓制與「無人機逼降」效率'}
 };
 
 const DIFFS={
@@ -2976,14 +3146,25 @@ function dominantUnitType(units) {
   if (!units) return 'inf';
   if ((units.tank | 0) >= 200 && (units.tank | 0) >= (units.art | 0)) return 'tank';
   if ((units.navy | 0) >= 200 && (units.navy | 0) >= (units.inf | 0) * 0.6) return 'navy';
+  if ((units.air | 0) >= 200 && (units.air | 0) >= (units.inf | 0) * 0.6) return 'air';
   if ((units.art | 0) >= 200 && (units.art | 0) >= (units.inf | 0) * 0.7) return 'art';
   if ((units.drone | 0) >= 200 && (units.drone | 0) >= (units.inf | 0) * 0.7) return 'drone';
   let best = 'inf', bv = -1;
-  for (const t of ['inf', 'tank', 'art', 'navy', 'drone']) {
+  for (const t of UT) {
     const v = units[t] | 0;
     if (v > bv) { bv = v; best = t; }
   }
   return best;
+}
+
+function dominantLandUnitType(units) {
+  if (!units) return 'inf';
+  const t = units.tank | 0, a = units.art | 0, i = units.inf | 0;
+  if (t >= 200 && t >= a && t >= i * 0.4) return 'tank';
+  if (a >= 200 && a >= t && a >= i * 0.45) return 'art';
+  if (t > 0 && t >= a && t >= i) return 'tank';
+  if (a > 0 && a >= t && a >= i) return 'art';
+  return 'inf';
 }
 
 function natoUnitSVG(type, cls='nato-sym') {
@@ -2995,6 +3176,8 @@ function natoUnitSVG(type, cls='nato-sym') {
     inner = '<circle cx="12" cy="8" r="2.7" fill="currentColor"/>';
   } else if (type === 'navy') {
     inner = '<path d="M12 3.2v9.2M9.2 5.4h5.6M7.2 9.4c0 2.6 2.2 3.8 4.8 3.8s4.8-1.2 4.8-3.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/><circle cx="12" cy="3.1" r="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/>';
+  } else if (type === 'air') {
+    inner = '<path d="M12 2.8l2.2 3.9 5.6 1.8v1.8l-5.6-.7-.5 2.5 2 1.2v1.2L12 13.5l-3.7 1v-1.2l2-1.2-.5-2.5-5.6.7V8.5l5.6-1.8z" fill="currentColor"/>';
   } else if (type === 'drone') {
     inner = '<path d="M3.5 11.2L12 4.5l8.5 6.7-3.4-0.6L12 7.8l-5.1 2.8z" fill="currentColor"/><circle cx="12" cy="11.3" r="1.3" fill="currentColor"/>';
   } else {
@@ -3872,7 +4055,7 @@ function getMultiHopCurve(nodeIds, lateralOffset) {
 // ================== HK18-WAR RWP (REAL-TIME WITH PAUSE) SIMULATION CORE ==================
 let G = null;
 
-const zero = () => ({ inf: 0, tank: 0, art: 0, navy: 0, drone: 0 });
+const zero = () => ({ inf: 0, tank: 0, art: 0, navy: 0, air: 0, drone: 0 });
 const total = u => UT.reduce((s, t) => s + (u && u[t] ? (u[t] | 0) : 0), 0);
 const nat = f => (FDEFS[f] ? FDEFS[f].name + '國' : '未知');
 const ownedBy = f => G.districts.filter(d => d.owner === f);
@@ -3910,8 +4093,10 @@ function logEv(text, kind, ids) {
 function maxResOf(f) {
   return techOf(f).l1 ? 10 : MAX_RES;
 }
-function recruitDaysOf(f) {
-  return techOf(f).l2 ? 1.3 : RECRUIT_DAYS;
+function recruitDaysOf(f, type) {
+  const base = (type === 'air') ? AIR_RECRUIT_DAYS : (type && UNITS[type] && UNITS[type].recruitDays ? UNITS[type].recruitDays : RECRUIT_DAYS);
+  if (!techOf(f).l2) return base;
+  return type === 'air' ? 3.2 : 1.3;
 }
 function buildDaysOf(f, k) {
   const base = (k && BUILD[k] && BUILD[k].days) ? BUILD[k].days : BUILD_DAYS;
@@ -4712,7 +4897,7 @@ function ensureGroundInSend(avail, send) {
       const add = Math.min(avail[gt] | 0, Math.max(50, Math.round(total(out) * 0.35)));
       out[gt] = add;
       let rem = add;
-      for (const nt of ['navy', 'drone']) {
+      for (const nt of ['navy', 'air', 'drone']) {
         const cut = Math.min(out[nt] | 0, rem);
         out[nt] -= cut;
         rem -= cut;
@@ -4721,6 +4906,249 @@ function ensureGroundInSend(avail, send) {
     }
   }
   return out;
+}
+
+// Evenly divide every committed unit type across N target axes (remainder goes to earliest axes)
+function splitUnitsEvenly(poolUnits, axisCount) {
+  const k = Math.max(1, axisCount | 0);
+  const parts = Array.from({ length: k }, () => zero());
+  for (const t of UT) {
+    const val = Math.max(0, Math.round((poolUnits && poolUnits[t]) || 0));
+    if (val <= 0) continue;
+    const base = Math.floor(val / k);
+    let rem = val - base * k;
+    for (let i = 0; i < k; i++) {
+      parts[i][t] = base + (rem > 0 ? 1 : 0);
+      if (rem > 0) rem--;
+    }
+  }
+  return parts;
+}
+
+// ================== HOI4 STRATEGIC AIR ZONES & SUPERIORITY ENGINE ==================
+const AIR_MISSIONS = {
+  superiority: { key:'superiority', label:'🛡️ 奪取制空權', short:'制空權', desc:'全力爭奪空域控制權，提高我方制空百分比並壓制敵機' },
+  cas:         { key:'cas',         label:'💣 密接空中支援', short:'CAS 支援', desc:'為空域內地面與兩棲會戰提供密接火力攻擊加成' },
+  recon:       { key:'recon',       label:'🛸 無人機偵察壓制', short:'偵察壓制', desc:'削弱敵方地形與工事防禦並加強敵軍組織度損耗' }
+};
+
+const AIR_ZONES = [
+  {
+    id:'az_ntn', name:'新界北空域', short:'新界北',
+    center:[22.478, 114.198],
+    poly:[[22.565,114.075],[22.565,114.430],[22.390,114.430],[22.382,114.235],[22.368,114.155],[22.425,114.100]]
+  },
+  {
+    id:'az_ntw', name:'新界西／大嶼山空域', short:'新界西',
+    center:[22.372, 113.995],
+    poly:[[22.555,113.835],[22.555,114.095],[22.415,114.115],[22.368,114.145],[22.332,114.122],[22.292,114.075],[22.210,114.060],[22.195,113.835]]
+  },
+  {
+    id:'az_kln', name:'九龍空域', short:'九龍',
+    center:[22.326, 114.205],
+    poly:[[22.382,114.120],[22.385,114.285],[22.288,114.325],[22.292,114.145],[22.332,114.122]]
+  },
+  {
+    id:'az_hki', name:'港島空域', short:'港島',
+    center:[22.256, 114.185],
+    poly:[[22.298,114.110],[22.292,114.280],[22.200,114.275],[22.196,114.115]]
+  },
+  {
+    id:'az_sea', name:'外海空域', short:'外海',
+    center:[22.185, 114.145],
+    poly:[[22.210,113.975],[22.205,114.120],[22.198,114.275],[22.210,114.435],[22.125,114.435],[22.125,113.975]]
+  }
+];
+
+function provinceAirZone(did) {
+  const d = DEFS[did];
+  if (!d) return 'az_kln';
+  if (did === 52 || did === 53) return 'az_sea'; // 南丫島 / 長洲坪洲
+  if (d.p === 13 || d.p === 14 || d.p === 15 || did === 46 || did === 47) return 'az_ntn';
+  if (d.p === 11 || d.p === 12 || d.p === 10 || d.p === 9 || did === 49 || did === 50 || did === 51) return 'az_ntw';
+  if (d.p === 4 || d.p === 5 || d.p === 6 || d.p === 7 || d.p === 8 || did === 45 || did === 48) return 'az_kln';
+  return 'az_hki';
+}
+
+function getAirZoneDef(zoneId) {
+  return AIR_ZONES.find(z => z.id === zoneId) || null;
+}
+
+function ensureAirZones() {
+  if (!G) return {};
+  if (!G.airZones || typeof G.airZones !== 'object') G.airZones = {};
+  for (const z of AIR_ZONES) {
+    if (!G.airZones[z.id] || typeof G.airZones[z.id] !== 'object') {
+      G.airZones[z.id] = { id: z.id, wings: {} };
+    }
+    if (!G.airZones[z.id].wings || typeof G.airZones[z.id].wings !== 'object') {
+      G.airZones[z.id].wings = {};
+    }
+  }
+  return G.airZones;
+}
+
+function ensureFactionAirWing(zoneId, fid) {
+  const az = ensureAirZones()[zoneId];
+  if (!az) return null;
+  if (!az.wings[fid]) {
+    az.wings[fid] = { air: 0, drone: 0, mission: 'superiority' };
+  }
+  return az.wings[fid];
+}
+
+function deployAirWing(fromDid, zoneId, airCount, droneCount) {
+  if (!G || !G.districts[fromDid]) return { ok:false, msg:'無效出發分區' };
+  const az = getAirZoneDef(zoneId);
+  if (!az) return { ok:false, msg:'無效空域' };
+  const d = G.districts[fromDid];
+  const aReq = Math.max(0, Math.round(airCount || 0));
+  const drReq = Math.max(0, Math.round(droneCount || 0));
+  const aTake = Math.min(d.units.air | 0, aReq);
+  const drTake = Math.min(d.units.drone | 0, drReq);
+  if (aTake + drTake <= 0) return { ok:false, msg:'此分區沒有可派駐的空軍或無人機分隊' };
+  d.units.air = Math.max(0, (d.units.air | 0) - aTake);
+  d.units.drone = Math.max(0, (d.units.drone | 0) - drTake);
+  const w = ensureFactionAirWing(zoneId, d.owner);
+  w.air = (w.air | 0) + aTake;
+  w.drone = (w.drone | 0) + drTake;
+  G.uiDirty++;
+  return { ok:true, air:aTake, drone:drTake, msg:`已將 ${aTake > 0 ? `空軍 ${aTake}` : ''}${aTake > 0 && drTake > 0 ? ' + ' : ''}${drTake > 0 ? `無人機 ${drTake}` : ''} 派駐至 ${az.name}` };
+}
+
+function recallAirWing(zoneId, toDid, airCount, droneCount) {
+  if (!G || !G.districts[toDid]) return { ok:false, msg:'無效回收分區' };
+  const az = getAirZoneDef(zoneId);
+  if (!az) return { ok:false, msg:'無效空域' };
+  const d = G.districts[toDid];
+  const w = ensureFactionAirWing(zoneId, d.owner);
+  const aTake = Math.min(w.air | 0, Math.max(0, Math.round(airCount != null ? airCount : w.air)));
+  const drTake = Math.min(w.drone | 0, Math.max(0, Math.round(droneCount != null ? droneCount : w.drone)));
+  if (aTake + drTake <= 0) return { ok:false, msg:'此空域無可召回機隊' };
+  w.air -= aTake;
+  w.drone -= drTake;
+  d.units.air = (d.units.air | 0) + aTake;
+  d.units.drone = (d.units.drone | 0) + drTake;
+  G.uiDirty++;
+  return { ok:true, air:aTake, drone:drTake, msg:`已從 ${az.name} 召回機隊至 ${DEFS[toDid].short}` };
+}
+
+function setAirZoneMission(zoneId, fid, mission) {
+  if (!AIR_MISSIONS[mission]) return { ok:false, msg:'無效空軍任務' };
+  const az = getAirZoneDef(zoneId);
+  if (!az) return { ok:false, msg:'無效空域' };
+  const w = ensureFactionAirWing(zoneId, fid);
+  w.mission = mission;
+  G.uiDirty++;
+  return { ok:true, msg:`${az.name} 任務已切換為「${AIR_MISSIONS[mission].short}」` };
+}
+
+// Compute HOI4-style Air Superiority metrics for an Air Zone relative to viewerFid
+function computeAirZoneState(zoneId, viewerFid) {
+  const az = getAirZoneDef(zoneId);
+  if (!az) return { id:zoneId, name:'', status:'neutral', supPct:50, friendlyAir:0, friendlyDrone:0, enemyAir:0, enemyDrone:0, totalActive:0, friendlyMission:'superiority', contested:false, casPower:0, reconPower:0, enemyCasPower:0, enemyReconPower:0 };
+  const zState = ensureAirZones()[zoneId];
+  const fv = (viewerFid == null || viewerFid < 0) ? (G ? G.playerId : 0) : viewerFid;
+
+  // Combine explicitly deployed air wings + stationed air/drone assets inside this zone's owned provinces
+  const byFac = {};
+  const addFac = (fid, airN, drN, mission) => {
+    if (fid == null || fid < 0) return;
+    if (!byFac[fid]) byFac[fid] = { air:0, drone:0, depAir:0, depDrone:0, mission: mission || 'superiority' };
+    byFac[fid].air += airN;
+    byFac[fid].drone += drN;
+    if (mission) byFac[fid].mission = mission;
+  };
+  for (const k of Object.keys(zState.wings)) {
+    const fid = +k;
+    const w = zState.wings[k];
+    if (!w) continue;
+    addFac(fid, w.air | 0, w.drone | 0, w.mission || 'superiority');
+    if (byFac[fid]) { byFac[fid].depAir += w.air | 0; byFac[fid].depDrone += w.drone | 0; }
+  }
+  if (G && Array.isArray(G.districts)) {
+    for (const d of G.districts) {
+      if (provinceAirZone(d.id) !== zoneId) continue;
+      const a = d.units.air | 0, dr = d.units.drone | 0;
+      if (a > 0 || dr > 0) addFac(d.owner, a, dr, zState.wings[d.owner] ? zState.wings[d.owner].mission : 'superiority');
+    }
+  }
+
+  let frScore = 0, enScore = 0;
+  let frAir = 0, frDrone = 0, enAir = 0, enDrone = 0;
+  let frCas = 0, frRecon = 0, enCas = 0, enRecon = 0;
+  let frMission = (zState.wings[fv] && zState.wings[fv].mission) || 'superiority';
+
+  for (const k of Object.keys(byFac)) {
+    const fid = +k;
+    const st = byFac[k];
+    if (st.air + st.drone <= 0) continue;
+    const isFriendly = (fid === fv) || (G && rel(fv, fid) === 'ally');
+    const isEnemy = !isFriendly && (!G || atWar(fv, fid) || fv !== fid);
+    const m = st.mission || 'superiority';
+    const supMul = m === 'superiority' ? 1.35 : m === 'cas' ? 0.85 : 0.90;
+    const score = (st.air * 1.45 + st.drone * 0.72) * supMul;
+    const casP = (st.air * 1.0 + st.drone * 0.45) * (m === 'cas' ? 1.65 : 0.55);
+    const recP = (st.drone * 1.15 + st.air * 0.40) * (m === 'recon' ? 1.75 : 0.40);
+
+    if (isFriendly) {
+      frScore += score;
+      frAir += st.air; frDrone += st.drone;
+      frCas += casP; frRecon += recP;
+    } else if (isEnemy) {
+      enScore += score;
+      enAir += st.air; enDrone += st.drone;
+      enCas += casP; enRecon += recP;
+    }
+  }
+
+  const totalScore = frScore + enScore;
+  const totalActive = frAir + frDrone + enAir + enDrone;
+  if (totalActive <= 0 || totalScore <= 0) {
+    return {
+      id:zoneId, name:az.name, short:az.short, status:'neutral', supPct:50,
+      friendlyAir:0, friendlyDrone:0, enemyAir:0, enemyDrone:0,
+      deployedFriendlyAir: (zState.wings[fv] && zState.wings[fv].air) || 0,
+      deployedFriendlyDrone: (zState.wings[fv] && zState.wings[fv].drone) || 0,
+      totalActive:0, friendlyMission:frMission, contested:false,
+      casPower:0, reconPower:0, enemyCasPower:0, enemyReconPower:0
+    };
+  }
+  const supPct = Math.round(clamp((frScore / totalScore) * 100, 0, 100));
+  const status = supPct > 60 ? 'friendly' : supPct >= 40 ? 'contested' : 'enemy';
+  const contested = frAir + frDrone > 0 && enAir + enDrone > 0;
+  return {
+    id:zoneId, name:az.name, short:az.short, status, supPct,
+    friendlyAir:frAir, friendlyDrone:frDrone, enemyAir:enAir, enemyDrone:enDrone,
+    deployedFriendlyAir: (zState.wings[fv] && zState.wings[fv].air) || 0,
+    deployedFriendlyDrone: (zState.wings[fv] && zState.wings[fv].drone) || 0,
+    totalActive, friendlyMission:frMission, contested,
+    casPower:frCas, reconPower:frRecon, enemyCasPower:enCas, enemyReconPower:enRecon
+  };
+}
+
+function getBattleAirModifiers(b) {
+  const zoneId = provinceAirZone(b.to);
+  const attAz = computeAirZoneState(zoneId, b.attOwner);
+  const defAz = computeAirZoneState(zoneId, b.defOwner);
+  let attAirBonus = 0, defAirBonus = 0, casBonus = 0, reconDefCut = 0, airSupLabel = '';
+  if (attAz.totalActive > 0) {
+    if (attAz.status === 'friendly') { attAirBonus = 0.12; airSupLabel = `制空優勢 ${attAz.supPct}%`; }
+    else if (attAz.status === 'enemy') { attAirBonus = -0.06; airSupLabel = `敵方制空 ${100 - attAz.supPct}%`; }
+    else if (attAz.contested) { airSupLabel = `空域爭奪 ${attAz.supPct}%`; }
+    if (attAz.casPower > 0) casBonus = clamp((attAz.casPower / 700) * 0.16, 0, 0.22);
+    if (attAz.reconPower > 0) reconDefCut = clamp((attAz.reconPower / 600) * 0.12, 0, 0.16);
+  }
+  if (defAz.totalActive > 0 && defAz.status === 'friendly') {
+    defAirBonus = 0.10;
+  }
+  return {
+    zoneId, zoneName: attAz.name, attSupPct: attAz.supPct, defSupPct: defAz.supPct,
+    status: attAz.status, contested: attAz.contested,
+    attAirBonus, defAirBonus, casBonus, reconDefCut,
+    hasCas: casBonus >= 0.015, hasRecon: reconDefCut >= 0.015,
+    airSupLabel, attActive: attAz.friendlyAir + attAz.friendlyDrone, defActive: defAz.friendlyAir + defAz.friendlyDrone
+  };
 }
 
 function estimateAttackWinProb(sources, toId, attOwner, planBonusPct) {
@@ -4918,6 +5346,116 @@ function createBattleplan(fid, originId, targetId, postureKey) {
     ok: true,
     plan,
     msg: `已建立作戰計畫 #${slot}：${DEFS[originId].short} → ${DEFS[targetId].short}（共 ${corr.path.length - 1} 站 · 籌備中）`
+  };
+}
+
+// Target-First Auto-Attack helper: gather staging forces grouped by tri-service & commitPct (50/75/100)
+function computeTargetFirstStagingPool(fid, stagingIds, commitPct) {
+  const ratio = clamp((commitPct || 100) / 100, 0.1, 1.0);
+  const pool = zero();
+  const bySource = {};
+  for (const sid of (stagingIds || [])) {
+    const d = G && G.districts[sid];
+    if (!d || d.owner !== fid) continue;
+    const u = scaleUnitsToTotal(d.units, Math.round(total(d.units) * ratio));
+    bySource[sid] = u;
+    for (const t of UT) pool[t] += u[t] | 0;
+  }
+  return { pool, bySource, total: total(pool) };
+}
+
+// Evenly split committed tri-service forces across all eligible target axes
+function buildTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct) {
+  const validTargets = Array.from(new Set((targetIds || []).filter(tid => {
+    const d = G && G.districts[tid];
+    return d && d.owner !== fid && rel(fid, d.owner) !== 'ally' && rel(fid, d.owner) !== 'truce';
+  })));
+  const validStaging = Array.from(new Set((stagingIds || []).filter(sid => {
+    const d = G && G.districts[sid];
+    return d && d.owner === fid && total(d.units) > 0;
+  })));
+  if (!validTargets.length) return { ok:false, msg:'請先選擇至少 1 個敵方目標' };
+  if (!validStaging.length) return { ok:false, msg:'請選擇至少 1 個我方出發分區' };
+
+  const gathered = computeTargetFirstStagingPool(fid, validStaging, commitPct);
+  if (gathered.total <= 0) return { ok:false, msg:'所選出發分區沒有可用兵力' };
+
+  const slices = splitUnitsEvenly(gathered.pool, validTargets.length);
+  const assignments = validTargets.map((tid, idx) => ({
+    targetId: tid,
+    targetName: DEFS[tid].short,
+    units: slices[idx],
+    total: total(slices[idx]),
+    stagingIds: validStaging.slice()
+  }));
+  return {
+    ok: true,
+    pool: gathered.pool,
+    totalCommitted: gathered.total,
+    targetCount: validTargets.length,
+    assignments
+  };
+}
+
+function launchTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct, postureKey) {
+  const split = buildTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct);
+  if (!split.ok) return split;
+  const posture = PLAN_POSTURES[postureKey] ? postureKey : 'aggressive';
+  const launched = [];
+  const createdPlans = [];
+  const remaining = {};
+  for (const sid of stagingIds) {
+    const d = G.districts[sid];
+    if (d && d.owner === fid) remaining[sid] = Object.assign(zero(), d.units);
+  }
+
+  for (const asg of split.assignments) {
+    const need = Object.assign(zero(), asg.units);
+    const sources = [];
+    for (const sid of asg.stagingIds) {
+      if (total(need) <= 0) break;
+      const avail = remaining[sid];
+      if (!avail || total(avail) <= 0) continue;
+      const take = zero();
+      for (const t of UT) {
+        if ((need[t] | 0) <= 0 || (avail[t] | 0) <= 0) continue;
+        const n = Math.min(need[t], avail[t]);
+        take[t] = n;
+        need[t] -= n;
+        avail[t] -= n;
+      }
+      if (total(take) > 0) sources.push({ from: sid, send: take });
+    }
+    if (!sources.length) continue;
+
+    const corr = findOffensiveCorridor(sources[0].from, asg.targetId, fid);
+    if (!corr.ok) continue;
+    const nextHop = corr.path[1];
+    const isUncond = !!(PLAN_POSTURES[posture] && PLAN_POSTURES[posture].unconditional);
+    if (isUncond || corr.path.length === 2) {
+      // Ensure ground presence when launching direct marches
+      const sendGround = sources.map(s => ({
+        from: s.from,
+        send: ensureGroundInSend(G.districts[s.from].units, s.send)
+      }));
+      const mRes = launchMarch(sendGround, nextHop, true, {});
+      if (mRes.ok) launched.push({ targetId: asg.targetId, nextHop, total: sendGround.reduce((s, x) => s + total(x.send), 0) });
+    }
+    if (getFactionPlans(fid).length < MAX_BATTLEPLANS) {
+      const pRes = createBattleplan(fid, sources[0].from, asg.targetId, posture);
+      if (pRes.ok && pRes.plan) {
+        pRes.plan.status = 'exec';
+        createdPlans.push(pRes.plan);
+      }
+    }
+  }
+  G.uiDirty++;
+  return {
+    ok: launched.length > 0 || createdPlans.length > 0,
+    split,
+    launched,
+    createdPlans,
+    msg: `⚖️ 已平分三軍兵力至 ${split.targetCount} 條戰線（${PLAN_POSTURES[posture].label}）`
   };
 }
 
@@ -5124,34 +5662,22 @@ function evaluatePlanExecution(plan) {
     plan.waitReason = `⏳ ${DEFS[stageId].short} 兵力不足（保留 25% 留守後無足夠出擊兵力）`;
     return;
   }
-  if (posture.blockLastStand && isLastStandActive(nextId)) {
-    plan.waitReason = `🛡️ 敵方 ${DEFS[nextId].short} 發動背水一戰（謹慎模式暫緩強攻）`;
+  if (!posture.unconditional && posture.blockLastStand && isLastStandActive(nextId)) {
+    plan.waitReason = `🛡️ 敵方 ${DEFS[nextId].short} 發動背水一戰（謹慎模式暫緩出擊）`;
     return;
   }
-  if (orgNow < posture.minOrg) {
-    plan.waitReason = `⏳ ${DEFS[stageId].short} 重整組織度 (${Math.round(orgNow)}% / ${posture.minOrg}%)`;
-    return;
-  }
-
-  const est = estimateAttackWinProb([{ from: stageId, send: sendU, org: orgNow }], nextId, plan.owner, plan.bonus);
-  if (est.winProb < posture.minWin) {
-    plan.waitReason = `${sea ? '⚓ 渡海' : '⏳ '}預估勝率 ${est.winProb}% < ${posture.minWin}%（${posture.short}門檻）`;
-    if (sea && plan.owner === G.playerId && plan.seaWarnedFor !== nextId) {
-      plan.seaWarnedFor = nextId;
-      emitEvent({
-        type: 'toast',
-        msg: `⚓ 作戰計畫 #${plan.slot} 抵達海峽（${DEFS[stageId].short} → ${DEFS[nextId].short}）：渡海勝率 ${est.winProb}% 未達${posture.short}門檻 (${posture.minWin}%)，待命增援中`,
-        kind: 'win'
-      });
-    }
+  const minOrgReq = posture.unconditional ? 10 : posture.minOrg;
+  if (orgNow < minOrgReq) {
+    plan.waitReason = `⏳ ${DEFS[stageId].short} 重整組織度 (${Math.round(orgNow)}% / ${minOrgReq}%)`;
     return;
   }
 
+  // No pre-battle win-rate blocking or spoilers!
   plan.garrisonKeep[stageId] = tot - actualSend;
   const res = launchMarch([{ from: stageId, send: sendU }], nextId, true, { planId: plan.id });
   if (res.ok) {
     plan.seaWarnedFor = -1;
-    plan.waitReason = `${sea ? '⚓ 渡海突擊' : '⚔️ 自動進攻'} ${DEFS[nextId].short}（勝率 ${est.winProb}% · 留守 ${fmtNum(total(S.units))}人）`;
+    plan.waitReason = `${sea ? '⚓ 渡海突擊' : (posture.unconditional ? '🔥 強攻推進' : '⚔️ 自動進攻')} ${DEFS[nextId].short}（留守 ${fmtNum(total(S.units))}人）`;
     G.uiDirty++;
   } else {
     plan.waitReason = `⚠️ ${res.msg}`;
@@ -5492,7 +6018,7 @@ function queueRecruit(did, type, batches) {
   const cost = unitCost(did, type) * batches;
   const mp = UNITS[type].mp * batches;
   const head = batches * TROOP_BATCH;
-  const dur = recruitDaysOf(d.owner);
+  const dur = recruitDaysOf(d.owner, type);
   F.gold -= cost;
   F.mp -= mp;
   d.recruitQ.push({
@@ -6022,8 +6548,10 @@ function computeBattleFactors(b) {
   const attAiMul = (b.attOwner !== G.playerId && b.defOwner === G.playerId) ? diff.combatMul : 1.0;
   const defAiMul = (b.defOwner !== G.playerId && b.attOwner === G.playerId) ? diff.combatMul : 1.0;
 
-  const attMul = Math.max(0.30, (1 + flankBonus) * (1 + planBonus) * (1 - seaPenalty) * (navalEscort ? 1.08 : 1.0) * (1 - attUtilPen) * (attSupShort ? 0.75 : 1.0) * attAiMul);
-  const defMul = Math.max(0.30, (1 + terrDef + fortBonus) * (1 - defUtilPen) * (defSupShort ? 0.75 : 1.0) * (lsActive ? 1.25 : 1.0) * defAiMul);
+  const airMod = getBattleAirModifiers(b);
+
+  const attMul = Math.max(0.30, (1 + flankBonus + airMod.attAirBonus + airMod.casBonus) * (1 + planBonus) * (1 - seaPenalty) * (navalEscort ? 1.08 : 1.0) * (1 - attUtilPen) * (attSupShort ? 0.75 : 1.0) * attAiMul);
+  const defMul = Math.max(0.30, (1 + Math.max(0, terrDef + fortBonus - airMod.reconDefCut) + airMod.defAirBonus) * (1 - defUtilPen) * (defSupShort ? 0.75 : 1.0) * (lsActive ? 1.25 : 1.0) * defAiMul);
 
   const qA = unitPowerPerMan(b.attUnits, b.attOwner, DT.terrain, true);
   const qD = unitPowerPerMan(T.units, b.defOwner, DT.terrain, false);
@@ -6036,6 +6564,9 @@ function computeBattleFactors(b) {
 
   const chips = [];
   if (planBonusPct >= 0.5) chips.push({ txt: `作戰計畫加成 +${Math.round(planBonusPct)}%`, cls: 'good' });
+  if (airMod.airSupLabel) chips.push({ txt: `✈️ ${airMod.airSupLabel}`, cls: airMod.attAirBonus > 0 ? 'good' : (airMod.attAirBonus < 0 ? 'bad' : '') });
+  if (airMod.hasCas) chips.push({ txt: `💣 密接支援 +${Math.round(airMod.casBonus * 100)}%`, cls: 'good' });
+  if (airMod.hasRecon) chips.push({ txt: `🛸 偵察壓制 −${Math.round(airMod.reconDefCut * 100)}%防`, cls: 'good' });
   if (extraAxes > 0) chips.push({ txt: `多路夾擊 +${Math.round(flankBonus * 100)}%`, cls: 'good' });
   if (terrDef > 0) chips.push({ txt: `地形 +${Math.round(terrDef * 100)}%`, cls: '' });
   if (fortBonus > 0.005) chips.push({ txt: `工事 +${Math.round(fortBonus * 100)}%`, cls: '' });
@@ -6050,7 +6581,7 @@ function computeBattleFactors(b) {
   if (smokeActive) chips.push({ txt: '煙幕掩護 −50%傷亡', cls: 'good' });
 
   return {
-    attN, defN, attPow, defPow, attMul, defMul,
+    attN, defN, attPow, defPow, attMul, defMul, airMod,
     flankBonus, extraAxes, planBonus, planBonusPct, terrDef, fortBonus, seaPenalty, navalEscort,
     attUtilBad, defUtilBad, attSupShort, defSupShort, lsActive, encircled, smokeActive, chips
   };
@@ -6819,6 +7350,7 @@ function newGame(playerId, difficulty) {
     factions: [],
     rel: {},
     rails: {},
+    airZones: {},
     plans: [],
     offers: [],
     marches: [],
@@ -6826,6 +7358,7 @@ function newGame(playerId, difficulty) {
     events: [],
     lastReport: null
   };
+  ensureAirZones();
   DEFS.forEach((d, i) => {
     G.districts.push({
       id: i,
@@ -6910,10 +7443,13 @@ function loadGame() {
     d.G.marches = Array.isArray(d.G.marches) ? d.G.marches : [];
     d.G.battles = Array.isArray(d.G.battles) ? d.G.battles : [];
     d.G.offers = Array.isArray(d.G.offers) ? d.G.offers : [];
+    if (!d.G.airZones || typeof d.G.airZones !== 'object') d.G.airZones = {};
     d.G.districts.forEach(x => {
       if (!Array.isArray(x.recruitQ)) x.recruitQ = [];
       if (x.buildQ === undefined) x.buildQ = null;
       if (typeof x.org !== 'number') x.org = 90;
+      if (!x.units) x.units = zero();
+      if (typeof x.units.air !== 'number') x.units.air = 0;
       if (!x.b) x.b = { fort: 0, util: 0, hub: 0 };
       if (typeof x.b.hub !== 'number') x.b.hub = 0;
       if (typeof x.lastStandEnd !== 'number') x.lastStandEnd = 0;
@@ -6953,9 +7489,11 @@ const ui = {
   sel: null, hover: null, tab: 'district', flash: new Set(),
   pick: 1, diff: 'standard',
   mapMode: 'sat', roads: true, logistics: false, railView: true, legend: false,
+  airMode: false, activeAirZone: 'az_kln',
   railMode: false, railAnchor: null,
   planMode: false, planAnchor: null, activePlanId: null, planDockCollapsed: false, planShowAll: false,
   dispatchMode: false, dispatchFrom: null,
+  tfaMode: false, tfaStep: 'targets', tfaTargets: [], tfaStaging: [], tfaCommitPct: 75, tfaPosture: 'aggressive', tfaSplitApplied: false,
   panelCollapsed: false, logOnlyMine: false,
   orientOverride: null, layoutMode: 'landscape',
   disp: null, ovTab: 'dip',
@@ -6965,6 +7503,7 @@ const tipEl = $('#maptip');
 
 let lmap = null, satBaseLayer = null, polBaseLayer = null, roadsLayer = null, activeBase = null;
 let cellLayers = [], innerGlowLayers = [], terrainLayers = [], ovLayers = [], borderLayers = [], hovLayer = null, seaGroup = null, railGroup = null, logiGroup = null, hubsGroup = null;
+let airZoneGroup = null;
 let trainPaneGroup = null, planPaneGroup = null, planPreviewGroup = null, marchPaneGroup = null, marchPillsGroup = null, bubblePaneGroup = null;
 let subMarkers = [], hubMarkers = [], vicLabel = null, terrainPaneEl = null;
 let planVisuals = new Map(), marchVisuals = new Map(), bubbleVisuals = new Map(), supplyTrainSprites = [];
@@ -7219,8 +7758,8 @@ function buildBattleplanCardHTML(p) {
   const bVal = Math.round(p.bonus);
   const bPct = clamp((p.bonus / PLAN_MAX_BONUS) * 100, 0, 100);
   const stTxt = p.status === 'exec' ? '執行中' : p.status === 'paused' ? '已暫停' : '籌備中';
-  const nextMeta = (!pv.completed && !pv.aborted && pv.est)
-    ? `下一站 ${DEFS[pv.nextId].short} · 勝率 ${pv.est.winProb}%`
+  const nextMeta = (!pv.completed && !pv.aborted && pv.nextId != null)
+    ? `下一站 ${DEFS[pv.nextId].short} · 留守 25%`
     : '';
   let actsHtml = '';
   if (p.status === 'exec') {
@@ -7250,7 +7789,7 @@ function buildBattleplanCardHTML(p) {
     `<div class="plan-posture-seg" role="group" aria-label="作戰激進度">` +
       `<button type="button" data-act="planposture" data-pid="${p.id}" data-v="careful" class="${p.posture === 'careful' ? 'on' : ''}" title="${PLAN_POSTURES.careful.desc}">🛡️ 謹慎</button>` +
       `<button type="button" data-act="planposture" data-pid="${p.id}" data-v="balanced" class="${p.posture === 'balanced' ? 'on' : ''}" title="${PLAN_POSTURES.balanced.desc}">⚔️ 平衡</button>` +
-      `<button type="button" data-act="planposture" data-pid="${p.id}" data-v="aggressive" class="${p.posture === 'aggressive' ? 'on' : ''}" title="${PLAN_POSTURES.aggressive.desc}">🔥 激進</button>` +
+      `<button type="button" data-act="planposture" data-pid="${p.id}" data-v="aggressive" class="${p.posture === 'aggressive' ? 'on' : ''}" title="${PLAN_POSTURES.aggressive.desc}">🔥 強攻</button>` +
     `</div>` +
     `<div class="bp-wait" data-pwait="${p.id}">${p.waitReason || ''}</div>` +
     `<div class="bp-acts">${actsHtml}</div>` +
@@ -7264,8 +7803,8 @@ function updateLivePlanBars() {
     const pv = planNextHopPreview(p);
     const bVal = Math.round(p.bonus);
     const bPct = clamp((p.bonus / PLAN_MAX_BONUS) * 100, 0, 100);
-    const nextMeta = (!pv.completed && !pv.aborted && pv.est)
-      ? `下一站 ${DEFS[pv.nextId].short} · 勝率 ${pv.est.winProb}%`
+    const nextMeta = (!pv.completed && !pv.aborted && pv.nextId != null)
+      ? `下一站 ${DEFS[pv.nextId].short} · 留守 25%`
       : '';
     document.querySelectorAll(`[data-plan-id="${p.id}"]`).forEach(card => {
       card.dataset.planBonus = p.bonus.toFixed(1);
@@ -9674,14 +10213,20 @@ function renderPanel() {
       }).join('');
     }
 
-    const rDays = recruitDaysOf(G.playerId);
-    h += `<h3>徵兵動員<span>每批 ${rDays.toFixed(1)} 天</span></h3>`;
-    h += UT.map(t => {
-      const c = unitCost(id, t), mp = UNITS[t].mp, off = t === 'navy' && !D.coastal;
-      const e1 = canQueueRecruit(id, t, 1), e2 = canQueueRecruit(id, t, 2);
-      return `<div class="row"><span class="chip t-${t}">${UNITS[t].icon}</span><span class="nm">${UNITS[t].name}<small>${UNITS[t].role}</small></span><span class="cost">${off ? '內陸' : `${c}金<small>人${mp}</small>`}</span>
-        <button class="btn sm" data-act="qrec" data-t="${t}" data-n="1" ${e1 ? 'disabled' : ''} title="${e1 || ''}">+200</button>
-        <button class="btn sm" data-act="qrec" data-t="${t}" data-n="2" ${e2 ? 'disabled' : ''} title="${e2 || ''}">+400</button></div>`;
+    const rDaysLand = recruitDaysOf(G.playerId, 'inf');
+    const rDaysAir = recruitDaysOf(G.playerId, 'air');
+    h += `<h3>徵兵動員<span>一般 ${rDaysLand.toFixed(1)} 天 · 空軍 ${rDaysAir.toFixed(1)} 天</span></h3>`;
+    h += SERVICE_GROUPS.map(grp => {
+      const rows = grp.types.map(t => {
+        const c = unitCost(id, t), mp = UNITS[t].mp, off = t === 'navy' && !D.coastal;
+        const dur = recruitDaysOf(G.playerId, t);
+        const e1 = canQueueRecruit(id, t, 1), e2 = canQueueRecruit(id, t, 2);
+        const durTag = t === 'air' ? `<span class="air-dur-tag">${dur.toFixed(1)} 天</span>` : `<span style="font-size:9.5px;color:#94a3b8;margin-left:4px">${dur.toFixed(1)} 天</span>`;
+        return `<div class="row"><span class="chip t-${t}">${UNITS[t].icon}</span><span class="nm">${UNITS[t].name}${durTag}<small>${UNITS[t].role}</small></span><span class="cost">${off ? '內陸' : `${c}金<small>人${mp}</small>`}</span>
+          <button class="btn sm" data-act="qrec" data-t="${t}" data-n="1" ${e1 ? 'disabled' : ''} title="${e1 || ''}">+200</button>
+          <button class="btn sm" data-act="qrec" data-t="${t}" data-n="2" ${e2 ? 'disabled' : ''} title="${e2 || ''}">+400</button></div>`;
+      }).join('');
+      return `<div class="svc-group-hdr"><span>${grp.key === 'land' ? '🪖 陸軍' : grp.key === 'navy' ? '⚓ 海軍' : '✈️ 空軍（全 18 國皆可招募）'}</span></div>` + rows;
     }).join('');
 
     // Build Queue & 3 Facilities (fort / util / hub)
@@ -9851,6 +10396,23 @@ function onCellClick(id) {
     return;
   }
   if (!G || G.over) return;
+  if (ui.tfaMode) {
+    const T = G.districts[id];
+    if (T.owner === G.playerId) {
+      toast('自動攻擊第一步：請點選敵方或非我方目標地塊', 'lose');
+      return;
+    }
+    if (rel(G.playerId, T.owner) === 'ally' || rel(G.playerId, T.owner) === 'truce') {
+      toast('不可對同盟或停戰領地發動自動攻擊', 'lose');
+      return;
+    }
+    const idx = ui.tfaTargets.indexOf(id);
+    if (idx >= 0) ui.tfaTargets.splice(idx, 1);
+    else ui.tfaTargets.push(id);
+    syncTfaBar();
+    renderMap();
+    return;
+  }
   if (ui.planMode) {
     const T = G.districts[id];
     if (T.owner === G.playerId) {
@@ -9971,12 +10533,14 @@ function tickLoop(ts) {
     drainEvents();
     syncLiveMapOverlays();
     if (ui.openAmphibId) drawAmphibCanvas(ts);
+    renderTacticalCanvas(dtMs / 1000, !!G.paused, G.speed || 1);
 
     const dirtyChanged = G.uiDirty !== lastPanelDirty;
     if (dirtyChanged) {
       lastPanelDirty = G.uiDirty;
       if (ui.railMode) syncRailBar();
       if (ui.planMode) syncPlanBar();
+      if (ui.airMode) renderAirPanel();
       renderPlanDock();
       renderStats();
       renderMap();
@@ -10103,6 +10667,49 @@ document.addEventListener('click', e => {
   else if (a === 'railmode') { $('#settingsov').classList.remove('on'); toggleRailMode(); if (ui.screen === 'play') renderPanel(); }
   else if (a === 'railreanchor') { ui.railAnchor = null; lastRailKey = ''; syncRailBar(); renderMap(); toast('已清除起點，請重新點選起點地塊', 'win'); }
   else if (a === 'planmode') { $('#settingsov').classList.remove('on'); togglePlanMode(); if (ui.screen === 'play') renderPanel(); }
+  else if (a === 'airmode') { toggleAirMode(); }
+  else if (a === 'airzone') { ui.activeAirZone = b.dataset.z; renderAirZonesOnMap(); renderAirPanel(); }
+  else if (a === 'airmission') {
+    const r = setAirZoneMission(b.dataset.z, G.playerId, b.dataset.v);
+    toast(r.msg, r.ok ? 'win' : 'lose');
+    if (r.ok) { renderAirZonesOnMap(); renderAirPanel(); saveGame(); }
+  }
+  else if (a === 'airdeploy') {
+    const did = +b.dataset.from;
+    const d = G.districts[did];
+    const r = deployAirWing(did, b.dataset.z, d ? d.units.air : 0, d ? d.units.drone : 0);
+    toast(r.msg, r.ok ? 'win' : 'lose');
+    if (r.ok) { renderAirZonesOnMap(); renderAirPanel(); renderPanel(); saveGame(); }
+  }
+  else if (a === 'airrecall') {
+    const cap = capitalOf(G.playerId) ?? (ownedBy(G.playerId)[0] ? ownedBy(G.playerId)[0].id : null);
+    if (cap == null) { toast('無可用己方分區接收機隊', 'lose'); }
+    else {
+      const r = recallAirWing(b.dataset.z, cap);
+      toast(r.msg, r.ok ? 'win' : 'lose');
+      if (r.ok) { renderAirZonesOnMap(); renderAirPanel(); renderPanel(); saveGame(); }
+    }
+  }
+  else if (a === 'tfamode') { toggleTfaMode(); }
+  else if (a === 'tfacancel') { toggleTfaMode(false); }
+  else if (a === 'tfanext') { openTfaModal(); }
+  else if (a === 'tfaclose') { closeTfaModal(); }
+  else if (a === 'tfacommit') { ui.tfaCommitPct = +b.dataset.v; ui.tfaSplitApplied = false; renderTfaModal(); }
+  else if (a === 'tfapickstage') {
+    const sid = +b.dataset.id;
+    const idx = ui.tfaStaging.indexOf(sid);
+    if (idx >= 0) ui.tfaStaging.splice(idx, 1);
+    else ui.tfaStaging.push(sid);
+    ui.tfaSplitApplied = false;
+    renderTfaModal();
+  }
+  else if (a === 'tfasplit') { ui.tfaSplitApplied = true; renderTfaModal(); toast('已平分三軍兵力至各選定戰線', 'win'); }
+  else if (a === 'tfaposture') { ui.tfaPosture = b.dataset.v; renderTfaModal(); }
+  else if (a === 'tfaexec') {
+    const r = launchTargetFirstEvenSplit(G.playerId, ui.tfaTargets, ui.tfaStaging, ui.tfaCommitPct, ui.tfaPosture);
+    toast(r.msg, r.ok ? 'win' : 'lose');
+    if (r.ok) { closeTfaModal(); toggleTfaMode(false); renderPlanDock(true); renderMap(); renderStats(); saveGame(); }
+  }
   else if (a === 'planfrom') { $('#settingsov').classList.remove('on'); togglePlanMode(!ui.planMode, +b.dataset.id); if (ui.screen === 'play') renderPanel(); }
   else if (a === 'planreanchor') { ui.planAnchor = null; syncPlanBar(); renderMap(); toast('已清除起點，請重新點選出發地塊', 'win'); }
   else if (a === 'planpick') { ui.activePlanId = +b.dataset.pid; ui.planDockCollapsed = false; lastPlanStructKey = ''; renderPlanDock(); }
@@ -10179,12 +10786,14 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.key === 'Escape') {
+    if (ui.tfaMode) { closeTfaModal(); toggleTfaMode(false); return; }
     if (ui.dispatchMode) { toggleDispatchMode(false); renderPanel(); return; }
     if (ui.planMode) { togglePlanMode(false); renderPanel(); return; }
     if (ui.railMode) { toggleRailMode(false); renderPanel(); return; }
+    if (ui.airMode) { toggleAirMode(false); return; }
     if (ui.disp) { closeDispatch(); return; }
     if (ui.openBattleId || ui.openAmphibId) { closeBattleModals(); return; }
-    for (const id of ['#helpov', '#settingsov', '#overviewov']) { const el = $(id); if (el && el.classList.contains('on')) { el.classList.remove('on'); return; } }
+    for (const id of ['#tfaov', '#helpov', '#settingsov', '#overviewov']) { const el = $(id); if (el && el.classList.contains('on')) { el.classList.remove('on'); return; } }
     return;
   }
   if (ui.screen === 'play' && G && !G.over) {
@@ -10203,6 +10812,604 @@ function onViewportChange() {
 window.addEventListener('resize', onViewportChange);
 window.addEventListener('orientationchange', onViewportChange);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportChange);
+
+// ================== HOI4 AIR SUPERIORITY VIEW & COMMAND SCREEN ==================
+function toggleAirMode(force) {
+  const want = typeof force === 'boolean' ? force : !ui.airMode;
+  ui.airMode = want;
+  document.body.classList.toggle('air-mode', want);
+  ['#btn-layer-air', '#btn-bot-air', '#btn-port-air'].forEach(sel => {
+    const el = $(sel);
+    if (el) {
+      el.classList.toggle('on', want);
+      if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', want ? 'true' : 'false');
+    }
+  });
+  if (want) {
+    if (ui.railMode) toggleRailMode(false);
+    if (ui.dispatchMode) toggleDispatchMode(false);
+    if (ui.planMode) togglePlanMode(false);
+    if (!ui.activeAirZone) ui.activeAirZone = 'az_kln';
+    renderAirZonesOnMap();
+    renderAirPanel();
+  } else {
+    if (airZoneGroup) airZoneGroup.clearLayers();
+    const ap = $('#airpanel');
+    if (ap) ap.hidden = true;
+  }
+  tacForceRedraw = true;
+}
+
+function renderAirZonesOnMap() {
+  if (!lmap || !G) return;
+  if (!airZoneGroup) airZoneGroup = L.layerGroup().addTo(lmap);
+  airZoneGroup.clearLayers();
+  if (!ui.airMode || ui.screen !== 'play') return;
+
+  for (const z of AIR_ZONES) {
+    const st = computeAirZoneState(z.id, G.playerId);
+    const fill = st.status === 'friendly' ? '#22c55e'
+      : st.status === 'contested' ? '#f59e0b'
+      : st.status === 'enemy' ? '#ef4444'
+      : '#64748b';
+    const sel = z.id === ui.activeAirZone;
+    const poly = L.polygon(z.poly, {
+      color: sel ? '#fde047' : fill,
+      weight: sel ? 3 : 1.8,
+      dashArray: st.status === 'contested' ? '7 5' : null,
+      fillColor: fill,
+      fillOpacity: st.status === 'neutral' ? 0.12 : (sel ? 0.28 : 0.20),
+      interactive: true
+    }).on('click', () => {
+      ui.activeAirZone = z.id;
+      renderAirZonesOnMap();
+      renderAirPanel();
+    });
+    airZoneGroup.addLayer(poly);
+
+    const statusTxt = st.status === 'neutral' ? '無空軍活動'
+      : st.status === 'friendly' ? `我方 ${st.supPct}%`
+      : st.status === 'contested' ? `爭奪 ${st.supPct}%`
+      : `敵方 ${100 - st.supPct}%`;
+    const badge = L.marker(z.center, {
+      interactive: true,
+      icon: L.divIcon({
+        className: 'air-zone-mk',
+        html: `<div class="air-zone-badge st-${st.status} ${sel ? 'is-sel' : ''}" data-act="airzone" data-z="${z.id}">${z.name}<small>${statusTxt} · 我 ${st.friendlyAir + st.friendlyDrone} / 敵 ${st.enemyAir + st.enemyDrone}</small></div>`,
+        iconSize: [0, 0]
+      })
+    });
+    airZoneGroup.addLayer(badge);
+  }
+}
+
+function renderAirPanel() {
+  const ap = $('#airpanel');
+  if (!ap) return;
+  if (!ui.airMode || ui.screen !== 'play' || !G || G.playerId < 0) {
+    ap.hidden = true;
+    return;
+  }
+  ap.hidden = false;
+  ensureAirZones();
+  const zid = ui.activeAirZone || 'az_kln';
+  const st = computeAirZoneState(zid, G.playerId);
+  const frPct = st.totalActive > 0 ? st.supPct : 50;
+  const enPct = 100 - frPct;
+  const myAirSources = ownedBy(G.playerId).filter(d => (d.units.air | 0) > 0 || (d.units.drone | 0) > 0);
+  const canRecall = (st.deployedFriendlyAir | 0) + (st.deployedFriendlyDrone | 0) > 0;
+
+  const tabsHtml = AIR_ZONES.map(z => {
+    const zs = computeAirZoneState(z.id, G.playerId);
+    return `<button type="button" data-act="airzone" data-z="${z.id}" class="st-${zs.status} ${z.id === zid ? 'on' : ''}">${z.short}</button>`;
+  }).join('');
+
+  const missionsHtml = Object.values(AIR_MISSIONS).map(m =>
+    `<button type="button" data-act="airmission" data-z="${zid}" data-v="${m.key}" class="${st.friendlyMission === m.key ? 'on' : ''}" title="${m.desc}">${m.label}</button>`
+  ).join('');
+
+  const deployHtml = myAirSources.length
+    ? myAirSources.map(d => `<div class="air-dep-row"><span><b>${DEFS[d.id].short}</b> · 空軍 ${d.units.air | 0} / 無人機 ${d.units.drone | 0}</span><button type="button" class="btn sm amber" data-act="airdeploy" data-from="${d.id}" data-z="${zid}">派駐</button></div>`).join('')
+    : `<div style="font-size:11px;color:#94a3b8;padding:4px 0">目前沒有駐留分區的空軍／無人機（任何國家皆可在任意分區「徵兵動員」招募空軍，4.0 天/批）。</div>`;
+
+  const statusLbl = st.status === 'friendly' ? '我方掌握制空權 (>60%)'
+    : st.status === 'contested' ? '空域激烈爭奪 (40–60%)'
+    : st.status === 'enemy' ? '敵方掌握制空權 (<40%)'
+    : '無空軍活動';
+
+  ap.innerHTML =
+    `<div class="airp-head"><h3>✈️ ${st.name}</h3><button type="button" class="insp-close" data-act="airmode" title="關閉制空權視圖">×</button></div>` +
+    `<div class="air-zone-tabs">${tabsHtml}</div>` +
+    `<div class="air-sup-meta"><span>我方制空 <b>${st.totalActive > 0 ? frPct + '%' : '—'}</b></span><span>${statusLbl}</span><span>敵方 <b>${st.totalActive > 0 ? enPct + '%' : '—'}</b></span></div>` +
+    `<div class="air-sup-bar"><div class="fr" style="width:${frPct}%"></div><div class="en" style="width:${enPct}%"></div></div>` +
+    `<div class="air-counts-grid">` +
+      `<div class="air-cnt-box fr">我方空軍 <b>${st.friendlyAir}</b><br>我方無人機 <b>${st.friendlyDrone}</b></div>` +
+      `<div class="air-cnt-box en">敵方空軍 <b>${st.enemyAir}</b><br>敵方無人機 <b>${st.enemyDrone}</b></div>` +
+    `</div>` +
+    `<div style="font-size:10.5px;color:#fde047;font-weight:800">空域任務（即時套用至會戰與戰況撥盤）</div>` +
+    `<div class="air-missions">${missionsHtml}</div>` +
+    `<div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:#cbd5e1;font-weight:700"><span>一鍵派駐機隊進入此空域</span>${canRecall ? `<button type="button" class="btn sm" data-act="airrecall" data-z="${zid}">召回 (${st.deployedFriendlyAir + st.deployedFriendlyDrone})</button>` : ''}</div>` +
+    `<div class="air-deploy-list">${deployHtml}</div>`;
+}
+
+// ================== TARGET-FIRST AUTO-ATTACK UI (先選目標 → 三軍兵力 → 平分兵力) ==================
+function toggleTfaMode(force) {
+  const want = typeof force === 'boolean' ? force : !ui.tfaMode;
+  if (want) {
+    if (ui.railMode) toggleRailMode(false);
+    if (ui.dispatchMode) toggleDispatchMode(false);
+    if (ui.planMode) togglePlanMode(false);
+    ui.tfaTargets = [];
+    ui.tfaStaging = [];
+    ui.tfaSplitApplied = false;
+    ui.tfaStep = 'targets';
+  } else {
+    ui.tfaTargets = [];
+    ui.tfaStaging = [];
+    ui.tfaSplitApplied = false;
+    closeTfaModal();
+  }
+  ui.tfaMode = want;
+  document.body.classList.toggle('tfa-mode', want);
+  ['#btn-tfa-mode', '#btn-port-tfa'].forEach(sel => {
+    const el = $(sel);
+    if (el) el.classList.toggle('on', want);
+  });
+  syncTfaBar();
+  renderMap();
+}
+
+function syncTfaBar() {
+  const bar = $('#tfabar'), txt = $('#tfabar-txt'), nxt = $('#btn-tfa-next');
+  if (!bar) return;
+  bar.hidden = !ui.tfaMode || ui.screen !== 'play';
+  if (bar.hidden) return;
+  const n = ui.tfaTargets.length;
+  if (txt) {
+    txt.textContent = n === 0
+      ? '自動攻擊第一步：請點選 1 個或多個敵方目標'
+      : `已選 ${n} 個目標：${ui.tfaTargets.map(id => DEFS[id].short).join('、')}`;
+  }
+  if (nxt) nxt.disabled = n === 0;
+}
+
+function openTfaModal() {
+  if (!G || ui.tfaTargets.length === 0) return;
+  // Auto-select adjacent or strongest friendly staging provinces if none picked yet
+  if (!ui.tfaStaging.length) {
+    const mine = ownedBy(G.playerId).filter(d => total(d.units) > 0);
+    const adjSet = new Set();
+    for (const tid of ui.tfaTargets) {
+      for (const a of ADJ[tid]) if (G.districts[a] && G.districts[a].owner === G.playerId && total(G.districts[a].units) > 0) adjSet.add(a);
+    }
+    ui.tfaStaging = adjSet.size ? Array.from(adjSet) : mine.slice(0, 3).map(d => d.id);
+  }
+  ui.tfaStep = 'assign';
+  ui.tfaSplitApplied = false;
+  const ov = $('#tfaov');
+  if (ov) ov.classList.add('on');
+  renderTfaModal();
+}
+
+function closeTfaModal() {
+  const ov = $('#tfaov');
+  if (ov) ov.classList.remove('on');
+}
+
+function renderTfaModal() {
+  const card = $('#tfacard');
+  if (!card || !G) return;
+  const mine = ownedBy(G.playerId).filter(d => total(d.units) > 0);
+  const gathered = computeTargetFirstStagingPool(G.playerId, ui.tfaStaging, ui.tfaCommitPct);
+  const split = buildTargetFirstEvenSplit(G.playerId, ui.tfaTargets, ui.tfaStaging, ui.tfaCommitPct);
+
+  const stageChips = mine.map(d => {
+    const on = ui.tfaStaging.includes(d.id);
+    return `<button type="button" class="tfa-stage-chip ${on ? 'on' : ''}" data-act="tfapickstage" data-id="${d.id}">${on ? '✓ ' : ''}${DEFS[d.id].short} (${fmtNum(total(d.units))})</button>`;
+  }).join('');
+
+  const svcHtml = SERVICE_GROUPS.map(grp => {
+    const subTot = grp.types.reduce((s, t) => s + (gathered.pool[t] | 0), 0);
+    const pills = grp.types.map(t => `<span class="tfa-unit-pill">${UNITS[t].icon} ${UNITS[t].name} <b>${fmtNum(gathered.pool[t] | 0)}</b></span>`).join('');
+    return `<div class="tfa-svc-group"><div class="tfa-svc-title"><span>${grp.key === 'land' ? '🪖 陸軍' : grp.key === 'navy' ? '⚓ 海軍' : '✈️ 空軍'}</span><span>${fmtNum(subTot)}</span></div><div class="tfa-unit-row">${pills}</div></div>`;
+  }).join('');
+
+  const commitBtns = [50, 75, 100].map(pct =>
+    `<button type="button" class="btn sm ${ui.tfaCommitPct === pct ? 'amber' : ''}" data-act="tfacommit" data-v="${pct}">${pct}% 投入</button>`
+  ).join('');
+
+  const postureBtns = ['careful', 'balanced', 'aggressive'].map(k =>
+    `<button type="button" class="btn sm ${ui.tfaPosture === k ? (k === 'aggressive' ? 'war' : 'amber') : ''}" data-act="tfaposture" data-v="${k}" title="${PLAN_POSTURES[k].desc}">${PLAN_POSTURES[k].label}</button>`
+  ).join('');
+
+  const splitCards = (ui.tfaSplitApplied && split.ok)
+    ? split.assignments.map(a => {
+        const parts = UT.filter(t => (a.units[t] | 0) > 0).map(t => `${UNITS[t].name}${a.units[t]}`).join(' · ');
+        return `<div class="tfa-split-card"><b>→ ${a.targetName}</b>（共 ${fmtNum(a.total)}）<div style="color:#cbd5e1;margin-top:2px">${parts || '無兵力'}</div></div>`;
+      }).join('')
+    : '';
+
+  card.innerHTML =
+    `<div class="modal-head"><h2>⚔️ 自動攻擊 · 安排三軍兵力</h2><button type="button" class="insp-close" data-act="tfaclose">×</button></div>` +
+    `<div class="modal-body">` +
+      `<div style="font-size:12px;color:#fde047;margin-bottom:4px">目標 (${ui.tfaTargets.length})：${ui.tfaTargets.map(id => DEFS[id].short).join('、')}</div>` +
+      `<div style="font-size:11px;color:#cbd5e1">點擊增減我方出發分區：</div>` +
+      `<div class="tfa-stage-list">${stageChips || '<span style="color:#94a3b8;font-size:11px">無可用駐軍分區</span>'}</div>` +
+      `<div class="tfa-commit-seg">${commitBtns}</div>` +
+      svcHtml +
+      `<div class="tfa-force-badge" data-act="tfasplit" role="button" tabindex="0">⚖️ 平分兵力 · 已集結 ${fmtNum(gathered.total)} 人 → 均分至 ${ui.tfaTargets.length} 條戰線</div>` +
+      splitCards +
+      `<div style="font-size:11px;color:#cbd5e1;margin-top:10px;margin-bottom:4px">進攻姿態（無戰前勝率劇透 · 戰況撥盤僅於交戰後顯示）：</div>` +
+      `<div class="tfa-commit-seg">${postureBtns}</div>` +
+    `</div>` +
+    `<div class="modal-foot">` +
+      `<button type="button" class="btn" data-act="tfaclose">返回選目標</button>` +
+      `<button type="button" class="btn amber" data-act="tfaexec" ${gathered.total <= 0 ? 'disabled' : ''}>▶ 執行 / 發動進攻</button>` +
+    `</div>`;
+}
+
+// ================== SINGLE-CANVAS REAL-TIME UNITS & BACK-AND-FORTH FIREFIGHTS ==================
+let tacCanvas = null, tacCtx = null, tacW = 0, tacH = 0, tacDpr = 1;
+let tacTime = 0, tacForceRedraw = true, tacLastZoom = -1, tacLastCenter = '';
+let tacProjectiles = [];
+let tacFireCd = new Map();
+const MAX_PROJ_PER_BATTLE = 18;
+const MAX_PROJ_GLOBAL = 120;
+
+function ensureTacCanvas() {
+  if (!tacCanvas) {
+    tacCanvas = $('#tactical-canvas');
+    if (tacCanvas) tacCtx = tacCanvas.getContext('2d');
+  }
+  if (!tacCanvas || !tacCtx || !lmap) return false;
+  const r = tacCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (Math.abs(r.width - tacW) > 1 || Math.abs(r.height - tacH) > 1 || dpr !== tacDpr) {
+    tacW = Math.max(1, Math.round(r.width));
+    tacH = Math.max(1, Math.round(r.height));
+    tacDpr = dpr;
+    tacCanvas.width = Math.round(tacW * dpr);
+    tacCanvas.height = Math.round(tacH * dpr);
+    tacCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    tacForceRedraw = true;
+  }
+  return true;
+}
+
+function llToPx(lat, lng) {
+  const pt = lmap.latLngToContainerPoint([lat, lng]);
+  return { x: pt.x, y: pt.y };
+}
+
+function sampleRoutePoint(fromId, toId, t) {
+  const A = DEFS[fromId], B = DEFS[toId];
+  if (!A || !B) return { x: 0, y: 0 };
+  let pts = [[A.lat, A.lng], [B.lat, B.lng]];
+  if (typeof getRoutePolyline === 'function') {
+    const r = getRoutePolyline(fromId, toId);
+    if (Array.isArray(r) && r.length >= 2) pts = r;
+  }
+  const f = clamp(t, 0, 1) * (pts.length - 1);
+  const i = Math.min(pts.length - 2, Math.floor(f));
+  const u = f - i;
+  const p0 = pts[i], p1 = pts[i + 1];
+  return llToPx(p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u);
+}
+
+function drawUnitSprite(ctx, type, x, y, color, facingLeft, bob, scale) {
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.scale((facingLeft ? -1 : 1) * scale, scale);
+
+  // Subtle shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6, 9, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (type === 'tank') {
+    // Compact armored tank silhouette
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(-9, 0, 18, 5.5);
+    ctx.fillStyle = color;
+    ctx.fillRect(-8, -3, 15, 4.5);
+    ctx.fillRect(-4, -7.5, 8, 4.8);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(-4, -7.5, 8, 4.8);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(4, -5.8, 9, 1.8); // gun barrel
+  } else if (type === 'art') {
+    // Compact field howitzer silhouette
+    ctx.fillStyle = color;
+    ctx.fillRect(-6, -2, 10, 4);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-2, -1);
+    ctx.lineTo(9, -6.5); // elevated cannon barrel
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-1, 2.5, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+  } else if (type === 'navy') {
+    // Compact warship / patrol boat silhouette
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-11, 2);
+    ctx.lineTo(10, 2);
+    ctx.lineTo(14, -2);
+    ctx.lineTo(-9, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.fillRect(-5, -6, 8, 4);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(0, -9, 1.6, 3.2);
+    ctx.fillRect(5, -4, 5, 1.3);
+  } else if (type === 'air') {
+    // Fighter aircraft silhouette
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(10, 0);
+    ctx.lineTo(-4, -3.5);
+    ctx.lineTo(-8, -8);
+    ctx.lineTo(-4, -1.5);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(-4, 1.5);
+    ctx.lineTo(-8, 8);
+    ctx.lineTo(-4, 3.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  } else if (type === 'drone') {
+    // Compact quadcopter / UAV silhouette
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-5, -5);
+    ctx.lineTo(-3, 0);
+    ctx.lineTo(-5, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 0.9;
+    ctx.stroke();
+  } else {
+    // Infantry squad silhouette (helmet + torso + rifle)
+    ctx.fillStyle = color;
+    ctx.fillRect(-4, -3, 8, 7.5);
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(0, -6, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(0, -6.5, 3.4, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(1, 0);
+    ctx.lineTo(10, -2.2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function spawnBattleShot(bId, kind, x0, y0, x1, y1) {
+  let cnt = 0;
+  for (let i = 0; i < tacProjectiles.length; i++) if (tacProjectiles[i].bId === bId) cnt++;
+  if (cnt >= MAX_PROJ_PER_BATTLE || tacProjectiles.length >= MAX_PROJ_GLOBAL) return;
+  const dur = kind === 'art' ? 0.65 : kind === 'navy' ? 0.50 : kind === 'tank' ? 0.34 : kind === 'air' ? 0.24 : 0.22;
+  tacProjectiles.push({ bId, kind, x0, y0, x1, y1, age: 0, dur, boomed: false });
+}
+
+function updateBattleFirefights(dt, speedMul) {
+  const step = dt * Math.max(0.5, Math.min(4, speedMul));
+  for (const b of G.battles) {
+    const T = G.districts[b.to];
+    if (!T) continue;
+    const pDef = llToPx(DEFS[b.to].lat, DEFS[b.to].lng);
+    const attFrom = b.attOrigin != null ? b.attOrigin : b.attAxes[0];
+    const pFrom = sampleRoutePoint(attFrom, b.to, 0.72);
+    const dx = pDef.x - pFrom.x, dy = pDef.y - pFrom.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / len, uy = dy / len;
+    const ax = pDef.x - ux * 28, ay = pDef.y - uy * 28;
+    const bx = pDef.x + ux * 10, by = pDef.y + uy * 10;
+
+    const cd = (tacFireCd.get(b.id) || 0) - step;
+    if (cd <= 0) {
+      tacFireCd.set(b.id, 0.22 + Math.random() * 0.22);
+      const attType = b.isSea && (b.attUnits.navy | 0) > 0 ? 'navy' : dominantLandUnitType(b.attUnits);
+      const defType = dominantLandUnitType(T.units);
+      // Attacker fires at defender
+      spawnBattleShot(b.id, attType, ax + (Math.random() - 0.5) * 8, ay + (Math.random() - 0.5) * 6, bx + (Math.random() - 0.5) * 8, by + (Math.random() - 0.5) * 6);
+      // Defender fires BACK at attacker!
+      spawnBattleShot(b.id, defType, bx + (Math.random() - 0.5) * 8, by + (Math.random() - 0.5) * 6, ax + (Math.random() - 0.5) * 8, ay + (Math.random() - 0.5) * 6);
+      // Occasional artillery / air strafing burst
+      if ((b.attUnits.art | 0) >= 100 && Math.random() < 0.45) {
+        spawnBattleShot(b.id, 'art', ax - ux * 14, ay - uy * 14, bx, by);
+      }
+      const airMod = getBattleAirModifiers(b);
+      if ((airMod.hasCas || airMod.attActive > 0) && Math.random() < 0.35) {
+        spawnBattleShot(b.id, 'air', pDef.x - 42, pDef.y - 46, bx, by);
+      }
+    } else {
+      tacFireCd.set(b.id, cd);
+    }
+  }
+  // Age projectiles
+  for (let i = tacProjectiles.length - 1; i >= 0; i--) {
+    const p = tacProjectiles[i];
+    p.age += step;
+    if (p.age >= p.dur + (p.kind === 'art' || p.kind === 'tank' || p.kind === 'navy' ? 0.22 : 0.04)) {
+      tacProjectiles.splice(i, 1);
+    }
+  }
+}
+
+function drawProjectiles(ctx) {
+  for (const p of tacProjectiles) {
+    const u = clamp(p.age / p.dur, 0, 1);
+    const arc = p.kind === 'art' ? Math.sin(u * Math.PI) * 34 : (p.kind === 'navy' ? Math.sin(u * Math.PI) * 14 : 0);
+    const cx = p.x0 + (p.x1 - p.x0) * u;
+    const cy = p.y0 + (p.y1 - p.y0) * u - arc;
+
+    if (p.age <= p.dur) {
+      if (p.kind === 'inf' || p.kind === 'air') {
+        const u0 = Math.max(0, u - 0.28);
+        const tx = p.x0 + (p.x1 - p.x0) * u0;
+        const ty = p.y0 + (p.y1 - p.y0) * u0;
+        ctx.strokeStyle = p.kind === 'air' ? '#38bdf8' : '#fde047';
+        ctx.lineWidth = p.kind === 'air' ? 2.2 : 1.7;
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(cx, cy);
+        ctx.stroke();
+      } else if (p.kind === 'tank' || p.kind === 'navy') {
+        ctx.fillStyle = p.kind === 'navy' ? '#fed7aa' : '#fff7ed';
+        ctx.beginPath();
+        ctx.arc(cx, cy, p.kind === 'navy' ? 3.2 : 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        // Muzzle flash near start
+        if (u < 0.25) {
+          ctx.fillStyle = 'rgba(251,146,60,0.85)';
+          ctx.beginPath();
+          ctx.arc(p.x0, p.y0, 6 * (1 - u * 4), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (p.kind === 'art') {
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Impact explosion ring / spark burst
+      const bu = clamp((p.age - p.dur) / 0.22, 0, 1);
+      ctx.strokeStyle = `rgba(251,146,60,${(1 - bu).toFixed(2)})`;
+      ctx.lineWidth = p.kind === 'art' ? 2.6 : 1.6;
+      ctx.beginPath();
+      ctx.arc(p.x1, p.y1, (p.kind === 'art' ? 14 : 9) * bu + 2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(254,240,138,${(0.75 * (1 - bu)).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x1, p.y1, 4.5 * (1 - bu), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function renderTacticalCanvas(dtSec, isPaused, speedMul) {
+  if (ui.screen !== 'play' || !G || !lmap) return;
+  if (!ensureTacCanvas()) return;
+
+  const z = lmap.getZoom();
+  const c = lmap.getCenter();
+  const cKey = `${c.lat.toFixed(4)},${c.lng.toFixed(4)}`;
+  const camChanged = z !== tacLastZoom || cKey !== tacLastCenter;
+  if (isPaused && !camChanged && !tacForceRedraw) {
+    // Completely halt animation loop redraws while paused!
+    return;
+  }
+  tacLastZoom = z;
+  tacLastCenter = cKey;
+  tacForceRedraw = false;
+
+  if (!isPaused) {
+    tacTime += dtSec * Math.max(0.5, Math.min(4, speedMul));
+    updateBattleFirefights(dtSec, speedMul);
+  }
+
+  const ctx = tacCtx;
+  ctx.clearRect(0, 0, tacW, tacH);
+  const spriteScale = z <= 10 ? 0.72 : z <= 11 ? 0.86 : 1.0;
+
+  // 1. Stationed Land Units (at most 1 sprite per province) + Naval Vessels on coastal tiles
+  const battleTargets = new Set(G.battles.map(b => b.to));
+  for (const d of G.districts) {
+    if (total(d.units) <= 0) continue;
+    if (battleTargets.has(d.id)) continue; // drawn facing attacker in battle loop below
+    const def = DEFS[d.id];
+    const p = llToPx(def.lat, def.lng);
+    if (p.x < -30 || p.x > tacW + 30 || p.y < -30 || p.y > tacH + 30) continue;
+    const fCol = FDEFS[d.owner] ? FDEFS[d.owner].color : '#94a3b8';
+    const bob = Math.sin(tacTime * 2.2 + d.id) * 1.1;
+    const lType = dominantLandUnitType(d.units);
+    drawUnitSprite(ctx, lType, p.x - 14, p.y + 12, fCol, false, bob, spriteScale * 0.92);
+    // 1 naval sprite on active coastal tile with navy
+    if (def.coastal && (d.units.navy | 0) >= 100) {
+      drawUnitSprite(ctx, 'navy', p.x + 16, p.y + 16, fCol, false, Math.sin(tacTime * 1.8 + d.id) * 1.6, spriteScale * 0.88);
+    }
+  }
+
+  // 2. Marching / Attacking Units gliding smoothly along curved ROUTE_WAYPOINTS
+  for (const m of G.marches) {
+    const t = clamp(m.progress || 0, 0, 1);
+    const p = sampleRoutePoint(m.returning ? m.to : m.from, m.returning ? m.from : m.to, t);
+    const fCol = FDEFS[m.owner] ? FDEFS[m.owner].color : '#fbbf24';
+    const uType = m.sea && (m.units.navy | 0) >= 100 ? 'navy' : dominantLandUnitType(m.units);
+    drawUnitSprite(ctx, uType, p.x, p.y, fCol, false, Math.sin(tacTime * 5 + m.id) * 1.2, spriteScale);
+  }
+
+  // 3. Active Battles: Attacker & Defender sprites facing each other + live back-and-forth gunfire
+  for (const b of G.battles) {
+    const T = G.districts[b.to];
+    if (!T) continue;
+    const pDef = llToPx(DEFS[b.to].lat, DEFS[b.to].lng);
+    const attFrom = b.attOrigin != null ? b.attOrigin : b.attAxes[0];
+    const pFrom = sampleRoutePoint(attFrom, b.to, 0.72);
+    const dx = pDef.x - pFrom.x, dy = pDef.y - pFrom.y;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / len, uy = dy / len;
+    const ax = pDef.x - ux * 28, ay = pDef.y - uy * 28;
+    const bx = pDef.x + ux * 10, by = pDef.y + uy * 10;
+    const attCol = FDEFS[b.attOwner] ? FDEFS[b.attOwner].color : '#f97316';
+    const defCol = FDEFS[b.defOwner] ? FDEFS[b.defOwner].color : '#38bdf8';
+    const attType = b.isSea && (b.attUnits.navy | 0) > 0 ? 'navy' : dominantLandUnitType(b.attUnits);
+    const defType = dominantLandUnitType(T.units);
+    drawUnitSprite(ctx, attType, ax, ay, attCol, ux < 0, Math.sin(tacTime * 6 + b.id) * 1.0, spriteScale * 1.08);
+    drawUnitSprite(ctx, defType, bx, by, defCol, ux >= 0, Math.sin(tacTime * 6 + b.id + 1.5) * 1.0, spriteScale * 1.08);
+  }
+
+  drawProjectiles(ctx);
+
+  // 4. Air Mode Patrolling & Dogfighting Squadrons inside active Air Zones
+  if (ui.airMode) {
+    for (const zDef of AIR_ZONES) {
+      const st = computeAirZoneState(zDef.id, G.playerId);
+      if (st.totalActive <= 0) continue;
+      const cz = llToPx(zDef.center[0], zDef.center[1]);
+      if (st.friendlyAir + st.friendlyDrone > 0) {
+        const ang = tacTime * 1.2 + zDef.id.length;
+        const fx = cz.x + Math.cos(ang) * 44, fy = cz.y + Math.sin(ang * 1.2) * 26;
+        drawUnitSprite(ctx, st.friendlyAir > 0 ? 'air' : 'drone', fx, fy, '#22c55e', Math.sin(ang) > 0, 0, spriteScale * 1.05);
+      }
+      if (st.enemyAir + st.enemyDrone > 0) {
+        const ang = tacTime * 1.35 + Math.PI + zDef.id.length;
+        const ex = cz.x + Math.cos(ang) * 44, ey = cz.y + Math.sin(ang * 1.2) * 26;
+        drawUnitSprite(ctx, st.enemyAir > 0 ? 'air' : 'drone', ex, ey, '#ef4444', Math.sin(ang) > 0, 0, spriteScale * 1.05);
+        // Dogfight tracer streaks when contested!
+        if (st.contested && Math.sin(tacTime * 10) > 0.35) {
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(cz.x - 16, cz.y - 8);
+          ctx.lineTo(cz.x + 16, cz.y + 8);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+}
 
 (function boot() {
   const saved = loadGame();
