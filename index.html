@@ -2099,25 +2099,40 @@ body.layout-portrait .hud-player-pill .res-chip.train-chip b{font-size:9.5px}
   border-color:#f59e0b;
   box-shadow:0 0 18px rgba(245,158,11,.35),0 6px 20px rgba(0,0,0,.68);
 }
-body.plan-mode #planbar{display:flex}
-#planbar-txt{flex:1;min-width:150px;font-weight:700;color:#fef08a;line-height:1.25}
-body.layout-landscape #planbar{
+body.plan-mode #planbar,body.dispatch-mode #dispatchbar{display:flex}
+#planbar-txt,#dispatchbar-txt{flex:1;min-width:150px;font-weight:700;color:#fef08a;line-height:1.25}
+#dispatchbar{
+  display:none;position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(52px + env(safe-area-inset-top));z-index:1060;
+  align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:5px 10px;border-radius:6px;font-size:11px;color:#fee2e2;
+  width:min(460px,calc(100vw - 24px));pointer-events:auto;
+  border-color:#ef4444;
+  box-shadow:0 0 18px rgba(239,68,68,.35),0 6px 20px rgba(0,0,0,.68);
+}
+#dispatchbar-txt{color:#fecaca}
+.dbadge.dispatch-anchor{
+  border-color:#ef4444 !important;
+  box-shadow:0 0 0 1px rgba(239,68,68,.75),0 0 14px rgba(239,68,68,.65),0 4px 12px rgba(0,0,0,.78) !important;
+}
+.anchor-tag.dispatch{background:#dc2626;color:#fff}
+body.layout-landscape #planbar,body.layout-landscape #dispatchbar{
   left:calc(54px + env(safe-area-inset-left));transform:none;
   width:min(520px,calc(100vw - 384px));
 }
-body.layout-landscape.short-landscape #planbar{
+body.layout-landscape.short-landscape #planbar,body.layout-landscape.short-landscape #dispatchbar{
   top:calc(42px + env(safe-area-inset-top));
   left:calc(50px + env(safe-area-inset-left));
   width:min(480px,calc(100vw - 340px));
   padding:3.5px 8px;font-size:10px;
 }
-body.layout-portrait #planbar{
+body.layout-portrait #planbar,body.layout-portrait #dispatchbar{
   top:calc(78px + env(safe-area-inset-top));
   left:8px;right:8px;transform:none;width:auto;max-width:none;font-size:10px;padding:4px 7px;
 }
-body.plan-mode .toasts{top:calc(104px + env(safe-area-inset-top))}
-body.plan-mode.short-landscape .toasts{top:calc(90px + env(safe-area-inset-top))}
-body.plan-mode.layout-portrait .toasts{top:calc(132px + env(safe-area-inset-top))}
+body.plan-mode .toasts,body.dispatch-mode .toasts{top:calc(104px + env(safe-area-inset-top))}
+body.plan-mode.short-landscape .toasts,body.dispatch-mode.short-landscape .toasts{top:calc(90px + env(safe-area-inset-top))}
+body.plan-mode.layout-portrait .toasts,body.dispatch-mode.layout-portrait .toasts{top:calc(132px + env(safe-area-inset-top))}
 
 /* Floating Compact Battleplan Control Bar & Expandable Manager Drawer (#plandock) */
 #plandock{
@@ -2126,7 +2141,7 @@ body.plan-mode.layout-portrait .toasts{top:calc(132px + env(safe-area-inset-top)
   border-color:rgba(245,158,11,.55);
   box-shadow:inset 0 1px 0 rgba(254,240,138,.22),0 8px 24px rgba(0,0,0,.65);
 }
-#plandock[hidden],body.plan-mode #plandock,body.rail-mode #plandock,body.scr-title #plandock,body.scr-setup #plandock{
+#plandock[hidden],body.plan-mode #plandock,body.rail-mode #plandock,body.dispatch-mode #plandock,body.scr-title #plandock,body.scr-setup #plandock{
   display:none !important;
 }
 body.layout-landscape #plandock{
@@ -2407,6 +2422,14 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
     </div>
   </div>
 
+  <!-- Floating Explicit Dispatch Mode Guidance Bar -->
+  <div id="dispatchbar" class="aoc-glass aoc-gold-rim" role="status" aria-live="polite">
+    <span id="dispatchbar-txt">派兵模式：請點選目標地塊</span>
+    <div class="rb-btns">
+      <button type="button" class="btn sm war" id="btn-dispatch-cancel" data-act="dispatchcancel">取消</button>
+    </div>
+  </div>
+
   <!-- Compact HOI4 Battleplan Control Bar & Expandable Manager Drawer -->
   <aside id="plandock" class="aoc-glass aoc-gold-rim" aria-label="作戰計畫指揮台" hidden></aside>
 
@@ -2483,6 +2506,7 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
       </ul>
       <h4>4. 即時行軍、包圍全殲與「背水一戰」</h4>
       <ul>
+        <li>一般點擊地圖分區僅會<b>選取並檢視資訊</b>，不會誤發部隊。如需出兵，請在該我方分區面板點擊<b>「⚔️ 派兵 / 進攻」</b>進入派兵模式，再點擊目標地塊（按取消、<b>Esc</b> 或點空白海域即可退出）。</li>
         <li>部隊沿真實灣道、隧道與航道曲率行軍；交戰時浮現脈動<b>圓形戰況撥盤 (0–100)</b>，組織度歸零即潰敗。</li>
         <li><b>多路夾擊</b>每多 1 路 <b>+20% 攻擊</b>；<b>包圍全殲</b>無退路守軍。點擊戰況撥盤可施放<b>「砲火支援」</b>、<b>「無人機逼降」</b>（敵組織度 &lt;35%）或渡海戰<b>「艦砲壓制／煙幕掩護」</b>。</li>
         <li><b>🛡️ 背水一戰</b>：防區受襲時可花費 <b>120 金</b>（冷卻 5 天，持續 3 天），使<b>組織度損耗 −80%</b> 並獲 <b>+25% 防禦穩定</b>，代價是<b>部隊傷亡 +60%</b> 且停止恢復組織度。</li>
@@ -6931,6 +6955,7 @@ const ui = {
   mapMode: 'sat', roads: true, logistics: false, railView: true, legend: false,
   railMode: false, railAnchor: null,
   planMode: false, planAnchor: null, activePlanId: null, planDockCollapsed: false, planShowAll: false,
+  dispatchMode: false, dispatchFrom: null,
   panelCollapsed: false, logOnlyMine: false,
   orientOverride: null, layoutMode: 'landscape',
   disp: null, ovTab: 'dip',
@@ -7060,6 +7085,7 @@ function setScreen(scr) {
   document.body.classList.add('scr-' + scr);
   if (scr !== 'play') {
     clearLiveOverlays();
+    if (ui.dispatchMode) toggleDispatchMode(false);
     if (ui.railMode) toggleRailMode(false);
     if (ui.planMode) togglePlanMode(false);
     const pd = $('#plandock'); if (pd) pd.hidden = true;
@@ -7067,8 +7093,53 @@ function setScreen(scr) {
   syncCollapsedClass();
   applyOrientationClasses();
 }
+function isValidDispatchTarget(fromId, targetId) {
+  if (!G || fromId == null || targetId == null || fromId === targetId) return false;
+  const S = G.districts[fromId], T = G.districts[targetId];
+  if (!S || !T || S.owner !== G.playerId || total(S.units) <= 0) return false;
+  if (ADJ[fromId].includes(targetId)) {
+    const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
+    return r === 'self' || r === 'war' || r === 'neutral' || r === 'nap';
+  }
+  return T.owner === G.playerId && !!findOperationalRailPath(fromId, targetId, G.playerId);
+}
+function syncDispatchBar() {
+  const txt = $('#dispatchbar-txt');
+  if (!txt || !G || !ui.dispatchMode) return;
+  const from = ui.dispatchFrom;
+  const nm = (from != null && DEFS[from]) ? DEFS[from].short : '';
+  const n = (from != null && G.districts[from]) ? total(G.districts[from].units) : 0;
+  txt.textContent = `派兵模式（${nm} · ${fmtNum(n)} 人）：請點選亮起的目標地塊`;
+}
+function toggleDispatchMode(force, fromId) {
+  const want = typeof force === 'boolean' ? force : !ui.dispatchMode;
+  if (want) {
+    const fid = fromId != null ? fromId : ui.sel;
+    if (fid == null || !G || !G.districts[fid] || G.districts[fid].owner !== G.playerId) {
+      toast('請先選取我方分區', 'lose');
+      return;
+    }
+    if (total(G.districts[fid].units) <= 0) {
+      toast('該分區目前無可派遣兵力（空防）', 'lose');
+      return;
+    }
+    if (ui.railMode) toggleRailMode(false);
+    if (ui.planMode) togglePlanMode(false);
+    ui.dispatchMode = true;
+    ui.dispatchFrom = fid;
+    ui.sel = fid;
+  } else {
+    ui.dispatchMode = false;
+    ui.dispatchFrom = null;
+  }
+  document.body.classList.toggle('dispatch-mode', ui.dispatchMode);
+  syncDispatchBar();
+  renderPlanDock();
+  if (lmap && G) renderMap();
+}
 function toggleRailMode(force) {
   const next = typeof force === 'boolean' ? force : !ui.railMode;
+  if (next && ui.dispatchMode) toggleDispatchMode(false);
   if (next && ui.planMode) togglePlanMode(false);
   ui.railMode = next;
   if (next) {
@@ -7117,6 +7188,7 @@ function togglePlanMode(force, preAnchor) {
     toast(`最多同時建立 ${MAX_BATTLEPLANS} 項作戰計畫，請先完成或取消現有計畫`, 'lose');
     return;
   }
+  if (want && ui.dispatchMode) toggleDispatchMode(false);
   if (want && ui.railMode) toggleRailMode(false);
   ui.planMode = want;
   ui.planAnchor = (want && preAnchor != null && G && G.districts[preAnchor] && G.districts[preAnchor].owner === G.playerId) ? preAnchor : null;
@@ -7510,6 +7582,14 @@ function setHover(id, oe) {
           ? `<small style="color:#fde047">⚔ 推進線：${corr.path.map(x => DEFS[x].short).join(' → ')}</small>`
           : `<small style="color:#fca5a5">${corr.msg}</small>`;
       }
+    } else if (ui.dispatchMode && ui.dispatchFrom != null) {
+      if (id === ui.dispatchFrom) planHint = `<small style="color:#fecaca">派兵出發地</small>`;
+      else if (isValidDispatchTarget(ui.dispatchFrom, id)) {
+        const isRailFar = !ADJ[ui.dispatchFrom].includes(id);
+        planHint = mine
+          ? `<small style="color:#7dd3fc">${isRailFar ? '🚆 點擊開出運兵專列增援' : '➜ 點擊調動增援'}</small>`
+          : `<small style="color:#fca5a5">${isSeaLink(ui.dispatchFrom, id) ? '⚓ 點擊渡海進攻' : '⚔ 點擊發動進攻'}</small>`;
+      }
     }
     tipEl.innerHTML = `<b>${D.name}</b> · ${r} · ${fmtNum(n)} 人<small>組織度 ${Math.round(getOrg(d))}% · 工事 Lv${d.b.fort || 0}${flags ? ' · ' + flags : ''}</small>${planHint}`;
   }
@@ -7806,6 +7886,12 @@ function initMap() {
 
   lmap.on('zoomend moveend', syncZoomUI);
   lmap.on('dragstart zoomstart', () => { hideTip(); if (ui.hover != null) setHover(null); });
+  lmap.on('click', () => {
+    if (ui.dispatchMode) {
+      toggleDispatchMode(false);
+      renderPanel();
+    }
+  });
   resetMapView();
 }
 
@@ -7890,23 +7976,22 @@ function renderMap() {
       } else {
         pr = 1; stS = { color: isRailStation(d.id, G.playerId) ? '#facc15' : 'rgba(125,211,252,.55)', weight: isRailStation(d.id, G.playerId) ? 2.0 : 1.2, opacity: .85, fillColor: '#38bdf8', fillOpacity: .06, dashArray: null };
       }
-    } else if (ui.sel === d.id) {
-      pr = 3; stS = { color: '#f2d26b', weight: 3.4, opacity: 1, fillColor: '#fff', fillOpacity: .12, dashArray: null };
-    } else if (src && ADJ[src.id].includes(d.id)) {
-      pr = 2;
-      if (d.owner === G.playerId) {
-        stS = { color: 'rgba(255,255,255,.92)', weight: 2.3, opacity: 1, fillColor: '#fff', fillOpacity: .10, dashArray: '7 5' };
-      } else {
-        const r = rel(G.playerId, d.owner);
-        if (r === 'war' || r === 'neutral') {
-          cls.push('ring-enemy');
-          stS = { color: r === 'war' ? '#ff8f7e' : '#fcd34d', weight: 2.5, opacity: 1, fillColor: r === 'war' ? '#d9594a' : '#d97706', fillOpacity: .20, dashArray: '7 5' };
-        } else if (r === 'ally') {
-          stS = { color: '#7ed6a0', weight: 1.8, opacity: .88, fill: false, dashArray: null };
+    } else if (ui.dispatchMode && ui.dispatchFrom != null) {
+      if (ui.dispatchFrom === d.id) {
+        pr = 3; stS = { color: '#ef4444', weight: 3.6, opacity: 1, fillColor: '#ef4444', fillOpacity: .20, dashArray: null };
+      } else if (isValidDispatchTarget(ui.dispatchFrom, d.id)) {
+        pr = 2;
+        if (d.owner === G.playerId) {
+          const isRailFar = !ADJ[ui.dispatchFrom].includes(d.id);
+          stS = { color: isRailFar ? '#60a5fa' : 'rgba(255,255,255,.94)', weight: 2.5, opacity: 1, fillColor: isRailFar ? '#3b82f6' : '#fff', fillOpacity: .14, dashArray: '7 5' };
         } else {
-          stS = { color: '#e6d98a', weight: 1.5, opacity: .78, fill: false, dashArray: '3 5' };
+          const r = rel(G.playerId, d.owner);
+          cls.push('ring-enemy');
+          stS = { color: r === 'war' ? '#ff8f7e' : '#fcd34d', weight: 2.7, opacity: 1, fillColor: r === 'war' ? '#d9594a' : '#d97706', fillOpacity: .24, dashArray: '7 5' };
         }
       }
+    } else if (ui.sel === d.id) {
+      pr = 3; stS = { color: '#f2d26b', weight: 3.4, opacity: 1, fillColor: '#fff', fillOpacity: .12, dashArray: null };
     } else if (d.owner === G.playerId) {
       pr = 1; stS = { color: 'rgba(212,175,55,.45)', weight: 1.1, opacity: .7, fill: false, dashArray: null };
     } else if (G.playerId >= 0) {
@@ -8118,7 +8203,8 @@ function updateDistrictBadges(logi, isSetup) {
     const isCap = (d.id === capitalOf(d.owner));
     const isAnchor = !isSetup && ui.railMode && ui.railAnchor === d.id;
     const isPlanAnchor = !isSetup && ui.planMode && ui.planAnchor === d.id;
-    const isSel = isSetup ? (d.id === FDEFS[ui.pick].capId) : ((isAnchor || isPlanAnchor) ? true : ui.sel === d.id);
+    const isDispatchAnchor = !isSetup && ui.dispatchMode && ui.dispatchFrom === d.id;
+    const isSel = isSetup ? (d.id === FDEFS[ui.pick].capId) : ((isAnchor || isPlanAnchor || isDispatchAnchor) ? true : ui.sel === d.id);
     const facCol = COLORS[d.owner] || '#d4af37';
     const lsActive = !isSetup && isLastStandActive(d.id);
 
@@ -8137,12 +8223,12 @@ function updateDistrictBadges(logi, isSetup) {
       qPct = Math.max(qPct, clamp(((bq.totalDays - bq.remDays) / Math.max(0.1, bq.totalDays)) * 100, 3, 100));
     }
     const qBarHtml = qPct > 0 ? `<div class="nc-bar q"><i style="width:${Math.round(qPct)}%"></i></div>` : '';
-    const anchorTag = isPlanAnchor ? '<span class="anchor-tag plan">起點</span>' : (isAnchor ? '<span class="anchor-tag">起點</span>' : '');
+    const anchorTag = isDispatchAnchor ? '<span class="anchor-tag dispatch">出發</span>' : (isPlanAnchor ? '<span class="anchor-tag plan">起點</span>' : (isAnchor ? '<span class="anchor-tag">起點</span>' : ''));
 
     let html = '';
     if (n <= 0) {
       // Slim, low-profile muted mini-badge for ungarrisoned 空防 provinces (~50% footprint!)
-      html = `<div class="dbadge is-empty ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+      html = `<div class="dbadge is-empty ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
         `${anchorTag}<div class="nc-top"><span class="nc-empty-nm">${D.short || D.name}</span><span class="nc-empty-tag">空防</span>${hubDot}</div>` +
         (qBarHtml ? `<div class="nc-bars">${qBarHtml}</div>` : '') +
         `</div>`;
@@ -8159,14 +8245,14 @@ function updateDistrictBadges(logi, isSetup) {
       const relTag = r === 'ally' ? '<span class="nc-rel ally">盟</span>' : (r === 'nap' || r === 'truce') ? '<span class="nc-rel peace">和</span>' : r === 'war' ? '<span class="nc-rel">戰</span>' : '';
       const hpPct = clamp(Math.round((n / Math.max(400, (DEFS[d.id].units ? total(DEFS[d.id].units) : 600))) * 100), 18, 100);
       const orgLoCls = org < 35 ? 'lo' : '';
-      html = `<div class="dbadge ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+      html = `<div class="dbadge ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
         `${anchorTag}<div class="nc-top">${flagHtml}${unitSvg}${starSvg}${lsSvg}<span class="nc-num">${numTxt}</span>${shortSvg}${hubDot}</div>` +
         `<div class="nc-meta"><span class="nc-name">${D.short || D.name}</span>${fortTag}${occTag}${relTag}</div>` +
         `<div class="nc-bars"><div class="nc-bar hp"><i style="width:${hpPct}%"></i></div><div class="nc-bar org"><i class="${orgLoCls}" style="width:${org}%"></i></div>${qBarHtml}</div>` +
         `</div>`;
     }
 
-    if (subMarkers[d.id]) subMarkers[d.id].setZIndexOffset(isPlanAnchor ? 265 : isAnchor ? 260 : isSel ? 200 : (lsActive ? 160 : (n <= 0 ? -40 : (isCap ? 100 : (mine ? 60 : 10)))));
+    if (subMarkers[d.id]) subMarkers[d.id].setZIndexOffset(isDispatchAnchor ? 270 : isPlanAnchor ? 265 : isAnchor ? 260 : isSel ? 200 : (lsActive ? 160 : (n <= 0 ? -40 : (isCap ? 100 : (mine ? 60 : 10)))));
     if (lastSubLabels[d.id] !== html) {
       lastSubLabels[d.id] = html;
       const el = subMarkers[d.id] && subMarkers[d.id].getElement();
@@ -8723,6 +8809,7 @@ function myDistrict() {
   return ui.sel != null && G && G.districts[ui.sel].owner === G.playerId ? G.districts[ui.sel] : null;
 }
 function selectDistrict(id, expandPanel = true) {
+  if (ui.dispatchMode && ui.dispatchFrom !== id) toggleDispatchMode(false);
   ui.sel = id; ui.hover = null; ui.tab = 'district';
   if (expandPanel && ui.panelCollapsed) setPanelCollapsed(false);
   lastPanelDirty = -1;
@@ -9496,11 +9583,12 @@ function renderPanel() {
   }
 
   if (mine) {
-    // Quick adjacent targets (+ operational rail-connected non-adjacent friendly hubs!)
+    // Explicit Dispatch Mode Trigger + Quick adjacent targets (+ operational rail-connected non-adjacent friendly hubs!)
     const adjList = ADJ[id];
     const railReach = operationalRailReachable(id, G.playerId);
     const farRail = Array.from(railReach).filter(nid => nid !== id && !adjList.includes(nid));
-    h += `<h3>相鄰進軍 / 調動<span>點擊開啟滑桿</span></h3><div class="adj-grid">`;
+    const isDispThis = ui.dispatchMode && ui.dispatchFrom === id;
+    h += `<h3>相鄰進軍 / 調動<span><button class="btn sm ${isDispThis ? 'amber' : 'war'}" data-act="dispatchfrom" data-id="${id}" ${tot <= 0 ? 'disabled' : ''} style="padding:1px 8px;font-size:10px">${isDispThis ? '取消派兵模式' : '⚔️ 派兵 / 進攻'}</button></span></h3><div class="adj-grid">`;
     h += adjList.map(nid => {
       const T = G.districts[nid], sea = isSeaLink(id, nid);
       const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
@@ -9724,6 +9812,7 @@ function render() {
   if (ui.screen === 'title') { renderTitleMenu(); renderMap(); return; }
   syncRailBar();
   if (ui.planMode) syncPlanBar();
+  if (ui.dispatchMode) syncDispatchBar();
   renderPlanDock();
   renderStats();
   renderMap();
@@ -9739,6 +9828,7 @@ function render() {
 function startGame() {
   newGame(ui.pick, ui.diff);
   ui.sel = null; ui.hover = null; ui.panelCollapsed = false;
+  if (ui.dispatchMode) toggleDispatchMode(false);
   if (ui.railMode) toggleRailMode(false);
   if (ui.planMode) togglePlanMode(false);
   ui.activePlanId = null;
@@ -9822,21 +9912,26 @@ function onCellClick(id) {
     render();
     return;
   }
-  const src = myDistrict();
-  if (src && id !== src.id) {
-    const T = G.districts[id];
-    const isAdj = ADJ[src.id].includes(id);
-    if (isAdj) {
-      const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
-      if (r === 'self' || r === 'war' || r === 'neutral' || r === 'nap') {
-        openDispatch(src.id, id);
-        return;
-      }
-    } else if (T.owner === G.playerId && findOperationalRailPath(src.id, id, G.playerId)) {
-      openDispatch(src.id, id);
+  if (ui.dispatchMode) {
+    const fromId = ui.dispatchFrom;
+    if (fromId == null || !G.districts[fromId] || G.districts[fromId].owner !== G.playerId || total(G.districts[fromId].units) <= 0) {
+      toggleDispatchMode(false);
+      selectDistrict(id, true);
       return;
     }
+    if (id === fromId) {
+      toast('已鎖定出發地，請點選亮起的目標地塊（或按取消／點空白海域退出）', 'win');
+      return;
+    }
+    if (isValidDispatchTarget(fromId, id)) {
+      toggleDispatchMode(false);
+      openDispatch(fromId, id);
+      return;
+    }
+    toast('請點選亮起的可進軍目標，或點空白海域／取消退出派兵模式', 'lose');
+    return;
   }
+  // Normal tap ALWAYS selects and inspects only — NEVER accidentally dispatches troops!
   selectDistrict(id, true);
 }
 
@@ -10026,21 +10121,23 @@ document.addEventListener('click', e => {
       lmap.fitBounds(L.latLngBounds(lls).pad(0.35), { maxZoom: 13, animate: true });
     }
   }
+  else if (a === 'dispatchfrom') { toggleDispatchMode(ui.dispatchMode && ui.dispatchFrom === +b.dataset.id ? false : true, +b.dataset.id); if (ui.screen === 'play') renderPanel(); }
+  else if (a === 'dispatchcancel') { toggleDispatchMode(false); if (ui.screen === 'play') renderPanel(); }
   else if (a === 'legend') { ui.legend = !ui.legend; renderMap(); }
   else if (a === 'tab') { ui.tab = b.dataset.v; if (ui.panelCollapsed) setPanelCollapsed(false); saveGame(); render(); }
-  else if (a === 'qrec') { const r = queueRecruit(ui.sel, b.dataset.t, +b.dataset.n); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'cancelrec') { const r = cancelRecruit(+b.dataset.id, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'qbuild') { const r = queueBuild(ui.sel, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'cancelbuild') { const r = cancelBuild(+b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'qrail') { const r = queueRail(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
-  else if (a === 'cancelrail') { const r = cancelRailBuild(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
-  else if (a === 'qtrain') { const r = queueTrain(G.playerId, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'canceltrain') { const r = cancelTrainBuild(G.playerId, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'qrec') { if (ui.dispatchMode) toggleDispatchMode(false); const r = queueRecruit(ui.sel, b.dataset.t, +b.dataset.n); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'cancelrec') { if (ui.dispatchMode) toggleDispatchMode(false); const r = cancelRecruit(+b.dataset.id, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'qbuild') { if (ui.dispatchMode) toggleDispatchMode(false); const r = queueBuild(ui.sel, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'cancelbuild') { if (ui.dispatchMode) toggleDispatchMode(false); const r = cancelBuild(+b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'qrail') { if (ui.dispatchMode) toggleDispatchMode(false); const r = queueRail(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
+  else if (a === 'cancelrail') { if (ui.dispatchMode) toggleDispatchMode(false); const r = cancelRailBuild(+b.dataset.a, +b.dataset.b, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) { lastRailKey = ''; saveGame(); } render(); }
+  else if (a === 'qtrain') { if (ui.dispatchMode) toggleDispatchMode(false); const r = queueTrain(G.playerId, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'canceltrain') { if (ui.dispatchMode) toggleDispatchMode(false); const r = cancelTrainBuild(G.playerId, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'cancelmarch') { const r = cancelMarch(+b.dataset.mid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'tech') { const r = buyTech(G.playerId, b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'dip') { const r = dipAction(G.playerId, +b.dataset.f, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
+  else if (a === 'tech') { if (ui.dispatchMode) toggleDispatchMode(false); const r = buyTech(G.playerId, b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
+  else if (a === 'dip') { if (ui.dispatchMode) toggleDispatchMode(false); const r = dipAction(G.playerId, +b.dataset.f, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
   else if (a === 'offer') { const r = respondOffer(+b.dataset.id, b.dataset.a === '1'); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
-  else if (a === 'opendisp') openDispatch(+b.dataset.from, +b.dataset.to);
+  else if (a === 'opendisp') { if (ui.dispatchMode) toggleDispatchMode(false); openDispatch(+b.dataset.from, +b.dataset.to); }
   else if (a === 'closedisp') closeDispatch();
   else if (a === 'dpreset' && ui.disp) { applyDispPreset(b.dataset.p); updateDispatchLive(); }
   else if (a === 'tograil' && ui.disp && !ui.disp.isAtk) {
@@ -10063,12 +10160,13 @@ document.addEventListener('click', e => {
     const srcs = ui.disp.fronts.filter(f => f.active && total(f.send) > 0).map(f => ({ from: f.from, send: f.send }));
     const to = ui.disp.to, useRail = !!ui.disp.useRail;
     closeDispatch();
+    if (ui.dispatchMode) toggleDispatchMode(false);
     const r = launchMarch(srcs, to, true, { rail: useRail });
     if (!r.ok) toast(r.msg, 'lose');
     else toast(`${r.isRail ? '已派出運兵專列前往' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win');
     saveGame(); render();
   }
-  else if (a === 'laststand') { const r = activateLastStand(+b.dataset.id, G.playerId); if (!r.ok) toast(r.msg, 'lose'); drainEvents(); saveGame(); render(); }
+  else if (a === 'laststand') { if (ui.dispatchMode) toggleDispatchMode(false); const r = activateLastStand(+b.dataset.id, G.playerId); if (!r.ok) toast(r.msg, 'lose'); drainEvents(); saveGame(); render(); }
   else if (a === 'openbattle') openBattleView(+b.dataset.bid);
   else if (a === 'closebattle') closeBattleModals();
   else if (a === 'bart') { const r = battleArtillery(+b.dataset.bid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); drainEvents(); saveGame(); render(); }
@@ -10081,6 +10179,7 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.key === 'Escape') {
+    if (ui.dispatchMode) { toggleDispatchMode(false); renderPanel(); return; }
     if (ui.planMode) { togglePlanMode(false); renderPanel(); return; }
     if (ui.railMode) { toggleRailMode(false); renderPanel(); return; }
     if (ui.disp) { closeDispatch(); return; }
