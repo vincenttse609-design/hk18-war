@@ -1075,6 +1075,15 @@ body.layout-portrait #legendpop{left:8px;right:8px;top:calc(68px + env(safe-area
 }
 .sys-pill button:hover{color:var(--gold-hi);background:rgba(255,255,255,.08)}
 .sys-pill button.on{border-color:var(--gold-dim);color:var(--gold-hi);background:rgba(212,175,55,.16)}
+#btn-audio-mute{pointer-events:auto;touch-action:manipulation;position:relative;z-index:2;min-width:28px;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+#btn-audio-mute.muted{color:#94a3b8;opacity:.78;border-color:rgba(148,163,184,.28)}
+.audio-panel{margin-top:8px;padding:8px 10px;border:1px solid var(--gold-dim);border-radius:6px;background:rgba(10,16,28,.55);display:flex;flex-direction:column;gap:7px}
+.audio-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#e2e8f0}
+.audio-row label{min-width:62px;color:var(--gold-hi);font-weight:700;font-size:11px}
+.audio-row input[type="range"]{flex:1;accent-color:#d4af37;cursor:pointer;touch-action:manipulation;height:20px}
+.audio-row .av{min-width:34px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:10.5px}
+.audio-file-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.audio-file-row .af-name{flex:1;min-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1}
 
 /* ===== 5. SCREEN 2: AOC2 MAP-FIRST FACTION SETUP (#setup-ui) ===== */
 #setup-ui{position:fixed;inset:0;z-index:1000;pointer-events:none}
@@ -2534,6 +2543,7 @@ body.scr-setup #tactical-canvas{display:none}
           <button class="hm-port" data-act="legend" title="顯示或隱藏圖例">圖例</button>
         </div>
         <div class="sys-pill aoc-glass" id="hud-sys" role="group" aria-label="橫直切換與全螢幕">
+          <button type="button" id="btn-audio-mute" data-act="audiomute" aria-pressed="false" title="切換背景音樂與戰場音效靜音">🔊</button>
           <button id="btn-orient-toggle" data-act="toggleorient" title="手動切換橫向／直向指揮介面">⇄ 橫/直切換</button>
           <button id="btn-fullscreen" data-act="fullscreen" title="切換全螢幕沉浸模式">⛶ 全螢幕</button>
         </div>
@@ -4232,6 +4242,9 @@ function setRel(a, b, s, days) {
   }
   if (s === 'ally' || s === 'truce' || s === 'nap') {
     abortPlansForPeace(a, b, s);
+  }
+  if (s === 'war' && G && (a === G.playerId || b === G.playerId) && typeof HKAudio !== 'undefined') {
+    HKAudio.playWarHorn();
   }
   G.ver++;
   G.uiDirty++;
@@ -6369,6 +6382,9 @@ function captureProvince(T, newOwner, units, orgVal) {
   const prev = T.owner;
   T.owner = newOwner;
   T.units = Object.assign(zero(), units);
+  if (typeof G !== 'undefined' && G && newOwner === G.playerId && prev !== newOwner && typeof HKAudio !== 'undefined') {
+    HKAudio.playCapture();
+  }
   T.org = clamp(orgVal || 60, 35, 90);
   T.unrest = 4;
   T.lastStandEnd = 0;
@@ -9355,6 +9371,7 @@ function myDistrict() {
   return ui.sel != null && G && G.districts[ui.sel].owner === G.playerId ? G.districts[ui.sel] : null;
 }
 function selectDistrict(id, expandPanel = true) {
+  if (typeof HKAudio !== 'undefined') HKAudio.playSelect();
   if (ui.dispatchMode && ui.dispatchFrom !== id) toggleDispatchMode(false);
   ui.sel = id; ui.hover = null; ui.tab = 'district';
   if (expandPanel && ui.panelCollapsed) setPanelCollapsed(false);
@@ -10340,11 +10357,53 @@ function syncSettingsModal() {
       <div class="set-item"><span>水電樞紐管網層</span><button class="btn sm ${ui.logistics ? 'ok' : ''}" data-act="logistics">${ui.logistics ? '開啟中' : '已隱藏'}</button></div>
       <div class="set-item"><span>自建鐵路圖層</span><button class="btn sm ${ui.railView ? 'ok' : ''}" data-act="railview">${ui.railView ? '開啟中' : '已隱藏'}</button></div>
     </div>
+    ${(() => {
+      const ap = typeof HKAudio !== 'undefined' ? HKAudio.getPrefs() : { muted: false, bgmVol: 0.45, sfxVol: 0.65, customName: '' };
+      const bp = Math.round(ap.bgmVol * 100), sp = Math.round(ap.sfxVol * 100);
+      return `<div class="audio-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <b style="color:var(--gold-hi);font-size:11.5px">音樂與戰場音效</b>
+          <button type="button" class="btn sm ${ap.muted ? 'muted' : 'ok'}" data-act="audiomute">${ap.muted ? '🔇 已靜音' : '🔊 開啟中'}</button>
+        </div>
+        <div class="audio-row">
+          <label for="audio-bgm-rng">BGM 音量</label>
+          <input type="range" id="audio-bgm-rng" min="0" max="100" step="1" value="${bp}">
+          <span class="av" id="audio-bgm-val">${bp}%</span>
+        </div>
+        <div class="audio-row">
+          <label for="audio-sfx-rng">音效音量</label>
+          <input type="range" id="audio-sfx-rng" min="0" max="100" step="1" value="${sp}">
+          <span class="av" id="audio-sfx-val">${sp}%</span>
+        </div>
+        <div class="audio-file-row">
+          <label class="btn sm" style="cursor:pointer;pointer-events:auto;touch-action:manipulation">
+            🎵 載入自訂配樂
+            <input type="file" id="audio-custom-file" accept=".mp3,.m4a,.wav,audio/*" style="display:none">
+          </label>
+          <span class="af-name" id="audio-custom-name">${ap.customName ? `自訂：${ap.customName}` : '目前：內建動態配樂（和平／開戰）'}</span>
+          ${ap.customName ? `<button type="button" class="btn sm war" data-act="audioclear">恢復內建</button>` : ''}
+        </div>
+      </div>`;
+    })()}
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--metal-soft)">
       ${ui.screen === 'play' ? `<button class="btn" data-act="gotitle">🏠 返回主選單</button><button class="btn" data-act="gosetup">🗺 新開戰局</button><button class="btn ${ui.planMode ? 'amber' : ''}" data-act="planmode">${ui.planMode ? '退出作戰計畫' : '⚔️ 作戰計畫'}</button><button class="btn ${ui.railMode ? 'amber' : ''}" data-act="railmode">${ui.railMode ? '退出鋪軌模式' : '🛤 鋪設鐵路'}</button>` : ''}
       <button class="btn" data-act="help">📖 玩法教程</button>
       <button class="btn war" data-act="wipesave">🗑 清除存檔</button>
     </div>`;
+  if (typeof HKAudio !== 'undefined') {
+    const bgmR = $('#audio-bgm-rng'), bgmV = $('#audio-bgm-val');
+    const sfxR = $('#audio-sfx-rng'), sfxV = $('#audio-sfx-val');
+    const fileIn = $('#audio-custom-file');
+    if (bgmR) bgmR.oninput = () => { const v = +bgmR.value; if (bgmV) bgmV.textContent = v + '%'; HKAudio.setBgmVol(v / 100); };
+    if (sfxR) sfxR.oninput = () => { const v = +sfxR.value; if (sfxV) sfxV.textContent = v + '%'; HKAudio.setSfxVol(v / 100); };
+    if (fileIn) fileIn.onchange = () => {
+      const f = fileIn.files && fileIn.files[0];
+      if (!f) return;
+      HKAudio.setCustomFile(f);
+      toast(`已載入自訂配樂：${f.name}`, 'win');
+      syncSettingsModal();
+    };
+  }
 }
 
 function showEnd() {
@@ -10541,6 +10600,7 @@ function tickLoop(ts) {
     syncLiveMapOverlays();
     if (ui.openAmphibId) drawAmphibCanvas(ts);
     renderTacticalCanvas(dtMs / 1000, !!G.paused, G.speed || 1);
+    if (typeof HKAudio !== 'undefined') HKAudio.tick(dtMs);
 
     const dirtyChanged = G.uiDirty !== lastPanelDirty;
     if (dirtyChanged) {
@@ -10610,8 +10670,25 @@ document.addEventListener('click', e => {
   const b = (tgt && typeof tgt.closest === 'function') ? tgt.closest('[data-act]') : null;
   if (!b || b.disabled) return;
   const a = b.dataset.act;
+  if (typeof HKAudio !== 'undefined' && a !== 'audiomute' && a !== 'confirmmove' && a !== 'planexec' && a !== 'tfaexec' && a !== 'bart') {
+    HKAudio.playClick();
+  }
 
-  if (a === 'togglepause' && G) { G.paused = !G.paused; syncTimePod(); renderStats(); saveGame(); }
+  if (a === 'audiomute') {
+    if (typeof HKAudio !== 'undefined') {
+      const m = HKAudio.toggleMute();
+      toast(m ? '已靜音（音樂與音效）' : '已開啟音樂與音效', m ? '' : 'win');
+      if ($('#settingsov').classList.contains('on')) syncSettingsModal();
+    }
+  }
+  else if (a === 'audioclear') {
+    if (typeof HKAudio !== 'undefined') {
+      HKAudio.clearCustomFile(false);
+      toast('已恢復內建動態配樂', 'win');
+      if ($('#settingsov').classList.contains('on')) syncSettingsModal();
+    }
+  }
+  else if (a === 'togglepause' && G) { G.paused = !G.paused; syncTimePod(); renderStats(); saveGame(); }
   else if (a === 'setspeed' && G) { G.speed = +b.dataset.v; G.paused = false; syncTimePod(); renderStats(); saveGame(); }
   else if (a === 'toggleorient') { toggleManualOrientation(); if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }
   else if (a === 'fullscreen') { toggleFullscreen(); setTimeout(() => { if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }, 150); }
@@ -10687,7 +10764,7 @@ document.addEventListener('click', e => {
     const d = G.districts[did];
     const r = deployAirWing(did, b.dataset.z, d ? d.units.air : 0, d ? d.units.drone : 0);
     toast(r.msg, r.ok ? 'win' : 'lose');
-    if (r.ok) { renderAirZonesOnMap(); renderAirPanel(); renderPanel(); saveGame(); }
+    if (r.ok) { if (typeof HKAudio !== 'undefined') HKAudio.playAirStrike(); renderAirZonesOnMap(); renderAirPanel(); renderPanel(); saveGame(); }
   }
   else if (a === 'airrecall') {
     const cap = capitalOf(G.playerId) ?? (ownedBy(G.playerId)[0] ? ownedBy(G.playerId)[0].id : null);
@@ -10716,7 +10793,7 @@ document.addEventListener('click', e => {
   else if (a === 'tfaexec') {
     const r = launchTargetFirstEvenSplit(G.playerId, ui.tfaTargets, ui.tfaStaging, ui.tfaCommitPct, ui.tfaPosture);
     toast(r.msg, r.ok ? 'win' : 'lose');
-    if (r.ok) { closeTfaModal(); toggleTfaMode(false); renderPlanDock(true); renderMap(); renderStats(); saveGame(); }
+    if (r.ok) { if (typeof HKAudio !== 'undefined') HKAudio.playOrder(); closeTfaModal(); toggleTfaMode(false); renderPlanDock(true); renderMap(); renderStats(); saveGame(); }
   }
   else if (a === 'planfrom') { $('#settingsov').classList.remove('on'); togglePlanMode(!ui.planMode, +b.dataset.id); if (ui.screen === 'play') renderPanel(); }
   else if (a === 'planreanchor') { ui.planAnchor = null; syncPlanBar(); renderMap(); toast('已清除起點，請重新點選出發地塊', 'win'); }
@@ -10724,7 +10801,7 @@ document.addEventListener('click', e => {
   else if (a === 'plandocktog') { ui.planDockCollapsed = !ui.planDockCollapsed; lastPlanStructKey = ''; renderPlanDock(); saveGame(); }
   else if (a === 'planshowall') { ui.planShowAll = !ui.planShowAll; lastPlanStructKey = ''; renderPlanDock(); }
   else if (a === 'planposture') { const r = setBattleplanPosture(+b.dataset.pid, b.dataset.v); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) saveGame(); render(); }
-  else if (a === 'planexec') { const r = setBattleplanStatus(+b.dataset.pid, 'exec'); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) saveGame(); render(); }
+  else if (a === 'planexec') { const r = setBattleplanStatus(+b.dataset.pid, 'exec'); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) { if (typeof HKAudio !== 'undefined') HKAudio.playOrder(); saveGame(); } render(); }
   else if (a === 'planpause') { const r = setBattleplanStatus(+b.dataset.pid, 'paused'); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) saveGame(); render(); }
   else if (a === 'planprep') { const r = setBattleplanStatus(+b.dataset.pid, 'prep'); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) saveGame(); render(); }
   else if (a === 'plancancel') { const r = removeBattleplan(+b.dataset.pid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); lastPlanStructKey = ''; if (r.ok) saveGame(); render(); }
@@ -10778,13 +10855,13 @@ document.addEventListener('click', e => {
     if (ui.dispatchMode) toggleDispatchMode(false);
     const r = launchMarch(srcs, to, true, { rail: useRail });
     if (!r.ok) toast(r.msg, 'lose');
-    else toast(`${r.isRail ? '已派出運兵專列前往' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win');
+    else { if (typeof HKAudio !== 'undefined') HKAudio.playOrder(); toast(`${r.isRail ? '已派出運兵專列前往' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win'); }
     saveGame(); render();
   }
   else if (a === 'laststand') { if (ui.dispatchMode) toggleDispatchMode(false); const r = activateLastStand(+b.dataset.id, G.playerId); if (!r.ok) toast(r.msg, 'lose'); drainEvents(); saveGame(); render(); }
   else if (a === 'openbattle') openBattleView(+b.dataset.bid);
   else if (a === 'closebattle') closeBattleModals();
-  else if (a === 'bart') { const r = battleArtillery(+b.dataset.bid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); drainEvents(); saveGame(); render(); }
+  else if (a === 'bart') { const r = battleArtillery(+b.dataset.bid, G.playerId); if (r.ok && typeof HKAudio !== 'undefined') HKAudio.playArtillery(); toast(r.msg, r.ok ? 'win' : 'lose'); drainEvents(); saveGame(); render(); }
   else if (a === 'bpsy') { const r = battleDroneSurrender(+b.dataset.bid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); drainEvents(); saveGame(); render(); }
   else if (a === 'bsmoke') { const r = battleSmoke(+b.dataset.bid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); }
   else if (a === 'bretreat') { const r = battleRetreat(+b.dataset.bid, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); drainEvents(); saveGame(); render(); }
@@ -11435,7 +11512,473 @@ function installHudTouchGuards() {
   }
 }
 
+// ================== DYNAMIC BGM & BATTLEFIELD SFX ENGINE (WEB AUDIO, ZERO-DEPENDENCY) ==================
+const HKAudio = (function () {
+  const STORE_KEY = 'hk18_audio_v1';
+  let prefs = { muted: false, bgmVol: 0.45, sfxVol: 0.65 };
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (typeof p.muted === 'boolean') prefs.muted = p.muted;
+      if (typeof p.bgmVol === 'number' && isFinite(p.bgmVol)) prefs.bgmVol = clamp(p.bgmVol, 0, 1);
+      if (typeof p.sfxVol === 'number' && isFinite(p.sfxVol)) prefs.sfxVol = clamp(p.sfxVol, 0, 1);
+    }
+  } catch (_) {}
+
+  let ctx = null, masterComp = null, bgmGain = null, bgmFilter = null, sfxGain = null, noiseBuf = null;
+  let unlocked = false, customAudio = null, customUrl = null, customName = '';
+  let stepIdx = 0, barIdx = 0, nextStepAt = 0, seqTimer = null;
+  let warBlend = 0, lastClickTs = 0, lastSelectTs = 0, lastArtTs = 0, lastGunTs = 0, lastAirTs = 0, lastHornTs = 0;
+  let combatCooldownMs = 1400;
+
+  // Musical chords (Hz) — warm D minor / Dorian grand-strategy palette
+  const PEACE_CHORDS = [
+    [146.83, 220.00, 261.63, 329.63], // Dm9 (D3 A3 C4 E4)
+    [116.54, 174.61, 220.00, 293.66], // Bbmaj7 (Bb2 F3 A3 D4)
+    [130.81, 196.00, 220.00, 261.63], // C6 (C3 G3 A3 C4)
+    [110.00, 164.81, 196.00, 261.63]  // Am7 (A2 E3 G3 C4)
+  ];
+  const WAR_CHORDS = [
+    [146.83, 220.00, 293.66, 349.23], // Dm (D3 A3 D4 F4)
+    [116.54, 174.61, 233.08, 293.66], // Bb (Bb2 F3 Bb3 D4)
+    [98.00,  146.83, 196.00, 233.08], // Gm (G2 D3 G3 Bb3)
+    [110.00, 164.81, 220.00, 277.18]  // A (A2 E3 A3 C#4)
+  ];
+
+  function savePrefs() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs)); } catch (_) {}
+  }
+
+  function applyGains() {
+    const bVol = prefs.muted ? 0 : prefs.bgmVol * 0.28;
+    const sVol = prefs.muted ? 0 : prefs.sfxVol * 0.55;
+    if (ctx && bgmGain && sfxGain) {
+      const t = ctx.currentTime;
+      bgmGain.gain.cancelScheduledValues(t);
+      sfxGain.gain.cancelScheduledValues(t);
+      bgmGain.gain.setTargetAtTime(customAudio ? 0 : bVol, t, 0.08);
+      sfxGain.gain.setTargetAtTime(sVol, t, 0.04);
+    }
+    if (customAudio) {
+      customAudio.volume = prefs.muted ? 0 : clamp(prefs.bgmVol * 0.65, 0, 1);
+      if (prefs.muted) { try { customAudio.pause(); } catch (_) {} }
+      else if (unlocked && customAudio.paused) { customAudio.play().catch(() => {}); }
+    }
+    syncMuteButtons();
+  }
+
+  function syncMuteButtons() {
+    document.querySelectorAll('[data-act="audiomute"]').forEach(btn => {
+      const m = prefs.muted;
+      if (btn.id === 'btn-audio-mute') btn.textContent = m ? '🔇' : '🔊';
+      else btn.textContent = m ? '🔇 已靜音' : '🔊 開啟中';
+      btn.classList.toggle('muted', m);
+      btn.classList.toggle('ok', !m && btn.id !== 'btn-audio-mute');
+      btn.setAttribute('aria-pressed', m ? 'true' : 'false');
+    });
+  }
+
+  function isPlayerInWar() {
+    return typeof ui !== 'undefined' && ui.screen === 'play' && typeof G !== 'undefined' && G && !G.over &&
+      Array.isArray(G.battles) && G.battles.some(b => b.attOwner === G.playerId || b.defOwner === G.playerId);
+  }
+
+  function buildGraph() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    masterComp = ctx.createDynamicsCompressor();
+    masterComp.threshold.value = -14;
+    masterComp.knee.value = 18;
+    masterComp.ratio.value = 6;
+    masterComp.attack.value = 0.005;
+    masterComp.release.value = 0.16;
+    masterComp.connect(ctx.destination);
+
+    bgmFilter = ctx.createBiquadFilter();
+    bgmFilter.type = 'lowpass';
+    bgmFilter.frequency.value = 1050;
+    bgmFilter.Q.value = 0.7;
+
+    bgmGain = ctx.createGain();
+    bgmGain.gain.value = 0;
+    bgmFilter.connect(bgmGain);
+    bgmGain.connect(masterComp);
+
+    sfxGain = ctx.createGain();
+    sfxGain.gain.value = 0;
+    sfxGain.connect(masterComp);
+
+    // Reusable 1.2s soft noise buffer for artillery, gunfire, snare & airstrike whoosh
+    const len = Math.floor(ctx.sampleRate * 1.2);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      last = (last + 0.06 * white) / 1.06;
+      data[i] = white * 0.65 + last * 0.85;
+    }
+  }
+
+  function unlock() {
+    try {
+      buildGraph();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (!unlocked) {
+        // Silent 1-sample buffer unlock for iOS / iPadOS Safari
+        const b = ctx.createBuffer(1, 1, 22050);
+        const s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+        unlocked = true;
+        applyGains();
+        startSequencer();
+      }
+      if (customAudio && !prefs.muted && customAudio.paused) {
+        customAudio.play().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function playPadChord(freqs, dur, isWar) {
+    if (!ctx || !bgmFilter) return;
+    const now = ctx.currentTime;
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = isWar ? (idx === 0 ? 'triangle' : 'sawtooth') : (idx === 0 ? 'sine' : 'triangle');
+      osc.frequency.setValueAtTime(f, now);
+      if (idx > 0) osc.detune.value = (idx % 2 ? 4 : -4);
+      const peak = isWar ? (idx === 0 ? 0.16 : 0.055) : (idx === 0 ? 0.18 : 0.065);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + (isWar ? 0.09 : 0.45));
+      g.gain.setTargetAtTime(0.0001, now + dur * 0.65, isWar ? 0.28 : 0.65);
+      osc.connect(g);
+      g.connect(bgmFilter);
+      osc.start(now);
+      osc.stop(now + dur + 0.6);
+    });
+  }
+
+  function playTimpani(freq, gainAmt) {
+    if (!ctx || !bgmGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq * 1.45, now);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(42, freq * 0.72), now + 0.16);
+    g.gain.setValueAtTime(gainAmt, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    osc.connect(g);
+    g.connect(bgmGain);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+
+  function playSoftSnare(gainAmt) {
+    if (!ctx || !bgmGain || !noiseBuf) return;
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = 1450;
+    flt.Q.value = 1.1;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(gainAmt, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    src.connect(flt);
+    flt.connect(g);
+    g.connect(bgmGain);
+    src.start(now);
+    src.stop(now + 0.1);
+  }
+
+  function runSeqStep() {
+    if (!ctx || ctx.state !== 'running' || prefs.muted || customAudio || prefs.bgmVol <= 0.005) return;
+    const inWar = isPlayerInWar();
+    const targetBlend = inWar ? 1 : 0;
+    warBlend += (targetBlend - warBlend) * 0.35;
+    if (bgmFilter) {
+      bgmFilter.frequency.setTargetAtTime(950 + warBlend * 1050, ctx.currentTime, 0.25);
+    }
+
+    const chordList = inWar ? WAR_CHORDS : PEACE_CHORDS;
+    const barDur = inWar ? 2.0 : 3.2;
+    if (stepIdx % 8 === 0) {
+      playPadChord(chordList[barIdx % chordList.length], barDur, inWar);
+      barIdx++;
+    }
+    const b = stepIdx % 8;
+    if (inWar) {
+      // Marching cadence: warm timpani + soft snare
+      if (b === 0) playTimpani(73.4, 0.32);
+      else if (b === 3) playTimpani(82.4, 0.20);
+      else if (b === 4) playTimpani(65.4, 0.24);
+      if (b === 2 || b === 6) playSoftSnare(0.085);
+      else if (b === 7) playSoftSnare(0.055);
+    } else {
+      // Subtle calm tactical pulse
+      if (b === 0) playTimpani(65.4, 0.12);
+      else if (b === 4) playTimpani(55.0, 0.075);
+    }
+    stepIdx = (stepIdx + 1) % 32;
+    const nextMs = inWar ? 250 : 400;
+    nextStepAt = performance.now() + nextMs;
+  }
+
+  function startSequencer() {
+    if (seqTimer) return;
+    nextStepAt = performance.now() + 80;
+    seqTimer = setInterval(() => {
+      if (performance.now() >= nextStepAt) runSeqStep();
+    }, 60);
+  }
+
+  // ===== SFX HELPERS (warm, balanced, throttled) =====
+  function playClick() {
+    if (!unlocked || !ctx || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastClickTs < 45) return;
+    lastClickTs = nowMs;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(240, t + 0.032);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.038);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(t); osc.stop(t + 0.045);
+  }
+
+  function playSelect() {
+    if (!unlocked || !ctx || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastSelectTs < 65) return;
+    lastSelectTs = nowMs;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(360, t);
+    osc.frequency.exponentialRampToValueAtTime(480, t + 0.045);
+    g.gain.setValueAtTime(0.085, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    osc.connect(g); g.connect(sfxGain);
+    osc.start(t); osc.stop(t + 0.07);
+  }
+
+  function playOrder() {
+    if (!unlocked || !ctx || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const t = ctx.currentTime;
+    [293.66, 440.00].forEach((freq, i) => {
+      const st = t + i * 0.075;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.linearRampToValueAtTime(0.16, st + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.22);
+      osc.connect(g); g.connect(sfxGain);
+      osc.start(st); osc.stop(st + 0.25);
+    });
+  }
+
+  function playWarHorn() {
+    if (!unlocked || !ctx || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastHornTs < 1500) return;
+    lastHornTs = nowMs;
+    const t = ctx.currentTime;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(320, t);
+    flt.frequency.exponentialRampToValueAtTime(980, t + 0.35);
+    flt.frequency.exponentialRampToValueAtTime(280, t + 1.35);
+    flt.connect(sfxGain);
+
+    [110.00, 146.83, 164.81].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f, t);
+      if (i > 0) osc.detune.value = i === 1 ? -6 : 6;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.09, t + 0.16);
+      g.gain.setTargetAtTime(0.0001, t + 0.72, 0.24);
+      osc.connect(g); g.connect(flt);
+      osc.start(t); osc.stop(t + 1.45);
+    });
+  }
+
+  function playCapture() {
+    if (!unlocked || !ctx || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const t = ctx.currentTime;
+    [392.00, 493.88, 587.33].forEach((freq, i) => {
+      const st = t + i * 0.085;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, st);
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.linearRampToValueAtTime(0.15, st + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.42);
+      osc.connect(g); g.connect(sfxGain);
+      osc.start(st); osc.stop(st + 0.46);
+    });
+  }
+
+  function playArtillery() {
+    if (!unlocked || !ctx || !noiseBuf || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastArtTs < 750) return;
+    lastArtTs = nowMs;
+    const t = ctx.currentTime;
+    // Deep muffled thump
+    const osc = ctx.createOscillator();
+    const og = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(105 + Math.random() * 18, t);
+    osc.frequency.exponentialRampToValueAtTime(34, t + 0.28);
+    og.gain.setValueAtTime(0.24, t);
+    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+    osc.connect(og); og.connect(sfxGain);
+    osc.start(t); osc.stop(t + 0.36);
+    // Low-pass blast tail
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(520, t);
+    flt.frequency.exponentialRampToValueAtTime(130, t + 0.42);
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.18, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    src.connect(flt); flt.connect(ng); ng.connect(sfxGain);
+    src.start(t); src.stop(t + 0.48);
+  }
+
+  function playGunfire() {
+    if (!unlocked || !ctx || !noiseBuf || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastGunTs < 550) return;
+    lastGunTs = nowMs;
+    const t = ctx.currentTime;
+    const bursts = 2 + Math.floor(Math.random() * 2);
+    for (let i = 0; i < bursts; i++) {
+      const st = t + i * (0.065 + Math.random() * 0.03);
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.value = 950 + Math.random() * 550;
+      flt.Q.value = 1.4;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.095, st);
+      g.gain.exponentialRampToValueAtTime(0.0001, st + 0.055);
+      src.connect(flt); flt.connect(g); g.connect(sfxGain);
+      src.start(st); src.stop(st + 0.065);
+    }
+  }
+
+  function playAirStrike() {
+    if (!unlocked || !ctx || !noiseBuf || prefs.muted || prefs.sfxVol <= 0.005) return;
+    const nowMs = performance.now();
+    if (nowMs - lastAirTs < 1600) return;
+    lastAirTs = nowMs;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.Q.value = 2.0;
+    flt.frequency.setValueAtTime(1400, t);
+    flt.frequency.exponentialRampToValueAtTime(260, t + 0.72);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.14, t + 0.22);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.78);
+    src.connect(flt); flt.connect(g); g.connect(sfxGain);
+    src.start(t); src.stop(t + 0.82);
+  }
+
+  function tick(dtMs) {
+    if (!unlocked || prefs.muted || !isPlayerInWar()) return;
+    if (typeof G !== 'undefined' && G && G.paused) return;
+    combatCooldownMs -= dtMs;
+    if (combatCooldownMs <= 0) {
+      combatCooldownMs = 1100 + Math.random() * 1400;
+      const r = Math.random();
+      if (r < 0.42) playArtillery();
+      else if (r < 0.82) playGunfire();
+      else playAirStrike();
+    }
+  }
+
+  function setCustomFile(file) {
+    if (!file) return;
+    clearCustomFile(true);
+    try {
+      customUrl = URL.createObjectURL(file);
+      customName = file.name || '自訂音訊';
+      customAudio = new Audio(customUrl);
+      customAudio.loop = true;
+      customAudio.playsInline = true;
+      customAudio.preload = 'auto';
+      applyGains();
+      if (!prefs.muted) customAudio.play().catch(() => {});
+    } catch (_) {
+      clearCustomFile(true);
+    }
+  }
+
+  function clearCustomFile(silent) {
+    if (customAudio) {
+      try { customAudio.pause(); customAudio.src = ''; } catch (_) {}
+      customAudio = null;
+    }
+    if (customUrl) {
+      try { URL.revokeObjectURL(customUrl); } catch (_) {}
+      customUrl = null;
+    }
+    customName = '';
+    if (!silent) applyGains();
+  }
+
+  function init() {
+    // Capture-phase unlock so iPad Safari unlocks AudioContext even if HUD guards stopPropagation()
+    const opts = { capture: true, passive: true };
+    const onFirst = () => { unlock(); };
+    window.addEventListener('pointerdown', onFirst, opts);
+    window.addEventListener('touchstart', onFirst, opts);
+    window.addEventListener('click', onFirst, opts);
+    syncMuteButtons();
+  }
+
+  return {
+    init, unlock, tick,
+    getPrefs: () => ({ ...prefs, customName }),
+    setMuted: m => { prefs.muted = !!m; savePrefs(); unlock(); applyGains(); },
+    toggleMute: () => { prefs.muted = !prefs.muted; savePrefs(); unlock(); applyGains(); return prefs.muted; },
+    setBgmVol: v => { prefs.bgmVol = clamp(+v || 0, 0, 1); savePrefs(); unlock(); applyGains(); },
+    setSfxVol: v => { prefs.sfxVol = clamp(+v || 0, 0, 1); savePrefs(); unlock(); applyGains(); },
+    setCustomFile, clearCustomFile, syncMuteButtons,
+    playClick, playSelect, playOrder, playWarHorn, playCapture,
+    playArtillery, playGunfire, playAirStrike
+  };
+})();
+
 (function boot() {
+  HKAudio.init();
   installHudTouchGuards();
   const saved = loadGame();
   if (saved && saved.ui && saved.ui.orientOverride) ui.orientOverride = saved.ui.orientOverride;
