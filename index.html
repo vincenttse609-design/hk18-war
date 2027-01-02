@@ -2438,6 +2438,46 @@ body.air-mode #lmap .hub-tac{opacity:.45 !important}
 
 
 
+/* ===== COALITION DIPLOMACY, TRUST, LEND-LEASE & SCORE BREAKDOWN ===== */
+.dip-meta-chips{display:flex;flex-wrap:wrap;gap:4px;width:100%;margin-top:2px;font-size:9.6px;font-variant-numeric:tabular-nums}
+.dip-mchip{padding:1px 5px;border-radius:3px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.35);color:#cbd5e1;font-weight:700}
+.dip-mchip.pos{color:#86efac;border-color:rgba(74,222,128,.45)}
+.dip-mchip.neg{color:#fca5a5;border-color:rgba(248,113,113,.45)}
+.dip-mchip.trust{color:#7dd3fc;border-color:rgba(56,189,248,.48)}
+.dip-act-pair{display:inline-flex;align-items:center;gap:2px;flex-wrap:nowrap}
+.dip-pill{
+  font-size:9.4px;font-weight:800;line-height:1.1;padding:2px 5px;border-radius:3px;
+  cursor:pointer;white-space:nowrap;border:1px solid transparent;font-variant-numeric:tabular-nums;
+  pointer-events:auto;touch-action:manipulation;background:rgba(15,23,42,.9);
+}
+.dip-pill.ok{color:#86efac;border-color:rgba(34,197,94,.65);background:rgba(6,78,59,.45)}
+.dip-pill.no{color:#fca5a5;border-color:rgba(239,68,68,.65);background:rgba(127,29,29,.45)}
+.dip-pill.on{box-shadow:0 0 0 1.5px #fde047}
+.dip-bd{
+  width:100%;margin-top:4px;padding:6px 8px;border-radius:5px;
+  background:rgba(7,12,22,.94);border:1px solid rgba(212,175,55,.45);
+  font-size:10px;line-height:1.4;
+}
+.dip-bd-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;padding-bottom:2px;border-bottom:1px solid rgba(148,163,184,.25);color:#fde68a;font-weight:800}
+.dip-bd-row{display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
+.dip-bd-row.pos b{color:#4ade80}
+.dip-bd-row.neg b{color:#f87171}
+.dip-bd-row.neu b{color:#cbd5e1}
+.dip-bd-tot{display:flex;justify-content:space-between;margin-top:3px;padding-top:3px;border-top:1px solid rgba(148,163,184,.28);font-weight:800;font-variant-numeric:tabular-nums}
+.dip-bd-tot.ok{color:#4ade80}
+.dip-bd-tot.no{color:#f87171}
+.ally-box{
+  margin:6px 0;padding:6px 8px;border-radius:5px;
+  background:rgba(6,78,59,.22);border:1px solid rgba(52,211,153,.42);
+  font-size:10.5px;display:flex;flex-direction:column;gap:5px;
+}
+.ally-box-h{display:flex;justify-content:space-between;align-items:center;color:#86efac;font-weight:800;font-size:10.8px}
+.ally-box-acts{display:flex;flex-wrap:wrap;gap:4px}
+.sup-mark-btn.on{background:linear-gradient(180deg,#059669,#047857) !important;border-color:#6ee7b7 !important;color:#ecfdf5 !important;box-shadow:0 0 8px rgba(16,185,129,.45)}
+.sg-cell.ally{border-color:rgba(52,211,153,.62);background:rgba(6,78,59,.28)}
+.sg-cell.ally b{color:#6ee7b7}
+.rank .acts{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px;width:100%}
+.rank .dip-sep{width:100%;font-size:9px;color:#94a3b8;margin-top:2px;font-weight:700}
 </style>
 </head>
 <body class="scr-title">
@@ -4282,27 +4322,237 @@ function isSeaLink(a, b) {
   return MAP.seaAdj[a].includes(b) && !MAP.landAdj[a].includes(b);
 }
 
-// ================== DIPLOMACY ==================
+// ================== DIPLOMACY, COALITION ACCESS, TRUST & SCORING ENGINE ==================
 const REL_TXT = { war: '交戰', ally: '同盟', nap: '互不侵犯', truce: '停戰', neutral: '中立', self: '我方' };
+const DIP_COSTS = { improve: 40, giveAidGold: 60, giveAidMp: 800, reqAidGold: 55, reqAidMp: 750 };
+const MAX_SUPPORT_MARKS = 2;
 
 function relInfo(a, b) {
-  return G.rel[rk(a, b)] || null;
+  return (G && G.rel && G.rel[rk(a, b)]) || null;
 }
 function rel(a, b) {
   if (a === b) return 'self';
-  const r = G.rel[rk(a, b)];
+  const r = G && G.rel && G.rel[rk(a, b)];
   return r ? r.s : 'neutral';
 }
 const atWar = (a, b) => a !== b && rel(a, b) === 'war';
+const isAlliedOrSelf = (a, b) => a === b || (a >= 0 && b >= 0 && rel(a, b) === 'ally');
 const alliesOf = f => G.factions.filter(x => x.alive && x.id !== f && rel(f, x.id) === 'ally').map(x => x.id);
 const warsOf = f => G.factions.filter(x => x.alive && atWar(f, x.id)).map(x => x.id);
 
+// --- Allied Garrison / Military Access Storage ---
+function ensureAlliedUnits(d) {
+  if (!d) return {};
+  if (!d.alliedUnits || typeof d.alliedUnits !== 'object') d.alliedUnits = {};
+  return d.alliedUnits;
+}
+function unitsOfInDistrict(d, fid) {
+  if (!d || fid == null || fid < 0) return zero();
+  if (d.owner === fid) return d.units;
+  const e = d.alliedUnits && d.alliedUnits[fid];
+  return (e && e.units) ? e.units : zero();
+}
+function orgOfInDistrict(d, fid) {
+  if (!d || fid == null || fid < 0) return 85;
+  if (d.owner === fid) return getOrg(d);
+  const e = d.alliedUnits && d.alliedUnits[fid];
+  return e ? clamp(e.org || 85, 0, 100) : 85;
+}
+function addUnitsToDistrict(d, fid, units, orgVal) {
+  const tot = total(units);
+  if (!d || tot <= 0) return null;
+  if (d.owner === fid) {
+    const oldTot = total(d.units);
+    UT.forEach(t => { d.units[t] = (d.units[t] | 0) + (units[t] | 0); });
+    setOrg(d, oldTot + tot > 0 ? (oldTot * getOrg(d) + tot * orgVal) / (oldTot + tot) : orgVal);
+    return d.id;
+  }
+  if (rel(d.owner, fid) === 'ally') {
+    const au = ensureAlliedUnits(d);
+    if (!au[fid]) au[fid] = { units: zero(), org: clamp(orgVal || 85, 10, 100) };
+    const e = au[fid], oldTot = total(e.units);
+    UT.forEach(t => { e.units[t] = (e.units[t] | 0) + (units[t] | 0); });
+    e.org = clamp(oldTot + tot > 0 ? (oldTot * e.org + tot * (orgVal || 85)) / (oldTot + tot) : (orgVal || 85), 10, 100);
+    markDirty('badge', 'logi', 'hud');
+    return d.id;
+  }
+  return returnUnitsToProvince(d.id, fid, units, orgVal, { ownedOnly: true });
+}
+function takeUnitsFromDistrict(d, fid, send) {
+  if (!d) return;
+  if (d.owner === fid) {
+    UT.forEach(t => { d.units[t] = Math.max(0, (d.units[t] | 0) - (send[t] | 0)); });
+    return;
+  }
+  const au = d.alliedUnits && d.alliedUnits[fid];
+  if (!au || !au.units) return;
+  UT.forEach(t => { au.units[t] = Math.max(0, (au.units[t] | 0) - (send[t] | 0)); });
+  if (total(au.units) <= 0) delete d.alliedUnits[fid];
+}
+function alliedGarrisonTotal(d) {
+  if (!d || !d.alliedUnits) return 0;
+  let sum = 0;
+  for (const k of Object.keys(d.alliedUnits)) {
+    const af = +k, e = d.alliedUnits[k];
+    if (!e || !e.units || !G.factions[af] || !G.factions[af].alive) continue;
+    if (rel(d.owner, af) !== 'ally') continue;
+    sum += total(e.units);
+  }
+  return sum;
+}
+function factionDistrictsWithForces(fid) {
+  if (!G || fid == null || fid < 0) return [];
+  return G.districts.filter(d => (d.owner === fid || rel(fid, d.owner) === 'ally') && total(unitsOfInDistrict(d, fid)) > 0);
+}
+function combinedDefUnits(T, attOwner) {
+  const merged = Object.assign(zero(), T.units);
+  let ownN = total(T.units), allyN = 0, wOrg = ownN * getOrg(T);
+  const allyEntries = [];
+  if (T.alliedUnits) {
+    for (const k of Object.keys(T.alliedUnits)) {
+      const af = +k, e = T.alliedUnits[k];
+      if (!e || !e.units || af === attOwner || !G.factions[af] || !G.factions[af].alive) continue;
+      if (rel(T.owner, af) !== 'ally') continue;
+      const n = total(e.units);
+      if (n <= 0) continue;
+      UT.forEach(t => { merged[t] += (e.units[t] | 0); });
+      allyN += n;
+      wOrg += n * clamp(e.org || 80, 0, 100);
+      allyEntries.push({ fid: af, entry: e, n });
+    }
+  }
+  const totN = ownN + allyN;
+  return { merged, ownN, allyN, totN, avgOrg: totN > 0 ? wOrg / totN : getOrg(T), allyEntries };
+}
+
+// --- Pair Diplomatic Meta: Opinion (-100..100), Trust (0..100), Cooldowns ---
+function getDipMeta(a, b) {
+  if (!G) return { opinion: 0, trust: 50, cd: {}, lastAidReqDay: -99 };
+  if (!G.dipMeta || typeof G.dipMeta !== 'object') G.dipMeta = {};
+  const k = rk(a, b);
+  if (!G.dipMeta[k]) G.dipMeta[k] = { opinion: 0, trust: 50, cd: {}, lastAidReqDay: -99 };
+  const m = G.dipMeta[k];
+  if (typeof m.opinion !== 'number') m.opinion = 0;
+  if (typeof m.trust !== 'number') m.trust = 50;
+  if (!m.cd || typeof m.cd !== 'object') m.cd = {};
+  if (typeof m.lastAidReqDay !== 'number') m.lastAidReqDay = -99;
+  return m;
+}
+function adjOpinion(a, b, delta) {
+  if (a === b || a < 0 || b < 0) return 0;
+  const m = getDipMeta(a, b);
+  m.opinion = clamp(Math.round(m.opinion + delta), -100, 100);
+  markDirty('dip', 'hud');
+  return m.opinion;
+}
+function adjTrust(a, b, delta) {
+  if (a === b || a < 0 || b < 0) return 50;
+  const m = getDipMeta(a, b);
+  m.trust = clamp(Math.round(m.trust + delta), 0, 100);
+  markDirty('dip', 'hud');
+  return m.trust;
+}
+function dipCdRem(a, b, key) {
+  const m = getDipMeta(a, b);
+  return Math.max(0, (m.cd[key] || 0) - (G ? G.day : 0));
+}
+function setDipCd(a, b, key, days) {
+  const m = getDipMeta(a, b);
+  m.cd[key] = (G ? G.day : 0) + days;
+}
+function districtHopDistance(fidA, fidB) {
+  const starts = ownedBy(fidA).map(d => d.id);
+  if (!starts.length) return 99;
+  const targets = new Set(ownedBy(fidB).map(d => d.id));
+  if (!targets.size) return 99;
+  const seen = new Set(starts);
+  const q = starts.map(id => [id, 0]);
+  while (q.length) {
+    const [cur, dist] = q.shift();
+    for (const nxt of ADJ[cur]) {
+      if (targets.has(nxt)) return dist + 1;
+      if (!seen.has(nxt)) { seen.add(nxt); q.push([nxt, dist + 1]); }
+    }
+  }
+  return 99;
+}
+
+// --- Support Request Marks (請求盟友支援, max 2) ---
+function ensureSupportMarks() {
+  if (!G) return [];
+  if (!Array.isArray(G.supportMarks)) G.supportMarks = [];
+  return G.supportMarks;
+}
+function pruneSupportMarks() {
+  const arr = ensureSupportMarks();
+  if (!G || G.playerId < 0) { G.supportMarks = []; return []; }
+  G.supportMarks = arr.filter(id => G.districts[id] && isAlliedOrSelf(G.playerId, G.districts[id].owner)).slice(-MAX_SUPPORT_MARKS);
+  return G.supportMarks;
+}
+function toggleSupportMark(did) {
+  if (!G || !G.districts[did] || G.playerId < 0) return { ok: false, msg: '無效地塊' };
+  const D = G.districts[did];
+  if (!isAlliedOrSelf(G.playerId, D.owner)) return { ok: false, msg: '僅能標記我方或同盟領土' };
+  const arr = pruneSupportMarks();
+  const idx = arr.indexOf(did);
+  if (idx >= 0) {
+    arr.splice(idx, 1);
+    markDirty('dip', 'badge', 'hud');
+    G.uiDirty++;
+    if (typeof tacForceRedraw !== 'undefined') tacForceRedraw = true;
+    return { ok: true, marked: false, msg: `已取消 ${DEFS[did].short} 的盟友支援標記` };
+  }
+  let dropped = '';
+  if (arr.length >= MAX_SUPPORT_MARKS) {
+    const oldId = arr.shift();
+    dropped = `（已替換 ${DEFS[oldId].short}）`;
+  }
+  arr.push(did);
+  markDirty('dip', 'badge', 'hud');
+  G.uiDirty++;
+  if (typeof tacForceRedraw !== 'undefined') tacForceRedraw = true;
+  logEv(`📍 我方將 ${DEFS[did].name} 標記為優先求援戰區${dropped}。`, 'dip', [G.playerId, ...alliesOf(G.playerId)]);
+  return { ok: true, marked: true, msg: `已標記 ${DEFS[did].short} 請求盟友支援（${arr.length}/${MAX_SUPPORT_MARKS}）${dropped}` };
+}
+
+// --- Full Cleanup on Alliance Break / Faction Elimination ---
+function cleanupAllianceBetween(a, b) {
+  if (!G || a == null || b == null || a === b) return;
+  const repatriate = (hostFid, guestFid) => {
+    for (const d of G.districts) {
+      if (d.owner !== hostFid || !d.alliedUnits || !d.alliedUnits[guestFid]) continue;
+      const e = d.alliedUnits[guestFid];
+      delete d.alliedUnits[guestFid];
+      if (e && e.units && total(e.units) > 0 && G.factions[guestFid] && G.factions[guestFid].alive) {
+        returnUnitsToProvince(d.id, guestFid, e.units, e.org || 60, { ownedOnly: true });
+      }
+    }
+  };
+  repatriate(b, a);
+  repatriate(a, b);
+  for (let i = G.marches.length - 1; i >= 0; i--) {
+    const m = G.marches[i];
+    if (m.returning) continue;
+    const toOwn = G.districts[m.to].owner;
+    if ((m.owner === a && toOwn === b) || (m.owner === b && toOwn === a)) {
+      beginReturnMarch(m);
+    }
+  }
+  disembarkCutRailMarches();
+  pruneSupportMarks();
+  checkPlanCompletions();
+  markDirty('terr', 'logi', 'badge', 'dip', 'plan', 'air', 'hud');
+  G.ver++;
+  G.uiDirty++;
+}
+
 function setRel(a, b, s, days) {
   const k = rk(a, b);
+  const prevRel = G.rel[k] ? G.rel[k].s : 'neutral';
   if (s === 'neutral') {
     delete G.rel[k];
   } else if (s === 'war') {
-    G.rel[k] = { s: 'war', since: G.day, until: null };
+    G.rel[k] = { s: 'war', since: G.day, until: null, aggressor: a, defender: b };
   } else if (s === 'ally') {
     G.rel[k] = { s: 'ally', since: G.day, until: null };
   } else if (s === 'nap') {
@@ -4310,12 +4560,16 @@ function setRel(a, b, s, days) {
   } else if (s === 'truce') {
     G.rel[k] = { s: 'truce', since: G.day, until: G.day + (days || TRUCE_DAYS) };
   }
+  if (prevRel === 'ally' && s !== 'ally') {
+    cleanupAllianceBetween(a, b);
+  }
   if (s === 'ally' || s === 'truce' || s === 'nap') {
     abortPlansForPeace(a, b, s);
   }
   if (s === 'war' && G && (a === G.playerId || b === G.playerId) && typeof HKAudio !== 'undefined') {
     HKAudio.playWarHorn();
   }
+  markDirty('dip', 'logi', 'air', 'terr', 'hud');
   G.ver++;
   G.uiDirty++;
 }
@@ -4333,9 +4587,13 @@ function commonEnemy(a, b) {
 }
 function factionStrength(f) {
   let s = 0;
-  for (const d of ownedBy(f)) {
-    const q = 0.55 + 0.45 * (getOrg(d) / 100);
-    s += total(d.units) * q;
+  for (const d of G.districts) {
+    if (d.owner === f) {
+      s += total(d.units) * (0.55 + 0.45 * (getOrg(d) / 100));
+    } else if (d.alliedUnits && d.alliedUnits[f] && rel(d.owner, f) === 'ally') {
+      const e = d.alliedUnits[f];
+      s += total(e.units) * (0.55 + 0.45 * ((e.org || 80) / 100));
+    }
   }
   for (const m of G.marches) if (m.owner === f) s += total(m.units) * 0.9;
   for (const b of G.battles) if (b.attOwner === f) s += total(b.attUnits) * 0.9;
@@ -4343,7 +4601,6 @@ function factionStrength(f) {
 }
 
 function haltHostilities(a, b) {
-  // Return any hostile marches between a and b, and peacefully end active battles between them
   for (let i = G.marches.length - 1; i >= 0; i--) {
     const m = G.marches[i];
     if (m.returning) continue;
@@ -4362,32 +4619,60 @@ function haltHostilities(a, b) {
       G.battles.splice(i, 1);
     }
   }
+  markDirty('dip', 'terr', 'badge', 'hud');
   G.ver++;
   G.uiDirty++;
 }
 
-function declareWar(a, b) {
+function declareWar(a, b, opts) {
   if (a === b || !G.factions[a].alive || !G.factions[b].alive) return;
   if (rel(a, b) === 'war') return;
+  const fromCta = !!(opts && opts.fromCallToArms);
   setRel(a, b, 'war');
+  if (!fromCta) {
+    G.factions[a].aggression = Math.min(100, (G.factions[a].aggression || 0) + 14);
+    adjOpinion(a, b, -25);
+  }
   logEv(`${nat(a)}向${nat(b)}宣戰！`, 'dip', [a, b]);
   if (b === G.playerId) {
-    emitEvent({ type: 'toast', msg: `${nat(a)}已向我方宣戰！`, kind: 'lose' });
+    emitEvent({ type: 'toast', msg: `${nat(a)}已向我方宣戰！可於外交面板「呼召盟友參戰」`, kind: 'lose' });
     if (G.autoPause && !G.paused) {
       G.paused = true;
       emitEvent({ type: 'pauseAttack', msg: `受到 ${nat(a)} 宣戰，時間已自動暫停` });
     }
+  } else if (a === G.playerId && alliesOf(a).length > 0 && !fromCta) {
+    emitEvent({ type: 'toast', msg: `已宣戰，可於「外交」呼召盟友參戰`, kind: 'win' });
   }
-  for (const x of alliesOf(a)) {
-    if (x !== b && rel(x, b) !== 'ally' && rel(x, b) !== 'war') {
-      setRel(x, b, 'war');
-      logEv(`${nat(x)}履行同盟，向${nat(b)}宣戰。`, 'dip', [x, b]);
+  if (!fromCta) {
+    // AI allies of attacker/defender evaluate Call to Arms via multi-factor engine (player chooses manually!)
+    for (const y of alliesOf(b)) {
+      if (y === a || rel(y, a) === 'ally' || rel(y, a) === 'war') continue;
+      if (y === G.playerId) {
+        if (!G.offers.some(o => o.from === b && o.type === 'cta' && o.enemy === a)) {
+          G.offers.push({ id: G.nextId++, from: b, type: 'cta', enemy: a });
+          emitEvent({ type: 'toast', msg: `盟友${nat(b)}遭${nat(a)}攻擊，向你發出「呼召參戰」！`, kind: 'lose' });
+          G.uiDirty++;
+        }
+      } else {
+        const ev = evaluateDiplomacy('callToArms', b, y, { enemyId: a });
+        if (ev.accepted) {
+          setRel(y, a, 'war');
+          adjTrust(b, y, 10);
+          logEv(`🤝 ${nat(y)}響應防禦同盟，對${nat(a)}宣戰！（意願 ${ev.totalScore >= 0 ? '+' : ''}${ev.totalScore}）`, 'dip', [y, a, b]);
+        } else {
+          adjTrust(b, y, -18);
+          logEv(`${nat(y)}拒絕響應${nat(b)}的防禦呼召（意願 ${ev.totalScore}）。`, 'dip', [y, b]);
+        }
+      }
     }
-  }
-  for (const y of alliesOf(b)) {
-    if (y !== a && rel(y, a) !== 'ally' && rel(y, a) !== 'war') {
-      setRel(y, a, 'war');
-      logEv(`${nat(y)}履行同盟，向${nat(a)}宣戰。`, 'dip', [y, a]);
+    for (const x of alliesOf(a)) {
+      if (x === b || x === G.playerId || rel(x, b) === 'ally' || rel(x, b) === 'war') continue;
+      const ev = evaluateDiplomacy('callToArms', a, x, { enemyId: b });
+      if (ev.accepted) {
+        setRel(x, b, 'war');
+        adjTrust(a, x, 8);
+        logEv(`🤝 ${nat(x)}響應${nat(a)}號召，對${nat(b)}宣戰！`, 'dip', [x, b, a]);
+      }
     }
   }
 }
@@ -4402,34 +4687,183 @@ function aiNeedsHub(f) {
   return minRes;
 }
 
+// --- Unified Multi-Factor Diplomatic Willingness Scoring Engine ---
+function evaluateDiplomacy(actionType, fromCountry, toCountry, extraContext) {
+  const ctx = extraContext || {};
+  const breakdown = [];
+  const add = (label, value) => {
+    const v = Math.round(value);
+    if (v !== 0 || label.startsWith('基礎')) breakdown.push({ label, value: v });
+  };
+  const Ff = G && G.factions[fromCountry];
+  const Ft = G && G.factions[toCountry];
+  if (!Ff || !Ft || !Ff.alive || !Ft.alive || fromCountry === toCountry) {
+    return { accepted: false, totalScore: -999, breakdown: [{ label: '無效勢力', value: -999 }] };
+  }
+  const meta = getDipMeta(fromCountry, toCountry);
+  const op = meta.opinion | 0;
+  const trust = meta.trust | 0;
+  const sRel = rel(fromCountry, toCountry);
+  const strFrom = factionStrength(fromCountry);
+  const strTo = Math.max(1, factionStrength(toCountry));
+
+  if (actionType === 'alliance') {
+    add('基礎抗拒值', -30);
+    if (op !== 0) add(`外交好感度 (${op > 0 ? '+' : ''}${op})`, op * 0.45);
+    if (sRel === 'nap') add('已簽互不侵犯條約', 15);
+    const hasCommon = commonEnemy(fromCountry, toCountry);
+    if (hasCommon) {
+      const strongShared = warsOf(fromCountry).some(e => atWar(toCountry, e) && factionStrength(e) > strTo);
+      add(strongShared ? '共同強敵聯合作戰' : '共同敵人聯合作戰', strongShared ? 45 : 35);
+    } else {
+      const adjThreat = G.factions.some(x => x.alive && x.id !== fromCountry && x.id !== toCountry && borders(toCountry, x.id) && factionStrength(x.id) > strTo * 1.25 && rel(toCountry, x.id) !== 'ally');
+      if (adjThreat) add('相鄰強權威脅尋求保護', 25);
+    }
+    const ratio = strFrom / strTo;
+    if (ratio < 0.45) add('我方軍力懸殊過弱', -40);
+    else if (ratio < 0.75) add('我方軍力偏弱', -25);
+    else if (ratio <= 1.6) add('雙方軍力勢均力敵', 12);
+    else add('我方軍力具威懾力', 18);
+
+    const hops = districtHopDistance(fromCountry, toCountry);
+    if (hops === 1) add('領土直接接壤', 12);
+    else if (hops === 2) add('地理位置鄰近', 6);
+    else if (hops >= 5) add('地理距離過遠', -15);
+
+    const aggr = Math.max(0, Ff.aggression || 0);
+    if (aggr >= 10) add(`近期擴張侵略性 (${Math.round(aggr)})`, -clamp(Math.round(aggr * 0.6), 10, 35));
+
+    const allyCnt = alliesOf(fromCountry).length + alliesOf(toCountry).length;
+    if (allyCnt > 0) add(`雙方已有盟友 (${allyCnt} 組)`, -15 * allyCnt);
+
+    if (trust !== 50) add(`互信基礎 (${trust})`, (trust - 50) * 0.3);
+  } else if (actionType === 'callToArms') {
+    const enemyId = ctx.enemyId;
+    const riE = (enemyId != null) ? relInfo(fromCountry, enemyId) : null;
+    const isDefensive = !!(riE && riE.defender === fromCountry);
+    add('基礎抗拒值', -20);
+    add(`同盟信任度 (${trust})`, (trust - 50) * 0.7);
+    if (op !== 0) add(`外交好感度 (${op > 0 ? '+' : ''}${op})`, op * 0.25);
+    add(isDefensive ? '防禦自衛戰爭' : '主動侵略戰爭', isDefensive ? 30 : -15);
+
+    const otherWars = warsOf(toCountry).filter(w => w !== enemyId).length;
+    if (otherWars === 1) add('盟友正處於另一戰線', -25);
+    else if (otherWars >= 2) add(`盟友多線作戰 (${otherWars} 戰線)`, -40);
+
+    const tOwned = ownedBy(toCountry);
+    const uBad = tOwned.filter(d => utilDebuffed(d.id)).length;
+    const avgOrg = tOwned.length ? tOwned.reduce((s, d) => s + getOrg(d), 0) / tOwned.length : 100;
+    if (uBad >= 2 || avgOrg < 42) add(`盟友嚴重斷水電／低士氣`, -30);
+    else if (uBad >= 1 || avgOrg < 58) add(`盟友國內水電／士氣承壓`, -15);
+
+    if (enemyId != null && G.factions[enemyId] && G.factions[enemyId].alive) {
+      const enStr = factionStrength(enemyId);
+      const coalStr = strFrom + strTo;
+      if (enStr > coalStr * 1.35) add('敵軍實力遠勝聯軍（畏戰）', -25);
+      else if (coalStr > enStr * 1.3) add('聯軍整體實力佔優', 12);
+      if (borders(toCountry, enemyId) || getDipMeta(toCountry, enemyId).opinion <= -20) {
+        add('敵方為盟友鄰境威脅／宿敵', 15);
+      }
+    }
+  } else if (actionType === 'requestAid') {
+    const kind = ctx.kind === 'mp' ? 'mp' : 'gold';
+    const allyRes = kind === 'gold' ? Ft.gold : Ft.mp;
+    const fromRes = kind === 'gold' ? Ff.gold : Ff.mp;
+    add('基礎抗拒值', -25);
+    if (kind === 'gold') {
+      if (allyRes >= 140) add('盟友資金寬裕', 20);
+      else if (allyRes < 75) add('盟友自身資金吃緊', -40);
+    } else {
+      if (allyRes >= 2600) add('盟友人力充沛', 20);
+      else if (allyRes < 1100) add('盟友自身人力吃緊', -40);
+    }
+    const atWarNow = warsOf(fromCountry).length > 0;
+    const richer = fromRes >= allyRes;
+    const lowRes = kind === 'gold' ? fromRes < 55 : fromRes < 800;
+    const enSum = warsOf(fromCountry).reduce((sum, eid) => sum + factionStrength(eid), 0);
+    if (!atWarNow || richer) add('我方處於和平或資源優於盟友', -35);
+    else if (lowRes || strFrom < enSum * 0.95) add('我方戰事劣勢／資源告急', 20);
+
+    const trustScore = trust >= 50 ? 10 + ((trust - 50) / 50) * 15 : (trust - 50) * 0.6;
+    add(`同盟信任度 (${trust})`, trustScore);
+    if ((G.day - (meta.lastAidReqDay || -99)) < 10) add('近期重複索取軍援', -30);
+  } else if (actionType === 'nap') {
+    add('基礎抗拒值', -10);
+    if (op !== 0) add(`外交好感度 (${op > 0 ? '+' : ''}${op})`, op * 0.35);
+    const ratio = strFrom / strTo;
+    if (borders(fromCountry, toCountry) && ratio < 0.42) add('對方軍力壓制不願受約', -28);
+    else if (ratio >= 0.7 && ratio <= 1.8) add('實力相當利於和平穩定', 15);
+    if (warsOf(toCountry).length > 0) add('對方正忙於其他戰事', 18);
+    const aggr = Math.max(0, Ff.aggression || 0);
+    if (aggr >= 15) add('近期擴張引起戒心', -Math.min(25, Math.round(aggr * 0.45)));
+  } else if (actionType === 'truce') {
+    add('基礎抗拒值', -15);
+    if (warsOf(toCountry).length >= 2) add('對方陷入多線作戰', 28);
+    if (aiNeedsHub(toCountry) <= 2.5) add('對方水電儲備告急', 24);
+    const ratio = strFrom / strTo;
+    if (ratio >= 1.2) add('我方戰力佔優迫使其議和', 22);
+    else if (ratio >= 0.85) add('戰況膠著雙方疲乏', 16);
+    else add('對方戰況佔優欲繼續進攻', -26);
+  }
+
+  const totalScore = breakdown.reduce((s, r) => s + r.value, 0);
+  return { accepted: totalScore >= 0, totalScore, breakdown };
+}
+
+function mainRefusalReason(ev) {
+  if (!ev || !ev.breakdown || !ev.breakdown.length) return '對方綜合評估後拒絕';
+  const negs = ev.breakdown.filter(r => r.value < 0 && !r.label.startsWith('基礎')).sort((a, b) => a.value - b.value);
+  return (negs[0] || ev.breakdown.sort((a, b) => a.value - b.value)[0]).label;
+}
+
 function aiAcceptsTruce(x, p) {
-  if (warsOf(x).length >= 2) return { ok: true };
-  if (aiNeedsHub(x) <= 2.5) return { ok: true };
-  if (factionStrength(x) < factionStrength(p) * 1.25) return { ok: true };
-  return { ok: false, msg: '對方評估戰況佔優，拒絕停戰' };
+  const ev = evaluateDiplomacy('truce', p, x);
+  return ev.accepted ? { ok: true, eval: ev } : { ok: false, eval: ev, msg: `對方拒絕停戰（${ev.totalScore}）：主因「${mainRefusalReason(ev)}」` };
 }
 function aiAcceptsNap(x, p) {
   if (rel(x, p) === 'war') return { ok: false, msg: '交戰中請先議和停戰' };
-  if (factionStrength(x) > factionStrength(p) * 2.4 && borders(x, p)) return { ok: false, msg: '對方勢力強盛，暫不願簽署互不侵犯' };
-  return { ok: true };
+  const ev = evaluateDiplomacy('nap', p, x);
+  return ev.accepted ? { ok: true, eval: ev } : { ok: false, eval: ev, msg: `對方拒絕互不侵犯（${ev.totalScore}）：主因「${mainRefusalReason(ev)}」` };
 }
 function aiAcceptsAlly(x, p) {
   const s = rel(x, p);
   if (s !== 'nap' && s !== 'neutral') return { ok: false, msg: '需先處於中立或互不侵犯狀態' };
-  if (s === 'nap') {
-    const r = relInfo(x, p);
-    if (r && G.day - r.since < ALLY_MIN_DAYS && !commonEnemy(x, p)) return { ok: false, msg: '互信累積不足，請稍後再試' };
-  }
-  const sx = factionStrength(x), sp = factionStrength(p);
-  if (!commonEnemy(x, p) && sx > sp * 1.6) return { ok: false, msg: '對方認為缺乏共同敵人或利益' };
-  if (sx > sp * 2.6) return { ok: false, msg: '雙方實力懸殊，對方拒絕結盟' };
-  return { ok: true };
+  const ev = evaluateDiplomacy('alliance', p, x);
+  return ev.accepted ? { ok: true, eval: ev } : { ok: false, eval: ev, msg: `對方拒絕結盟（${ev.totalScore}）：主因「${mainRefusalReason(ev)}」` };
 }
 
-function dipAction(p, x, k) {
-  const F = G.factions[x];
-  if (!F || !F.alive || x === p) return { ok: false, msg: '無效勢力' };
+function transferProvince(did, toFid, callerFid) {
+  const fid = callerFid != null ? callerFid : G.playerId;
+  const D = G && G.districts[did];
+  if (!D || D.owner !== fid) return { ok: false, msg: '僅能移交我方控制之分區' };
+  if (ownedBy(fid).length <= 1) return { ok: false, msg: '無法移交最後一個分區' };
+  if (rel(fid, toFid) !== 'ally') return { ok: false, msg: '僅能移交給同盟國' };
+  if (findBattleAt(did)) return { ok: false, msg: '交戰中之分區暫不可移交' };
+  const cd = dipCdRem(fid, toFid, 'transfer');
+  if (cd > 0.01) return { ok: false, msg: `領土移交冷卻中（剩 ${cd.toFixed(1)} 天）` };
+
+  const stayUnits = Object.assign(zero(), D.units);
+  const stayOrg = getOrg(D);
+  D.units = zero();
+  D.owner = toFid;
+  D.recruitQ = [];
+  D.buildQ = null;
+  if (total(stayUnits) > 0) addUnitsToDistrict(D, fid, stayUnits, stayOrg);
+  setDipCd(fid, toFid, 'transfer', 2.0);
+  const isCore = DEFS[did].p === toFid;
+  adjTrust(fid, toFid, isCore ? 22 : 15);
+  adjOpinion(fid, toFid, 15);
+  logEv(`🤝 ${nat(fid)}將 ${DEFS[did].name} 移交給盟友${nat(toFid)}（信任 +${isCore ? 22 : 15}）。`, 'dip', [fid, toFid]);
+  markDirty('terr', 'logi', 'badge', 'dip', 'plan', 'air', 'hud');
+  G.ver++; G.uiDirty++;
+  return { ok: true, msg: `已將 ${DEFS[did].short} 移交給${nat(toFid)}（信任 +${isCore ? 22 : 15}）` };
+}
+
+function dipAction(p, x, k, extra) {
+  const F = G.factions[x], FP = G.factions[p];
+  if (!F || !FP || !F.alive || !FP.alive || x === p) return { ok: false, msg: '無效勢力' };
   const s = rel(p, x), ri = relInfo(p, x);
+  const ex = extra || {};
 
   if (k === 'war') {
     if (s === 'war') return { ok: false, msg: '雙方已在交戰中' };
@@ -4439,35 +4873,124 @@ function dipAction(p, x, k) {
     declareWar(p, x);
     return { ok: true, msg: `已向 ${nat(x)} 宣戰` };
   }
+  if (k === 'improve') {
+    const cd = dipCdRem(p, x, 'improve');
+    if (cd > 0.01) return { ok: false, msg: `改善關係冷卻中（剩 ${cd.toFixed(1)} 天）` };
+    if (FP.gold < DIP_COSTS.improve) return { ok: false, msg: `資金不足（需 ${DIP_COSTS.improve} 金）` };
+    FP.gold -= DIP_COSTS.improve;
+    F.gold += Math.round(DIP_COSTS.improve * 0.5);
+    adjOpinion(p, x, 18);
+    if (s === 'ally') adjTrust(p, x, 3);
+    setDipCd(p, x, 'improve', 3.0);
+    logEv(`💰 ${nat(p)}向${nat(x)}贈款示好（好感 +18）。`, 'dip', [p, x]);
+    G.uiDirty++;
+    return { ok: true, msg: `已改善與${nat(x)}關係（好感 +18）` };
+  }
   if (k === 'truce') {
     if (s !== 'war') return { ok: false, msg: '目前非交戰狀態' };
+    const cd = dipCdRem(p, x, 'truce');
+    if (cd > 0.01) return { ok: false, msg: `停戰提議冷卻中（剩 ${cd.toFixed(1)} 天）` };
     const chk = aiAcceptsTruce(x, p);
-    if (!chk.ok) return chk;
+    if (!chk.ok) { setDipCd(p, x, 'truce', 1.5); return chk; }
     setRel(p, x, 'truce', TRUCE_DAYS);
     haltHostilities(p, x);
     logEv(`${nat(p)}與${nat(x)}簽署停戰協議（${TRUCE_DAYS} 天）。`, 'dip', [p, x]);
     return { ok: true, msg: `${nat(x)} 接受停戰（${TRUCE_DAYS} 天）` };
   }
   if (k === 'nap') {
+    const cd = dipCdRem(p, x, 'nap');
+    if (cd > 0.01) return { ok: false, msg: `互不侵犯提議冷卻中（剩 ${cd.toFixed(1)} 天）` };
     const chk = aiAcceptsNap(x, p);
-    if (!chk.ok) return chk;
+    if (!chk.ok) { setDipCd(p, x, 'nap', 1.5); return chk; }
     setRel(p, x, 'nap', NAP_DAYS);
+    adjOpinion(p, x, 8);
     logEv(`${nat(p)}與${nat(x)}簽訂互不侵犯條約（${NAP_DAYS} 天）。`, 'dip', [p, x]);
     return { ok: true, msg: `與 ${nat(x)} 簽訂互不侵犯條約` };
   }
   if (k === 'ally') {
+    const cd = dipCdRem(p, x, 'ally');
+    if (cd > 0.01) return { ok: false, msg: `結盟提議冷卻中（剩 ${cd.toFixed(1)} 天）` };
     const chk = aiAcceptsAlly(x, p);
-    if (!chk.ok) return chk;
+    if (!chk.ok) { setDipCd(p, x, 'ally', 1.5); return chk; }
     setRel(p, x, 'ally');
+    adjOpinion(p, x, 15);
+    adjTrust(p, x, 5);
     logEv(`${nat(p)}與${nat(x)}結為軍事同盟！`, 'dip', [p, x]);
     checkWin();
     return { ok: true, msg: `已與 ${nat(x)} 結成同盟` };
   }
+  if (k === 'cta') {
+    if (s !== 'ally') return { ok: false, msg: '對方並非同盟國' };
+    const enemyId = ex.enemyId;
+    if (enemyId == null || !G.factions[enemyId] || !G.factions[enemyId].alive || !atWar(p, enemyId)) return { ok: false, msg: '無效的敵對目標' };
+    if (atWar(x, enemyId)) return { ok: false, msg: `${nat(x)}已在與${nat(enemyId)}交戰中` };
+    const cd = dipCdRem(p, x, 'cta_' + enemyId);
+    if (cd > 0.01) return { ok: false, msg: `呼召冷卻中（剩 ${cd.toFixed(1)} 天）` };
+    const ev = evaluateDiplomacy('callToArms', p, x, { enemyId });
+    if (!ev.accepted) {
+      setDipCd(p, x, 'cta_' + enemyId, 1.5);
+      return { ok: false, eval: ev, msg: `${nat(x)}拒絕參戰（${ev.totalScore}）：主因「${mainRefusalReason(ev)}」` };
+    }
+    setRel(x, enemyId, 'war');
+    adjTrust(p, x, 8);
+    logEv(`🤝 盟友${nat(x)}響應呼召，正式對${nat(enemyId)}宣戰加入共同戰線！`, 'dip', [p, x, enemyId]);
+    return { ok: true, eval: ev, msg: `${nat(x)}同意參戰！已對${nat(enemyId)}宣戰` };
+  }
+  if (k === 'giveAidGold') {
+    if (s !== 'ally') return { ok: false, msg: '僅能軍援同盟國' };
+    const cd = dipCdRem(p, x, 'giveAidGold');
+    if (cd > 0.01) return { ok: false, msg: `軍援資金冷卻中（剩 ${cd.toFixed(1)} 天）` };
+    if (FP.gold < DIP_COSTS.giveAidGold) return { ok: false, msg: `資金不足（需 ${DIP_COSTS.giveAidGold} 金）` };
+    FP.gold -= DIP_COSTS.giveAidGold;
+    F.gold += DIP_COSTS.giveAidGold;
+    adjTrust(p, x, 8);
+    adjOpinion(p, x, 10);
+    setDipCd(p, x, 'giveAidGold', 3.0);
+    logEv(`📦 ${nat(p)}軍援盟友${nat(x)}資金 ${DIP_COSTS.giveAidGold} 金（信任 +8）。`, 'dip', [p, x]);
+    G.uiDirty++;
+    return { ok: true, msg: `已軍援${nat(x)} ${DIP_COSTS.giveAidGold} 金（信任 +8）` };
+  }
+  if (k === 'giveAidMp') {
+    if (s !== 'ally') return { ok: false, msg: '僅能軍援同盟國' };
+    const cd = dipCdRem(p, x, 'giveAidMp');
+    if (cd > 0.01) return { ok: false, msg: `軍援人力冷卻中（剩 ${cd.toFixed(1)} 天）` };
+    if (FP.mp < DIP_COSTS.giveAidMp) return { ok: false, msg: `人力不足（需 ${DIP_COSTS.giveAidMp} 人力）` };
+    FP.mp -= DIP_COSTS.giveAidMp;
+    F.mp = Math.min(30000, F.mp + DIP_COSTS.giveAidMp);
+    adjTrust(p, x, 8);
+    adjOpinion(p, x, 8);
+    setDipCd(p, x, 'giveAidMp', 3.0);
+    logEv(`📦 ${nat(p)}軍援盟友${nat(x)}人力 ${fmtNum(DIP_COSTS.giveAidMp)}（信任 +8）。`, 'dip', [p, x]);
+    G.uiDirty++;
+    return { ok: true, msg: `已軍援${nat(x)} ${fmtNum(DIP_COSTS.giveAidMp)} 人力（信任 +8）` };
+  }
+  if (k === 'reqAidGold' || k === 'reqAidMp') {
+    if (s !== 'ally') return { ok: false, msg: '僅能向同盟國請求軍援' };
+    const kind = k === 'reqAidMp' ? 'mp' : 'gold';
+    const cd = dipCdRem(p, x, k);
+    if (cd > 0.01) return { ok: false, msg: `請求軍援冷卻中（剩 ${cd.toFixed(1)} 天）` };
+    const ev = evaluateDiplomacy('requestAid', p, x, { kind });
+    if (!ev.accepted) {
+      setDipCd(p, x, k, 1.5);
+      return { ok: false, eval: ev, msg: `${nat(x)}拒絕軍援（${ev.totalScore}）：主因「${mainRefusalReason(ev)}」` };
+    }
+    const amt = kind === 'gold' ? Math.min(DIP_COSTS.reqAidGold, Math.floor(F.gold * 0.6)) : Math.min(DIP_COSTS.reqAidMp, Math.floor(F.mp * 0.5));
+    if (amt <= 0) return { ok: false, msg: '盟友資源已見底無法撥付' };
+    if (kind === 'gold') { F.gold -= amt; FP.gold += amt; }
+    else { F.mp -= amt; FP.mp = Math.min(30000, FP.mp + amt); }
+    getDipMeta(p, x).lastAidReqDay = G.day;
+    setDipCd(p, x, k, 4.0);
+    logEv(`📦 盟友${nat(x)}緊急軍援${nat(p)}${kind === 'gold' ? `${amt} 金` : `${fmtNum(amt)} 人力`}！`, 'dip', [p, x]);
+    markDirty('dip', 'hud'); G.uiDirty++;
+    return { ok: true, eval: ev, msg: `${nat(x)}撥付軍援：${kind === 'gold' ? `${amt} 金` : `${fmtNum(amt)} 人力`}` };
+  }
   if (k === 'break') {
     if (s !== 'ally') return { ok: false, msg: '雙方並非同盟' };
+    adjTrust(p, x, -35);
+    adjOpinion(p, x, -40);
     setRel(p, x, 'truce', 5);
-    logEv(`${nat(p)}解除與${nat(x)}的同盟，轉為停戰 5 天。`, 'dip', [p, x]);
-    return { ok: true, msg: '已解除同盟（停戰 5 天）' };
+    logEv(`${nat(p)}解除與${nat(x)}的同盟（信任 −35），轉為停戰 5 天並撤回借道駐軍。`, 'dip', [p, x]);
+    return { ok: true, msg: '已解除同盟（信任 −35，已撤回駐軍與共享權限）' };
   }
   return { ok: false, msg: '未知外交指令' };
 }
@@ -4477,10 +5000,26 @@ function respondOffer(offerId, accept) {
   if (idx < 0) return { ok: false, msg: '提議已失效' };
   const o = G.offers[idx];
   G.offers.splice(idx, 1);
+  markDirty('dip', 'hud');
   G.uiDirty++;
-  if (!accept) return { ok: true, msg: '已拒絕提議' };
-  if (!G.factions[o.from].alive) return { ok: false, msg: '對方勢力已覆亡' };
   const p = G.playerId;
+  if (!G.factions[o.from] || !G.factions[o.from].alive) return { ok: false, msg: '對方勢力已覆亡' };
+  if (o.type === 'cta') {
+    if (!accept) {
+      adjTrust(p, o.from, -20);
+      adjOpinion(p, o.from, -15);
+      logEv(`${nat(p)}拒絕盟友${nat(o.from)}的參戰呼召（信任 −20）。`, 'dip', [p, o.from]);
+      return { ok: true, msg: `已拒絕參戰（與${nat(o.from)}信任 −20）` };
+    }
+    if (o.enemy != null && G.factions[o.enemy] && G.factions[o.enemy].alive && rel(p, o.enemy) !== 'war' && rel(p, o.enemy) !== 'ally') {
+      declareWar(p, o.enemy, { fromCallToArms: true });
+      adjTrust(p, o.from, 12);
+      logEv(`🤝 ${nat(p)}響應盟友${nat(o.from)}呼召，對${nat(o.enemy)}宣戰（信任 +12）！`, 'dip', [p, o.from, o.enemy]);
+      return { ok: true, msg: `已響應參戰（信任 +12）` };
+    }
+    return { ok: false, msg: '戰爭狀態已變更' };
+  }
+  if (!accept) return { ok: true, msg: '已拒絕提議' };
   if (o.type === 'truce' && rel(p, o.from) === 'war') {
     setRel(p, o.from, 'truce', TRUCE_DAYS);
     haltHostilities(p, o.from);
@@ -4489,11 +5028,13 @@ function respondOffer(offerId, accept) {
   }
   if (o.type === 'nap' && (rel(p, o.from) === 'neutral' || rel(p, o.from) === 'truce')) {
     setRel(p, o.from, 'nap', NAP_DAYS);
+    adjOpinion(p, o.from, 8);
     logEv(`${nat(p)}接受${nat(o.from)}的互不侵犯條約。`, 'dip', [p, o.from]);
     return { ok: true, msg: `與 ${nat(o.from)} 簽訂互不侵犯` };
   }
   if (o.type === 'ally' && (rel(p, o.from) === 'nap' || rel(p, o.from) === 'neutral')) {
     setRel(p, o.from, 'ally');
+    adjOpinion(p, o.from, 15);
     logEv(`${nat(p)}接受${nat(o.from)}的同盟提議！`, 'dip', [p, o.from]);
     checkWin();
     return { ok: true, msg: `與 ${nat(o.from)} 結為同盟` };
@@ -4514,7 +5055,7 @@ function expireTreaties() {
       }
     }
   }
-  if (changed) { G.ver++; G.uiDirty++; }
+  if (changed) { markDirty('dip', 'terr', 'hud'); G.ver++; G.uiDirty++; }
 }
 
 // ================== FREE-BUILD RAILWAYS & SUPPLY HUB HELPERS ==================
@@ -4524,6 +5065,9 @@ function getRail(a, b) {
 }
 function isRailOperational(r, fid) {
   return !!(r && r.level >= 1 && r.owner === fid && (!r.repairDays || r.repairDays <= 0.001));
+}
+function isRailUsableBy(r, fid) {
+  return !!(r && r.level >= 1 && isAlliedOrSelf(r.owner, fid) && (!r.repairDays || r.repairDays <= 0.001));
 }
 function railBuildCost(a, b, r) {
   const curLv = r ? (r.level | 0) : 0;
@@ -4589,7 +5133,7 @@ function cancelRailBuild(a, b, fid) {
 function findOperationalRailPath(from, to, owner) {
   if (from === to) return [from];
   const A = G.districts[from], B = G.districts[to];
-  if (!A || !B || A.owner !== owner || B.owner !== owner) return null;
+  if (!A || !B || !isAlliedOrSelf(A.owner, owner) || !isAlliedOrSelf(B.owner, owner)) return null;
   const prev = {};
   const seen = new Set([from]);
   const q = [from];
@@ -4597,8 +5141,8 @@ function findOperationalRailPath(from, to, owner) {
     const cur = q.shift();
     for (const nxt of ADJ[cur]) {
       if (seen.has(nxt)) continue;
-      if (G.districts[nxt].owner !== owner) continue;
-      if (!isRailOperational(getRail(cur, nxt), owner)) continue;
+      if (!isAlliedOrSelf(G.districts[nxt].owner, owner)) continue;
+      if (!isRailUsableBy(getRail(cur, nxt), owner)) continue;
       seen.add(nxt);
       prev[nxt] = cur;
       if (nxt === to) {
@@ -4614,15 +5158,15 @@ function findOperationalRailPath(from, to, owner) {
 }
 function operationalRailReachable(from, owner) {
   const out = new Set();
-  if (!G.districts[from] || G.districts[from].owner !== owner) return out;
+  if (!G.districts[from] || !isAlliedOrSelf(G.districts[from].owner, owner)) return out;
   const q = [from];
   const seen = new Set([from]);
   while (q.length) {
     const cur = q.shift();
     for (const nxt of ADJ[cur]) {
       if (seen.has(nxt)) continue;
-      if (G.districts[nxt].owner !== owner) continue;
-      if (!isRailOperational(getRail(cur, nxt), owner)) continue;
+      if (!isAlliedOrSelf(G.districts[nxt].owner, owner)) continue;
+      if (!isRailUsableBy(getRail(cur, nxt), owner)) continue;
       seen.add(nxt);
       out.add(nxt);
       q.push(nxt);
@@ -4915,7 +5459,7 @@ function findOffensiveCorridor(originId, targetId, fid) {
   }
   const A = G.districts[originId], B = G.districts[targetId];
   if (!A || !B) return { ok: false, msg: '無效地塊' };
-  if (A.owner !== fid) return { ok: false, msg: '出發起點必須為我方控制領地' };
+  if (!isAlliedOrSelf(A.owner, fid)) return { ok: false, msg: '出發起點必須為我方或同盟控制領地' };
   if (B.owner === fid) return { ok: false, msg: '目標終點必須為敵方或非我方領地' };
   const targetOwner = B.owner;
   const rT = rel(fid, targetOwner), riT = relInfo(fid, targetOwner);
@@ -4944,14 +5488,16 @@ function findOffensiveCorridor(originId, targetId, fid) {
       const ov = G.districts[v].owner;
       if (ov !== fid) {
         const rv = rel(fid, ov), riv = relInfo(fid, ov);
-        if (rv === 'ally' || rv === 'truce') continue;
+        if (rv === 'truce') continue;
         if (rv === 'nap' && riv && G.day - riv.since < 3) continue;
+        // Allied territory is freely passable as military access (never as attack target)
       }
       const DV = DEFS[v];
       const sea = isSeaLink(u, v);
       const geo = Math.hypot(DV.lat - DU.lat, (DV.lng - DU.lng) * 0.925) * 8.0;
       let stepCost;
       if (ov === fid) stepCost = (sea ? 1.45 : 0.78) + geo;
+      else if (rel(fid, ov) === 'ally') stepCost = (sea ? 1.55 : 0.88) + geo;
       else if (atWar(fid, ov) || ov === targetOwner) stepCost = (sea ? 1.70 : 1.00) + geo;
       else stepCost = (sea ? 3.80 : 2.90) + geo;
 
@@ -5235,6 +5781,7 @@ function computeAirZoneState(zoneId, viewerFid) {
   }
 
   let frScore = 0, enScore = 0;
+  let ownAir = 0, ownDrone = 0, allyAir = 0, allyDrone = 0;
   let frAir = 0, frDrone = 0, enAir = 0, enDrone = 0;
   let frCas = 0, frRecon = 0, enCas = 0, enRecon = 0;
   let frMission = (zState.wings[fv] && zState.wings[fv].mission) || 'superiority';
@@ -5243,7 +5790,9 @@ function computeAirZoneState(zoneId, viewerFid) {
     const fid = +k;
     const st = byFac[k];
     if (st.air + st.drone <= 0) continue;
-    const isFriendly = (fid === fv) || (G && rel(fv, fid) === 'ally');
+    const isOwn = fid === fv;
+    const isAlly = !isOwn && G && rel(fv, fid) === 'ally';
+    const isFriendly = isOwn || isAlly;
     const isEnemy = !isFriendly && (!G || atWar(fv, fid) || fv !== fid);
     const m = st.mission || 'superiority';
     const supMul = m === 'superiority' ? 1.35 : m === 'cas' ? 0.85 : 0.90;
@@ -5253,6 +5802,8 @@ function computeAirZoneState(zoneId, viewerFid) {
 
     if (isFriendly) {
       frScore += score;
+      if (isOwn) { ownAir += st.air; ownDrone += st.drone; }
+      else { allyAir += st.air; allyDrone += st.drone; }
       frAir += st.air; frDrone += st.drone;
       frCas += casP; frRecon += recP;
     } else if (isEnemy) {
@@ -5267,6 +5818,7 @@ function computeAirZoneState(zoneId, viewerFid) {
   if (totalActive <= 0 || totalScore <= 0) {
     return {
       id:zoneId, name:az.name, short:az.short, status:'neutral', supPct:50,
+      ownAir:0, ownDrone:0, allyAir:0, allyDrone:0,
       friendlyAir:0, friendlyDrone:0, enemyAir:0, enemyDrone:0,
       deployedFriendlyAir: (zState.wings[fv] && zState.wings[fv].air) || 0,
       deployedFriendlyDrone: (zState.wings[fv] && zState.wings[fv].drone) || 0,
@@ -5279,6 +5831,7 @@ function computeAirZoneState(zoneId, viewerFid) {
   const contested = frAir + frDrone > 0 && enAir + enDrone > 0;
   return {
     id:zoneId, name:az.name, short:az.short, status, supPct,
+    ownAir, ownDrone, allyAir, allyDrone,
     friendlyAir:frAir, friendlyDrone:frDrone, enemyAir:enAir, enemyDrone:enDrone,
     deployedFriendlyAir: (zState.wings[fv] && zState.wings[fv].air) || 0,
     deployedFriendlyDrone: (zState.wings[fv] && zState.wings[fv].drone) || 0,
@@ -5407,13 +5960,13 @@ function analyzePlanCorridor(plan) {
 
   let stageIdx = -1;
   for (let i = 0; i < plan.path.length - 1; i++) {
-    if (G.districts[plan.path[i]].owner === fid && G.districts[plan.path[i + 1]].owner !== fid) {
+    if (isAlliedOrSelf(G.districts[plan.path[i]].owner, fid) && !isAlliedOrSelf(G.districts[plan.path[i + 1]].owner, fid)) {
       stageIdx = i;
     }
   }
   if (stageIdx < 0) {
     // Try rerouting from any still-owned staging province before aborting
-    const cands = Array.isArray(plan.stagingIds) ? plan.stagingIds.filter(sid => G.districts[sid] && G.districts[sid].owner === fid) : [];
+    const cands = Array.isArray(plan.stagingIds) ? plan.stagingIds.filter(sid => G.districts[sid] && isAlliedOrSelf(G.districts[sid].owner, fid)) : [];
     let bestR = null;
     for (const sid of cands) {
       const rr = findOffensiveCorridor(sid, plan.targetId, fid);
@@ -5467,13 +6020,14 @@ function analyzePlanCorridor(plan) {
 function planNextHopPreview(plan) {
   const info = analyzePlanCorridor(plan);
   if (info.completed || info.aborted) return { ...info, est: null, stageOrg: 0, stageTot: 0, keepN: 0, sendN: 0 };
-  const S = G.districts[info.stageId];
+    const S = G.districts[info.stageId];
   const keepRatio = typeof plan.keepRatio === 'number' ? clamp(plan.keepRatio, 0, 0.5) : PLAN_GARRISON_RATIO;
-  const stageTot = total(S.units);
-  const stageOrg = getOrg(S);
+  const sUnits = unitsOfInDistrict(S, plan.owner);
+  const stageTot = total(sUnits);
+  const stageOrg = orgOfInDistrict(S, plan.owner);
   const keepN = Math.floor(stageTot * keepRatio);
   const sendN = Math.max(0, stageTot - keepN);
-  const sendU = ensureGroundInSend(S.units, scaleUnitsToTotal(S.units, sendN));
+  const sendU = ensureGroundInSend(sUnits, scaleUnitsToTotal(sUnits, sendN));
   const est = estimateAttackWinProb([{ from: info.stageId, send: sendU, org: stageOrg }], info.nextId, plan.owner, plan.bonus);
   return { ...info, est, stageOrg, stageTot, keepN, sendN: total(sendU) };
 }
@@ -5561,8 +6115,10 @@ function computeTargetFirstStagingPool(fid, stagingIds, commitPct) {
   const bySource = {};
   for (const sid of (stagingIds || [])) {
     const d = G && G.districts[sid];
-    if (!d || d.owner !== fid) continue;
-    const u = scaleUnitsToTotal(d.units, Math.round(total(d.units) * ratio));
+    if (!d || !isAlliedOrSelf(d.owner, fid)) continue;
+    const du = unitsOfInDistrict(d, fid);
+    if (total(du) <= 0) continue;
+    const u = scaleUnitsToTotal(du, Math.round(total(du) * ratio));
     bySource[sid] = u;
     for (const t of UT) pool[t] += u[t] | 0;
   }
@@ -5577,7 +6133,7 @@ function buildTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct) {
   })));
   const validStaging = Array.from(new Set((stagingIds || []).filter(sid => {
     const d = G && G.districts[sid];
-    return d && d.owner === fid && total(d.units) > 0;
+    return d && isAlliedOrSelf(d.owner, fid) && total(unitsOfInDistrict(d, fid)) > 0;
   })));
   if (!validTargets.length) return { ok:false, msg:'請先選擇至少 1 個敵方目標' };
   if (!validStaging.length) return { ok:false, msg:'請選擇至少 1 個我方出發分區' };
@@ -5607,12 +6163,12 @@ function launchTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct, postu
   if (!split.ok) return split;
   const posture = PLAN_POSTURES[postureKey] ? postureKey : 'aggressive';
   const keepRatio = clamp(1 - (commitPct || 75) / 100, 0, 0.50);
-  const validStaging = Array.from(new Set((stagingIds || []).filter(sid => G.districts[sid] && G.districts[sid].owner === fid)));
+  const validStaging = Array.from(new Set((stagingIds || []).filter(sid => G.districts[sid] && isAlliedOrSelf(G.districts[sid].owner, fid))));
   const launched = [];
   const createdPlans = [];
   const remaining = {};
   for (const sid of validStaging) {
-    remaining[sid] = Object.assign(zero(), G.districts[sid].units);
+    remaining[sid] = Object.assign(zero(), unitsOfInDistrict(G.districts[sid], fid));
   }
 
   for (const asg of split.assignments) {
@@ -5665,10 +6221,10 @@ function launchTargetFirstEvenSplit(fid, targetIds, stagingIds, commitPct, postu
     if (adjSources.length > 0) {
       const sendGround = adjSources.map(s => ({
         from: s.from,
-        send: ensureGroundInSend(G.districts[s.from].units, s.send)
+        send: ensureGroundInSend(unitsOfInDistrict(G.districts[s.from], fid), s.send)
       })).filter(s => total(s.send) > 0);
       if (sendGround.length > 0) {
-        const mRes = launchMarch(sendGround, nextHop, true, { planId: plan ? plan.id : null });
+        const mRes = launchMarch(sendGround, nextHop, true, { planId: plan ? plan.id : null, owner: fid });
         if (mRes.ok) {
           wave1Sent = true;
           const sentTot = sendGround.reduce((s, x) => s + total(x.send), 0);
@@ -5870,29 +6426,31 @@ function evaluatePlanExecution(plan) {
   for (let k = info.stageIdx - 1; k >= 0; k--) {
     const fromId = plan.path[k], toId = plan.path[k + 1];
     const RF = G.districts[fromId], RT = G.districts[toId];
-    if (!RF || !RT || RF.owner !== plan.owner || RT.owner !== plan.owner) continue;
+    if (!RF || !RT || !isAlliedOrSelf(RF.owner, plan.owner) || !isAlliedOrSelf(RT.owner, plan.owner)) continue;
     if (!ADJ[fromId].includes(toId) || isUnderAttack(fromId)) continue;
     if (G.marches.some(m => !m.returning && m.owner === plan.owner && m.from === fromId)) continue;
-    const tot = total(RF.units);
+    const rfU = unitsOfInDistrict(RF, plan.owner);
+    const tot = total(rfU);
     const keepN = Math.floor(tot * keepRatio);
     const sendN = tot - keepN;
     if (sendN >= 60) {
-      const sendU = scaleUnitsToTotal(RF.units, sendN);
-      if (total(sendU) > 0) launchMarch([{ from: fromId, send: sendU }], toId, false, { planId: plan.id });
+      const sendU = scaleUnitsToTotal(rfU, sendN);
+      if (total(sendU) > 0) launchMarch([{ from: fromId, send: sendU }], toId, false, { planId: plan.id, owner: plan.owner });
     }
   }
   if (Array.isArray(plan.stagingIds)) {
     for (const sid of plan.stagingIds) {
       if (sid === stageId || plan.path.includes(sid) || ADJ[sid].includes(nextId)) continue;
       const RF = G.districts[sid];
-      if (!RF || RF.owner !== plan.owner || isUnderAttack(sid)) continue;
+      if (!RF || !isAlliedOrSelf(RF.owner, plan.owner) || isUnderAttack(sid)) continue;
       if (!ADJ[sid].includes(stageId)) continue;
       if (G.marches.some(m => !m.returning && m.owner === plan.owner && m.from === sid)) continue;
-      const tot = total(RF.units);
+      const rfU = unitsOfInDistrict(RF, plan.owner);
+      const tot = total(rfU);
       const sendN = tot - Math.floor(tot * keepRatio);
       if (sendN >= 60) {
-        const sendU = scaleUnitsToTotal(RF.units, sendN);
-        if (total(sendU) > 0) launchMarch([{ from: sid, send: sendU }], stageId, false, { planId: plan.id });
+        const sendU = scaleUnitsToTotal(rfU, sendN);
+        if (total(sendU) > 0) launchMarch([{ from: sid, send: sendU }], stageId, false, { planId: plan.id, owner: plan.owner });
       }
     }
   }
@@ -5906,18 +6464,19 @@ function evaluatePlanExecution(plan) {
     setWait(`${activeBtl.isSea ? '⚓ 搶灘交戰' : '⚔️ 推進交戰'} ${DEFS[nextId].short}（戰況 ${Math.round(activeBtl.progress)}% · 第 ${Math.max(1, plan.waveCount | 0)} 波）`);
     // Reinforce ongoing battle from any eligible adjacent staging province
     if (!activeMarch && !isUnderAttack(stageId)) {
-      const cIds = [stageId].concat((plan.stagingIds || []).filter(id => id !== stageId && G.districts[id] && G.districts[id].owner === plan.owner && ADJ[id].includes(nextId)));
+      const cIds = [stageId].concat((plan.stagingIds || []).filter(id => id !== stageId && G.districts[id] && isAlliedOrSelf(G.districts[id].owner, plan.owner) && ADJ[id].includes(nextId)));
       for (const cid of cIds) {
         const C = G.districts[cid];
         if (!C || isUnderAttack(cid)) continue;
         if (G.marches.some(m => !m.returning && m.owner === plan.owner && m.from === cid)) continue;
-        if (!posture.unconditional && getOrg(C) < posture.minOrg) continue;
-        const tot = total(C.units);
+        if (!posture.unconditional && orgOfInDistrict(C, plan.owner) < posture.minOrg) continue;
+        const cU = unitsOfInDistrict(C, plan.owner);
+        const tot = total(cU);
         const sendN = tot - Math.floor(tot * keepRatio);
         if (sendN >= 100) {
-          const sendU = ensureGroundInSend(C.units, scaleUnitsToTotal(C.units, sendN));
+          const sendU = ensureGroundInSend(cU, scaleUnitsToTotal(cU, sendN));
           if (total(sendU) >= 60 && hasGround(sendU)) {
-            launchMarch([{ from: cid, send: sendU }], nextId, false, { planId: plan.id });
+            launchMarch([{ from: cid, send: sendU }], nextId, false, { planId: plan.id, owner: plan.owner });
           }
         }
       }
@@ -5942,7 +6501,7 @@ function evaluatePlanExecution(plan) {
   const candSet = new Set([stageId]);
   if (Array.isArray(plan.stagingIds)) {
     for (const sid of plan.stagingIds) {
-      if (G.districts[sid] && G.districts[sid].owner === plan.owner && ADJ[sid].includes(nextId)) candSet.add(sid);
+      if (G.districts[sid] && isAlliedOrSelf(G.districts[sid].owner, plan.owner) && ADJ[sid].includes(nextId)) candSet.add(sid);
     }
   }
   const minSend = total(T.units) === 0 ? 1 : 20;
@@ -5950,22 +6509,23 @@ function evaluatePlanExecution(plan) {
     const out = [];
     for (const cid of ids) {
       const C = G.districts[cid];
-      if (!C || C.owner !== plan.owner || isUnderAttack(cid)) continue;
+      if (!C || !isAlliedOrSelf(C.owner, plan.owner) || isUnderAttack(cid)) continue;
       if (G.marches.some(m => !m.returning && m.owner === plan.owner && m.from === cid)) continue;
-      const tot = total(C.units);
+      const cU = unitsOfInDistrict(C, plan.owner);
+      const tot = total(cU);
       const sendN = Math.max(0, tot - Math.floor(tot * keepRatio));
       if (sendN < minSend) continue;
-      const sendU = ensureGroundInSend(C.units, scaleUnitsToTotal(C.units, sendN));
+      const sendU = ensureGroundInSend(cU, scaleUnitsToTotal(cU, sendN));
       const actualSend = total(sendU);
       if (actualSend >= minSend && hasGround(sendU)) {
-        out.push({ from: cid, send: sendU, actualSend, org: getOrg(C) });
+        out.push({ from: cid, send: sendU, actualSend, org: orgOfInDistrict(C, plan.owner) });
       }
     }
     return out;
   };
   let eligible = collectEligible(Array.from(candSet));
   if (!eligible.length && plan.isAutoAttack) {
-    const extra = ADJ[nextId].filter(n => !candSet.has(n) && G.districts[n].owner === plan.owner);
+    const extra = ADJ[nextId].filter(n => !candSet.has(n) && isAlliedOrSelf(G.districts[n].owner, plan.owner));
     eligible = collectEligible(extra);
   }
   if (!eligible.length) {
@@ -5989,7 +6549,7 @@ function evaluatePlanExecution(plan) {
   }
 
   // 5. Launch next continuous wave!
-  const res = launchMarch(ready.map(c => ({ from: c.from, send: c.send })), nextId, true, { planId: plan.id });
+  const res = launchMarch(ready.map(c => ({ from: c.from, send: c.send })), nextId, true, { planId: plan.id, owner: plan.owner });
   if (res.ok) {
     plan.waveCount = (plan.waveCount | 0) + 1;
     plan.waveCooldownUntil = 0;
@@ -6116,41 +6676,56 @@ function computeLogisticsTopo() {
     const cap = capitalOf(fid);
     if (cap == null) continue;
 
-    // 1. Contiguous land/sea BFS from Capital
+    // 1. Contiguous coalition BFS from own Capital & living allies' Capitals (shared supply lines!)
+    const fSeeds = [cap];
     hopDist[cap] = 0;
-    const q = [cap];
+    for (const af of alliesOf(fid)) {
+      const ac = capitalOf(af);
+      if (ac != null && ac !== cap) fSeeds.push(ac);
+    }
+    const fHop = new Map();
+    for (const sd of fSeeds) fHop.set(sd, 0);
+    const q = fSeeds.slice();
     while (q.length) {
       const a = q.shift();
+      const ad = fHop.get(a);
       for (const b of ADJ[a]) {
-        if (G.districts[b].owner === fid && hopDist[b] === Infinity) {
-          hopDist[b] = hopDist[a] + 1;
+        if (isAlliedOrSelf(fid, G.districts[b].owner) && !fHop.has(b)) {
+          fHop.set(b, ad + 1);
+          if (G.districts[b].owner === fid) hopDist[b] = ad + 1;
           q.push(b);
         }
       }
     }
 
-    // 2. Widest-path Dijkstra over operational rails from Capital (exact Wood-Barrel bottleneck!)
-    railTier[cap] = 3;
-    railBottleneck[cap] = null;
+    // 2. Widest-path Dijkstra over own + allied operational rails (Wood-Barrel bottleneck!)
     const mineIds = ownedBy(fid).map(d => d.id);
+    const coalIds = G.districts.filter(d => isAlliedOrSelf(fid, d.owner)).map(d => d.id);
+    const fTier = new Map(), fBn = new Map();
+    for (const sd of fSeeds) { fTier.set(sd, 3); fBn.set(sd, null); }
     const done = new Set();
-    while (done.size < mineIds.length) {
+    while (done.size < coalIds.length) {
       let bestId = -1, bestT = 0;
-      for (const id of mineIds) {
-        if (!done.has(id) && railTier[id] > bestT) { bestT = railTier[id]; bestId = id; }
+      for (const id of coalIds) {
+        const tv = fTier.get(id) || 0;
+        if (!done.has(id) && tv > bestT) { bestT = tv; bestId = id; }
       }
       if (bestId < 0) break;
       done.add(bestId);
       for (const nb of ADJ[bestId]) {
-        if (G.districts[nb].owner !== fid) continue;
+        if (!isAlliedOrSelf(fid, G.districts[nb].owner)) continue;
         const r = getRail(bestId, nb);
-        if (!isRailOperational(r, fid)) continue;
+        if (!isRailUsableBy(r, fid)) continue;
         const candTier = Math.min(bestT, r.level);
-        if (candTier > railTier[nb]) {
-          railTier[nb] = candTier;
-          railBottleneck[nb] = (r.level <= bestT) ? [bestId, nb, r.level] : railBottleneck[bestId];
+        if (candTier > (fTier.get(nb) || 0)) {
+          fTier.set(nb, candTier);
+          fBn.set(nb, (r.level <= bestT) ? [bestId, nb, r.level] : fBn.get(bestId));
         }
       }
+    }
+    for (const id of mineIds) {
+      railTier[id] = fTier.get(id) || 0;
+      railBottleneck[id] = fBn.get(id) || null;
     }
 
     // 3. Base supply capacity + Capital projection + Custom Supply Hub projection
@@ -6203,20 +6778,33 @@ function computeLogistics() {
     const gridP = topo.pwrGrid[i], gridW = topo.watGrid[i];
     const activeP = gridP || hasUtil;
     const activeW = gridW || hasUtil;
-    const pwr = activeP || d.bufPwr > 0.01;
-    const wat = activeW || d.bufWat > 0.01;
-    const pwrMode = activeP ? 'ok' : (d.bufPwr > 0.01 ? 'res' : 'off');
-    const watMode = activeW ? 'ok' : (d.bufWat > 0.01 ? 'res' : 'off');
+    let allyPwrSup = false, allyWatSup = false;
+    if (!activeP && d.bufPwr <= 0.01) {
+      allyPwrSup = ADJ[i].some(nb => {
+        const nd = G.districts[nb];
+        return nd && nd.owner !== d.owner && rel(d.owner, nd.owner) === 'ally' && (topo.pwrGrid[nb] || (nd.b && nd.b.util > 0) || nd.bufPwr > 1.0);
+      });
+    }
+    if (!activeW && d.bufWat <= 0.01) {
+      allyWatSup = ADJ[i].some(nb => {
+        const nd = G.districts[nb];
+        return nd && nd.owner !== d.owner && rel(d.owner, nd.owner) === 'ally' && (topo.watGrid[nb] || (nd.b && nd.b.util > 0) || nd.bufWat > 1.0);
+      });
+    }
+    const pwr = activeP || d.bufPwr > 0.01 || allyPwrSup;
+    const wat = activeW || d.bufWat > 0.01 || allyWatSup;
+    const pwrMode = activeP ? 'ok' : (d.bufPwr > 0.01 ? 'res' : (allyPwrSup ? 'ally' : 'off'));
+    const watMode = activeW ? 'ok' : (d.bufWat > 0.01 ? 'res' : (allyWatSup ? 'ally' : 'off'));
     const pTxt = activeP
       ? (gridP ? (topo.pwrVia[i] === 'hub' ? '電網直供' : '盟友電網') : '應急水電站') + ` · 儲備${d.bufPwr.toFixed(0)}/${maxR}天`
-      : (d.bufPwr > 0.01 ? `儲備剩 ${d.bufPwr.toFixed(1)} 天` : '斷電（戰−20% · 稅−25%）');
+      : (d.bufPwr > 0.01 ? `儲備剩 ${d.bufPwr.toFixed(1)} 天` : (allyPwrSup ? '🤝 盟友電力支援（維持基本供應）' : '斷電（戰−20% · 稅−25%）'));
     const wTxt = activeW
       ? (gridW ? (topo.watVia[i] === 'hub' ? '水庫直供' : '盟友供水') : '應急水電站') + ` · 儲備${d.bufWat.toFixed(0)}/${maxR}天`
-      : (d.bufWat > 0.01 ? `儲備剩 ${d.bufWat.toFixed(1)} 天` : '斷水（戰−20% · 稅−25%）');
+      : (d.bufWat > 0.01 ? `儲備剩 ${d.bufWat.toFixed(1)} 天` : (allyWatSup ? '🤝 盟友供水支援（維持基本供應）' : '斷水（戰−20% · 稅−25%）'));
 
-    // Supply Demand = garrison + active friendly attacking troops based from this district
+    // Supply Demand = own garrison + allied garrison + active friendly attacking troops based from this district
     const btl = btlByDist[i] || null;
-    const supplyDemand = total(d.units) + ((btl && btl.attOwner === d.owner) ? total(btl.attUnits) : 0);
+    const supplyDemand = total(d.units) + alliedGarrisonTotal(d) + ((btl && btl.attOwner === d.owner) ? total(btl.attUnits) : 0);
     const hs = topo.hubSource[i];
     const rs = rsMap[d.owner] || { hasRail: false, ratio: 1, owned: 0, required: 0 };
     const rawCap = topo.supplyCap[i];
@@ -6231,7 +6819,7 @@ function computeLogistics() {
     return {
       sup: pwr && wat && !supplyShort,
       pwr, wat,
-      activeP, activeW,
+      activeP, activeW, allyPwrSup, allyWatSup,
       pwrMode, watMode,
       pwrGrid: gridP, watGrid: gridW,
       pwrVia: topo.pwrVia[i], watVia: topo.watVia[i],
@@ -6460,25 +7048,36 @@ function findRetreatDistrict(to, defOwner) {
   return best;
 }
 
-function returnUnitsToProvince(prefId, owner, units, orgVal) {
+function returnUnitsToProvince(prefId, owner, units, orgVal, opts) {
   const tot = total(units);
   if (tot <= 0) return null;
+  const ownedOnly = !!(opts && opts.ownedOnly);
+  const canHost = d => d && (ownedOnly ? d.owner === owner : isAlliedOrSelf(d.owner, owner));
   let targetId = null;
-  if (prefId != null && G.districts[prefId] && G.districts[prefId].owner === owner) {
+  if (prefId != null && canHost(G.districts[prefId])) {
     targetId = prefId;
   } else {
     if (prefId != null) {
       for (const n of ADJ[prefId]) {
         if (G.districts[n].owner === owner) { targetId = n; break; }
       }
+      if (targetId === null && !ownedOnly) {
+        for (const n of ADJ[prefId]) {
+          if (canHost(G.districts[n])) { targetId = n; break; }
+        }
+      }
     }
     if (targetId === null) targetId = capitalOf(owner);
   }
   if (targetId === null) return null;
   const D = G.districts[targetId];
-  const oldTot = total(D.units);
-  UT.forEach(t => { D.units[t] = (D.units[t] | 0) + (units[t] | 0); });
-  setOrg(D, oldTot + tot > 0 ? (oldTot * getOrg(D) + tot * orgVal) / (oldTot + tot) : orgVal);
+  if (D.owner === owner) {
+    const oldTot = total(D.units);
+    UT.forEach(t => { D.units[t] = (D.units[t] | 0) + (units[t] | 0); });
+    setOrg(D, oldTot + tot > 0 ? (oldTot * getOrg(D) + tot * orgVal) / (oldTot + tot) : orgVal);
+  } else {
+    addUnitsToDistrict(D, owner, units, orgVal);
+  }
   return targetId;
 }
 
@@ -6510,17 +7109,17 @@ function disembarkCutRailMarches() {
     const curIdx = clamp(Math.floor(m.progress * segCount), 0, segCount - 1);
     let broken = false;
     for (let j = curIdx + 1; j < path.length; j++) {
-      if (G.districts[path[j]].owner !== m.owner) { broken = true; break; }
+      if (!isAlliedOrSelf(G.districts[path[j]].owner, m.owner)) { broken = true; break; }
     }
     if (!broken) {
       for (let j = curIdx; j < segCount; j++) {
-        if (!isRailOperational(getRail(path[j], path[j + 1]), m.owner)) { broken = true; break; }
+        if (!isRailUsableBy(getRail(path[j], path[j + 1]), m.owner)) { broken = true; break; }
       }
     }
     if (!broken) continue;
     let safeStation = null;
     for (let k = curIdx; k >= 0; k--) {
-      if (G.districts[path[k]].owner === m.owner) { safeStation = path[k]; break; }
+      if (isAlliedOrSelf(G.districts[path[k]].owner, m.owner)) { safeStation = path[k]; break; }
     }
     if (safeStation === null) safeStation = capitalOf(m.owner);
     G.marches.splice(i, 1);
@@ -6549,15 +7148,20 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
   if (!T) return { ok: false, msg: '無效目標' };
   const useRail = !!(opts && opts.rail);
   const clean = [];
-  let owner = -1;
+  let owner = (opts && opts.owner != null) ? opts.owner : -1;
   for (const s of sourcesInput) {
     const S = G.districts[s.from];
     if (!S) continue;
-    if (owner < 0) owner = S.owner;
-    if (S.owner !== owner) continue;
+    if (owner < 0) {
+      if (S.owner === G.playerId || total(S.units) > 0) owner = S.owner;
+      else if (S.alliedUnits && G.playerId >= 0 && S.alliedUnits[G.playerId]) owner = G.playerId;
+      else owner = S.owner;
+    }
+    if (!isAlliedOrSelf(S.owner, owner)) continue;
+    const availU = unitsOfInDistrict(S, owner);
     let railPath = null;
     if (useRail) {
-      if (T.owner !== owner) return { ok: false, msg: '鐵路載人調動僅限己方領地之間' };
+      if (!isAlliedOrSelf(T.owner, owner)) return { ok: false, msg: '鐵路載人調動僅限己方或同盟領地之間' };
       railPath = findOperationalRailPath(s.from, to, owner);
       if (!railPath) continue;
     } else if (!ADJ[s.from].includes(to)) {
@@ -6566,12 +7170,12 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     const send = zero();
     let cnt = 0;
     for (const t of UT) {
-      const n = Math.min(Math.max(0, s.send[t] | 0), S.units[t] | 0);
+      const n = Math.min(Math.max(0, s.send[t] | 0), availU[t] | 0);
       if (n > 0) { send[t] = n; cnt += n; }
     }
-    if (cnt > 0) clean.push({ from: s.from, send, cnt, org: getOrg(S), railPath });
+    if (cnt > 0) clean.push({ from: s.from, send, cnt, org: orgOfInDistrict(S, owner), railPath });
   }
-  if (!clean.length) return { ok: false, msg: useRail ? '兩地之間沒有已完工的己方鐵路相連' : '沒有可出發的部隊' };
+  if (!clean.length) return { ok: false, msg: useRail ? '兩地之間沒有已完工的己方或盟友鐵路相連' : '沒有可出發的部隊' };
 
   // Reserve 1 free train per new non-merging Express Troop Train
   if (useRail) {
@@ -6586,9 +7190,9 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
   }
 
   const targetOwner = T.owner;
-  if (targetOwner !== owner) {
+  const isFriendlyMove = isAlliedOrSelf(owner, targetOwner);
+  if (!isFriendlyMove) {
     const r = rel(owner, targetOwner);
-    if (r === 'ally') return { ok: false, msg: '不可進攻同盟領地' };
     if (r === 'truce') return { ok: false, msg: '停戰協議生效中，無法進攻' };
     if (r === 'nap') {
       const ri = relInfo(owner, targetOwner);
@@ -6602,19 +7206,19 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     }
   }
 
-  // Require ground units if attacking empty enemy province (friendly transfer allowed for any unit)
+  // Require ground units if attacking empty enemy province (friendly/allied transit allowed for any unit)
   const mergedSend = zero();
   clean.forEach(c => UT.forEach(t => { mergedSend[t] += c.send[t]; }));
-  if (targetOwner !== owner && total(T.units) === 0 && !findBattleAt(to) && !hasGround(mergedSend)) {
+  if (!isFriendlyMove && total(T.units) === 0 && alliedGarrisonTotal(T) === 0 && !findBattleAt(to) && !hasGround(mergedSend)) {
     return { ok: false, msg: '海軍／無人機無法獨自佔領，請編入地面部隊' };
   }
 
   const planId = (opts && opts.planId) ? opts.planId : null;
-  const isAtkOrder = targetOwner !== owner;
+  const isAtkOrder = !isFriendlyMove;
   const launched = [];
   for (const c of clean) {
     const S = G.districts[c.from];
-    UT.forEach(t => { S.units[t] = Math.max(0, (S.units[t] | 0) - c.send[t]); });
+    takeUnitsFromDistrict(S, owner, c.send);
     const sea = !useRail && isSeaLink(c.from, to);
     const startOrg = useRail ? RAIL_REDEPLOY_ORG : clamp(c.org, 15, 100);
     let dur;
@@ -6681,7 +7285,7 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     }
   }
 
-  if (targetOwner === G.playerId && owner !== G.playerId) {
+  if (targetOwner === G.playerId && owner !== G.playerId && rel(owner, G.playerId) !== 'ally') {
     emitEvent({ type: 'toast', msg: `警訊：${nat(owner)}部隊正朝 ${DEFS[to].short} 進軍！`, kind: 'lose' });
     if (G.autoPause && !G.paused) {
       G.paused = true;
@@ -6692,7 +7296,7 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
   if (useRail) { G.ver++; markDirty('logi', 'terr'); }
   markDirty('badge', 'hud');
   G.uiDirty++;
-  return { ok: true, count: clean.length, total: total(mergedSend), marches: launched, isAtk: targetOwner !== owner, isRail: useRail };
+  return { ok: true, count: clean.length, total: total(mergedSend), marches: launched, isAtk: isAtkOrder, isRail: useRail };
 }
 
 // ================== CAPTURE & WIN CHECK ==================
@@ -6700,6 +7304,10 @@ function captureProvince(T, newOwner, units, orgVal) {
   const prev = T.owner;
   T.owner = newOwner;
   T.units = Object.assign(zero(), units);
+  T.alliedUnits = {};
+  if (G.factions[newOwner] && prev !== newOwner) {
+    G.factions[newOwner].aggression = Math.min(100, (G.factions[newOwner].aggression || 0) + 6);
+  }
   if (typeof G !== 'undefined' && G && newOwner === G.playerId && prev !== newOwner && typeof HKAudio !== 'undefined') {
     HKAudio.playCapture();
   }
@@ -6732,13 +7340,24 @@ function captureProvince(T, newOwner, units, orgVal) {
   G.uiDirty++;
   if (ownedBy(prev).length === 0) {
     const FP = G.factions[prev];
+    const oldAllies = alliesOf(prev);
     FP.alive = false;
     FP.gold = 0;
     FP.mp = 0;
-    G.offers = G.offers.filter(o => o.from !== prev);
-    // Clean up any marches & plans belonging to eliminated faction
+    G.offers = G.offers.filter(o => o.from !== prev && o.enemy !== prev);
+    for (const d of G.districts) { if (d.alliedUnits && d.alliedUnits[prev]) delete d.alliedUnits[prev]; }
+    if (G.airZones) for (const zk of Object.keys(G.airZones)) { if (G.airZones[zk].wings) delete G.airZones[zk].wings[prev]; }
+    for (const af of oldAllies) cleanupAllianceBetween(prev, af);
+    if (G.rel) {
+      for (const k of Object.keys(G.rel)) {
+        const parts = k.split('-');
+        if (+parts[0] === prev || +parts[1] === prev) delete G.rel[k];
+      }
+    }
     G.marches = G.marches.filter(m => m.owner !== prev);
     if (Array.isArray(G.plans)) G.plans = G.plans.filter(p => p.owner !== prev);
+    pruneSupportMarks();
+    markDirty('terr', 'logi', 'badge', 'dip', 'plan', 'air', 'hud');
     logEv(`${nat(prev)}被徹底消滅！`, 'elim', [prev, newOwner]);
   }
   checkPlanCompletions();
@@ -6858,7 +7477,8 @@ function startOrJoinBattle(m) {
 
 function computeBattleFactors(b) {
   const T = G.districts[b.to], DT = DEFS[b.to];
-  const attN = total(b.attUnits), defN = total(T.units);
+  const cDef = combinedDefUnits(T, b.attOwner);
+  const attN = total(b.attUnits), defN = cDef.totN;
   const attT = techOf(b.attOwner), defT = techOf(b.defOwner);
 
   const extraAxes = Math.max(0, b.attAxes.length - 1);
@@ -6897,10 +7517,10 @@ function computeBattleFactors(b) {
   const defMul = Math.max(0.30, (1 + Math.max(0, terrDef + fortBonus - airMod.reconDefCut) + airMod.defAirBonus) * (1 - defUtilPen) * (defSupShort ? 0.75 : 1.0) * (lsActive ? 1.25 : 1.0) * defAiMul);
 
   const qA = unitPowerPerMan(b.attUnits, b.attOwner, DT.terrain, true);
-  const qD = unitPowerPerMan(T.units, b.defOwner, DT.terrain, false);
+  const qD = unitPowerPerMan(cDef.merged, b.defOwner, DT.terrain, false);
 
   const attPow = Math.max(1, attN * qA * attMul * (0.48 + 0.52 * (b.attOrg / 100)));
-  const defPow = Math.max(1, defN * qD * defMul * (0.48 + 0.52 * (getOrg(T) / 100)));
+  const defPow = Math.max(1, defN * qD * defMul * (0.48 + 0.52 * (cDef.avgOrg / 100)));
 
   const encircled = findRetreatDistrict(b.to, b.defOwner) === null;
   const smokeActive = !!(b.isSea && G.day < b.smokeEnd);
@@ -6941,6 +7561,8 @@ function finishBattle(b, attackerWon, reasonText) {
   if (attackerWon) {
     const retreatTo = findRetreatDistrict(b.to, defOwner);
     const remDef = total(T.units);
+    const oldAllied = T.alliedUnits ? Object.assign({}, T.alliedUnits) : {};
+    T.alliedUnits = {};
     if (retreatTo === null) {
       encircled = true;
       // 60–100% lost/surrendered in true encirclement pocket; entire pocket collapses
@@ -6948,6 +7570,10 @@ function finishBattle(b, attackerWon, reasonText) {
       const powLoss = Math.round(remDef * lossPct);
       b.defLoss += Math.max(remDef, powLoss);
       T.units = zero();
+      for (const ak of Object.keys(oldAllied)) {
+        const ae = oldAllied[ak];
+        if (ae && ae.units) b.defLoss += total(ae.units);
+      }
     } else {
       const rearLoss = Math.round(remDef * 0.12);
       b.defLoss += rearLoss;
@@ -6956,6 +7582,15 @@ function finishBattle(b, attackerWon, reasonText) {
       retreatName = DEFS[retreatTo].short;
       returnUnitsToProvince(retreatTo, defOwner, survivors, 25);
       T.units = zero();
+      for (const ak of Object.keys(oldAllied)) {
+        const af = +ak, ae = oldAllied[ak];
+        if (ae && ae.units && total(ae.units) > 0 && G.factions[af] && G.factions[af].alive) {
+          const aLoss = Math.round(total(ae.units) * 0.12);
+          b.defLoss += aLoss;
+          const aSurv = scaleUnitsToTotal(ae.units, Math.max(0, total(ae.units) - aLoss));
+          returnUnitsToProvince(retreatTo, af, aSurv, 25);
+        }
+      }
     }
     const postOrg = clamp(b.attOrg + 14, 35, 85);
     captureProvince(T, attOwner, b.attUnits, postOrg);
@@ -7046,11 +7681,24 @@ function stepBattle(b, dt) {
   applyLogisticsAttrition(b.defOwner, 0.08 * dt, b.to);
   applyLogisticsAttrition(b.attOwner, 0.06 * dt, b.attOrigin);
 
+  const cDefStep = combinedDefUnits(T, b.attOwner);
   if (b.defCasAcc >= 1) {
-    const k = Math.min(f.defN, Math.floor(b.defCasAcc));
+    const k = Math.min(cDefStep.totN, Math.floor(b.defCasAcc));
     b.defCasAcc -= k;
     b.defLoss += k;
-    T.units = scaleUnitsToTotal(T.units, f.defN - k);
+    if (cDefStep.totN > 0) {
+      let remK = k;
+      const ownShare = Math.min(cDefStep.ownN, Math.round(k * (cDefStep.ownN / cDefStep.totN)));
+      T.units = scaleUnitsToTotal(T.units, Math.max(0, cDefStep.ownN - ownShare));
+      remK -= ownShare;
+      for (let ai = 0; ai < cDefStep.allyEntries.length && remK > 0; ai++) {
+        const ae = cDefStep.allyEntries[ai];
+        const share = (ai === cDefStep.allyEntries.length - 1) ? Math.min(ae.n, remK) : Math.min(ae.n, Math.round(k * (ae.n / cDefStep.totN)));
+        ae.entry.units = scaleUnitsToTotal(ae.entry.units, Math.max(0, ae.n - share));
+        remK -= share;
+        if (total(ae.entry.units) <= 0) delete T.alliedUnits[ae.fid];
+      }
+    }
   }
   if (b.attCasAcc >= 1) {
     const k = Math.min(f.attN, Math.floor(b.attCasAcc));
@@ -7060,9 +7708,11 @@ function stepBattle(b, dt) {
   }
 
   setOrg(T, getOrg(T) - defOrgLoss);
+  for (const ae of cDefStep.allyEntries) ae.entry.org = clamp((ae.entry.org || 80) - defOrgLoss, 0, 100);
   b.attOrg = clamp(b.attOrg - attOrgLoss, 0, 100);
 
-  const orgShare = b.attOrg / Math.max(1, b.attOrg + getOrg(T));
+  const cDefAfter = combinedDefUnits(T, b.attOwner);
+  const orgShare = b.attOrg / Math.max(1, b.attOrg + cDefAfter.avgOrg);
   const powShare = f.attPow / Math.max(1, f.attPow + f.defPow);
   const targetProg = clamp(Math.round((orgShare * 0.65 + powShare * 0.35) * 100), 1, 99);
   b.progress = Math.round(b.progress + (targetProg - b.progress) * Math.min(1, dt * 6));
@@ -7073,8 +7723,8 @@ function stepBattle(b, dt) {
     else b.stage = 2;
   }
 
-  const defNow = total(T.units), attNow = total(b.attUnits);
-  if (getOrg(T) <= 0 || defNow <= 0) {
+  const defNow = cDefAfter.totN, attNow = total(b.attUnits);
+  if ((cDefAfter.avgOrg <= 0 && cDefAfter.allyN > 0) || (getOrg(T) <= 0 && cDefAfter.allyN === 0) || defNow <= 0) {
     return finishBattle(b, true, '突破佔領');
   }
   if (b.attOrg <= 0 || attNow <= 0) {
@@ -7388,12 +8038,15 @@ function aiTick(fid) {
     G.uiDirty++;
   }
 
-  // 6. Coordinated Multi-Front Flanking Attacks
+  // 6. Coordinated Multi-Front Flanking Attacks (includes forces stationed in allied territory!)
   const activeWars = warsOf(fid);
+  const myAllies = alliesOf(fid);
+  const supMarks = (G.playerId >= 0 && myAllies.includes(G.playerId)) ? pruneSupportMarks() : [];
+  const forceDists = factionDistrictsWithForces(fid);
   if (activeWars.length) {
     const busyFrom = new Set(G.marches.filter(m => m.owner === fid && !m.returning).map(m => m.from));
     const candTargets = new Set();
-    for (const d of mine) {
+    for (const d of forceDists) {
       for (const n of ADJ[d.id]) {
         if (activeWars.includes(G.districts[n].owner)) candTargets.add(n);
       }
@@ -7404,14 +8057,15 @@ function aiTick(fid) {
       if (findBattleAt(tid) && findBattleAt(tid).attOwner !== fid) continue;
       const srcs = [];
       let sumAvail = 0;
-      for (const d of mine) {
+      for (const d of forceDists) {
         if (!ADJ[d.id].includes(tid) || busyFrom.has(d.id)) continue;
-        if (findBattleAt(d.id) || getOrg(d) < 42) continue;
-        const tot = total(d.units);
+        if (findBattleAt(d.id) || orgOfInDistrict(d, fid) < 42) continue;
+        const du = unitsOfInDistrict(d, fid);
+        const tot = total(du);
         const sendN = Math.round(tot * 0.65);
         const minSendAi = (isSeaLink(d.id, tid) && total(T.units) <= 150) ? 100 : 200;
         if (sendN >= minSendAi) {
-          const u = scaleUnitsToTotal(d.units, sendN);
+          const u = scaleUnitsToTotal(du, sendN);
           if (hasGround(u)) {
             srcs.push({ from: d.id, send: u });
             sumAvail += sendN;
@@ -7419,26 +8073,35 @@ function aiTick(fid) {
         }
       }
       if (!srcs.length) continue;
-      const defTot = total(T.units);
+      const defTot = total(T.units) + alliedGarrisonTotal(T);
       const flankBoost = 1 + (srcs.length - 1) * 0.25;
       const effRatio = (sumAvail * flankBoost) / Math.max(150, defTot);
       if (effRatio >= (1.05 / P.aggr)) {
         const hubBonus = (DEFS[tid].powerHub || DEFS[tid].waterHub) ? 2.2 : 1.0;
-        const sc = effRatio * hubBonus * (1 + DEFS[tid].income / 14);
+        const supBoost = supMarks.some(sm => ADJ[sm].includes(tid)) ? 1.8 : 1.0;
+        const sc = effRatio * hubBonus * supBoost * (1 + DEFS[tid].income / 14);
         if (sc > bestScore) { bestScore = sc; bestPlan = { srcs, tid }; }
       }
     }
     if (bestPlan) {
-      launchMarch(bestPlan.srcs, bestPlan.tid, false);
+      launchMarch(bestPlan.srcs, bestPlan.tid, false, { owner: fid });
     }
   }
 
-  // 7. Rear province reinforcement (prefers Railway Strategic Redeployment to staging line distToFront===1)
+  // 7. Coalition Rear Reinforcement (prioritizes Support Marks 3x & threatened allied fronts over allied rails!)
+  const prioGoals = [];
+  const coalIds = G.districts.filter(d => isAlliedOrSelf(fid, d.owner));
+  for (const sm of supMarks) {
+    if (G.districts[sm] && isAlliedOrSelf(fid, G.districts[sm].owner)) prioGoals.push(sm);
+  }
   const distToFront = {};
   let q = [];
-  for (const d of mine) {
-    if (ADJ[d.id].some(n => activeWars.includes(G.districts[n].owner))) {
-      distToFront[d.id] = 0;
+  const goalSet = new Set(prioGoals);
+  for (const d of coalIds) {
+    const isOwnFront = d.owner === fid && ADJ[d.id].some(n => activeWars.includes(G.districts[n].owner));
+    const isAllyThreat = d.owner !== fid && myAllies.includes(d.owner) && (activeWars.some(w => ADJ[d.id].some(n => G.districts[n].owner === w)) || (findBattleAt(d.id) && activeWars.includes(findBattleAt(d.id).attOwner)));
+    if (goalSet.has(d.id) || isOwnFront || isAllyThreat) {
+      distToFront[d.id] = goalSet.has(d.id) ? 0 : 1;
       q.push(d.id);
     }
   }
@@ -7446,7 +8109,7 @@ function aiTick(fid) {
     const nq = [];
     for (const a of q) {
       for (const n of ADJ[a]) {
-        if (G.districts[n].owner === fid && distToFront[n] === undefined) {
+        if (isAlliedOrSelf(fid, G.districts[n].owner) && distToFront[n] === undefined) {
           distToFront[n] = distToFront[a] + 1;
           nq.push(n);
         }
@@ -7454,23 +8117,34 @@ function aiTick(fid) {
     }
     q = nq;
   }
-  for (const d of mine) {
+  for (const d of forceDists) {
     const dval = distToFront[d.id];
     if (dval === undefined || dval <= 0) continue;
-    if (total(d.units) < 600) continue;
+    const du = unitsOfInDistrict(d, fid);
+    const minStay = d.owner === fid ? 600 : 350;
+    if (total(du) < minStay) continue;
     if (G.marches.some(m => m.owner === fid && m.from === d.id)) continue;
-    const send = scaleUnitsToTotal(d.units, Math.round(total(d.units) * 0.55));
-    if (total(send) < 200) continue;
+    const send = scaleUnitsToTotal(du, Math.round(total(du) * 0.55));
+    if (total(send) < 180) continue;
     if (dval >= 2 && freeTrainsOf(fid) >= 1) {
-      const railDest = mine.find(x => distToFront[x.id] === 1 && x.id !== d.id && findOperationalRailPath(d.id, x.id, fid));
-      if (railDest) {
-        const res = launchMarch([{ from: d.id, send }], railDest.id, false, { rail: true });
-        if (res.ok) continue;
+      const targetRail = prioGoals.find(gid => gid !== d.id && findOperationalRailPath(d.id, gid, fid)) ||
+        coalIds.map(x => x.id).find(xid => distToFront[xid] <= 1 && xid !== d.id && findOperationalRailPath(d.id, xid, fid));
+      if (targetRail != null) {
+        const res = launchMarch([{ from: d.id, send }], targetRail, false, { rail: true, owner: fid });
+        if (res.ok) {
+          if (myAllies.includes(G.playerId) && (G.districts[targetRail].owner === G.playerId || goalSet.has(targetRail))) {
+            logEv(`🤝 盟友${nat(fid)}響應聯合作戰，正搭運兵專列馳援 ${DEFS[targetRail].short}！`, 'dip', [fid, G.playerId]);
+          }
+          continue;
+        }
       }
     }
-    const next = ADJ[d.id].find(n => G.districts[n].owner === fid && distToFront[n] === dval - 1);
+    const next = ADJ[d.id].find(n => isAlliedOrSelf(fid, G.districts[n].owner) && distToFront[n] === dval - 1);
     if (next !== undefined) {
-      launchMarch([{ from: d.id, send }], next, false);
+      const res = launchMarch([{ from: d.id, send }], next, false, { owner: fid });
+      if (res.ok && myAllies.includes(G.playerId) && (goalSet.has(next) || (G.districts[next].owner === G.playerId && d.owner !== G.playerId))) {
+        logEv(`🤝 盟友${nat(fid)}正調兵馳援 ${DEFS[next].short}！`, 'dip', [fid, G.playerId]);
+      }
     }
   }
 }
@@ -7482,6 +8156,7 @@ function processDailyRollover() {
     F.gold += dailyFundsOf(F.id);
     F.mp = Math.min(30000, F.mp + dailyManpowerOf(F.id));
     F.rp += dailyTechOf(F.id);
+    if (F.aggression > 0) F.aggression = Math.max(0, F.aggression - 1.5);
   }
   for (const d of G.districts) {
     if (d.unrest > 0) d.unrest = Math.max(0, d.unrest - 1);
@@ -7514,9 +8189,21 @@ function stepSimulation(dtDays) {
       const maxR = maxResOf(d.owner);
       const prevP = d.bufPwr > 0.01, prevW = d.bufWat > 0.01;
       if (s.activeP) d.bufPwr = Math.min(maxR, d.bufPwr + 2.0 * step);
-      else d.bufPwr = Math.max(0, d.bufPwr - 1.0 * step);
+      else if (s.allyPwrSup) {
+        if (!d._allyPwrLog) {
+          d._allyPwrLog = true;
+          if (d.owner === G.playerId) logEv(`⚡ 盟友水電支援：${DEFS[i].name} 獲得相鄰盟友緊急供電！`, 'dip', [d.owner]);
+        }
+      } else d.bufPwr = Math.max(0, d.bufPwr - 1.0 * step);
+      if (!s.allyPwrSup) d._allyPwrLog = false;
       if (s.activeW) d.bufWat = Math.min(maxR, d.bufWat + 2.0 * step);
-      else d.bufWat = Math.max(0, d.bufWat - 1.0 * step);
+      else if (s.allyWatSup) {
+        if (!d._allyWatLog) {
+          d._allyWatLog = true;
+          if (d.owner === G.playerId) logEv(`💧 盟友水電支援：${DEFS[i].name} 獲得相鄰盟友緊急供水！`, 'dip', [d.owner]);
+        }
+      } else d.bufWat = Math.max(0, d.bufWat - 1.0 * step);
+      if (!s.allyWatSup) d._allyWatLog = false;
       if ((d.bufPwr > 0.01) !== prevP || (d.bufWat > 0.01) !== prevW) logiFlipped = true;
 
       if (d.lastStandEnd > prevDay && d.lastStandEnd <= G.day) {
@@ -7531,6 +8218,15 @@ function stepSimulation(dtDays) {
           const baseRec = 10 + (techOf(d.owner).a1 ? 4 : 0);
           const recRate = hampered ? baseRec * 0.35 : baseRec;
           setOrg(d, Math.min(maxOrgCap, getOrg(d) + recRate * step));
+        }
+        if (d.alliedUnits) {
+          for (const ak of Object.keys(d.alliedUnits)) {
+            const ae = d.alliedUnits[ak];
+            if (ae && ae.org < maxOrgCap) {
+              const ar = hampered ? (10 + (techOf(+ak).a1 ? 4 : 0)) * 0.35 : (10 + (techOf(+ak).a1 ? 4 : 0));
+              ae.org = Math.min(maxOrgCap, ae.org + ar * step);
+            }
+          }
         }
       }
 
@@ -7639,9 +8335,9 @@ function stepSimulation(dtDays) {
           G.uiDirty++;
         } else {
           const T = G.districts[m.to];
-          if (T.owner === m.owner) {
+          if (isAlliedOrSelf(T.owner, m.owner)) {
             G.marches.splice(i, 1);
-            returnUnitsToProvince(m.to, m.owner, m.units, m.org);
+            addUnitsToDistrict(T, m.owner, m.units, m.org);
             if (m.isRail) G.ver++;
             notifyPlansAfterWave([m.to], m.owner, false);
             G.uiDirty++;
@@ -7707,6 +8403,8 @@ function newGame(playerId, difficulty) {
     districts: [],
     factions: [],
     rel: {},
+    dipMeta: {},
+    supportMarks: [],
     rails: {},
     airZones: {},
     plans: [],
@@ -7722,6 +8420,7 @@ function newGame(playerId, difficulty) {
       id: i,
       owner: d.p,
       units: Object.assign(zero(), d.units),
+      alliedUnits: {},
       org: 90,
       b: { fort: 0, util: 0, hub: 0 },
       bufPwr: MAX_RES,
@@ -7742,6 +8441,7 @@ function newGame(playerId, difficulty) {
       mp: 3200,
       rp: 10,
       tech: {},
+      aggression: 0,
       aggr: 0.85 + Math.random() * 0.3,
       pref,
       trains: { civ: 0, arm: 0 },
@@ -7768,7 +8468,8 @@ function saveGame() {
         autoPause: G.autoPause, difficulty: G.difficulty, playerId: G.playerId,
         over: G.over, winType: G.winType, nextId: G.nextId, ver: G.ver,
         log: G.log.slice(-200), districts: G.districts, factions: G.factions,
-        rel: G.rel, rails: G.rails || {}, plans: G.plans || [], offers: G.offers, marches: G.marches, battles: G.battles,
+        rel: G.rel, dipMeta: G.dipMeta || {}, supportMarks: G.supportMarks || [],
+        rails: G.rails || {}, airZones: G.airZones || {}, plans: G.plans || [], offers: G.offers, marches: G.marches, battles: G.battles,
         lastReport: G.lastReport || null
       },
       ui: {
@@ -7826,7 +8527,10 @@ function loadGame() {
     d.G.battles = Array.isArray(d.G.battles) ? d.G.battles : [];
     d.G.offers = Array.isArray(d.G.offers) ? d.G.offers : [];
     if (!d.G.airZones || typeof d.G.airZones !== 'object') d.G.airZones = {};
+    if (!d.G.dipMeta || typeof d.G.dipMeta !== 'object') d.G.dipMeta = {};
+    if (!Array.isArray(d.G.supportMarks)) d.G.supportMarks = [];
     d.G.districts.forEach(x => {
+      if (!x.alliedUnits || typeof x.alliedUnits !== 'object') x.alliedUnits = {};
       if (!Array.isArray(x.recruitQ)) x.recruitQ = [];
       if (x.buildQ === undefined) x.buildQ = null;
       if (typeof x.org !== 'number') x.org = 90;
@@ -7846,6 +8550,7 @@ function loadGame() {
       if (!Array.isArray(F.trainQ)) F.trainQ = [];
       if (typeof F.gotStarterTrains !== 'boolean') F.gotStarterTrains = false;
       if (typeof F.trainAttrAcc !== 'number') F.trainAttrAcc = 0;
+      if (typeof F.aggression !== 'number') F.aggression = 0;
       const hasOpRail = Object.values(d.G.rails).some(r => r && r.owner === F.id && r.level >= 1);
       if (hasOpRail && !F.gotStarterTrains && F.trains.civ === 0 && F.trains.arm === 0) {
         F.gotStarterTrains = true;
@@ -7878,7 +8583,7 @@ const ui = {
   tfaMode: false, tfaStep: 'targets', tfaTargets: [], tfaStaging: [], tfaCommitPct: 75, tfaPosture: 'aggressive', tfaSplitApplied: false,
   panelCollapsed: false, logOnlyMine: false,
   orientOverride: null, layoutMode: 'landscape',
-  disp: null, ovTab: 'dip',
+  disp: null, ovTab: 'dip', dipBdKey: '',
   openBattleId: null, openAmphibId: null, endedBattleCache: null
 };
 const tipEl = $('#maptip');
@@ -8037,31 +8742,31 @@ function setScreen(scr) {
 function isValidDispatchTarget(fromId, targetId) {
   if (!G || fromId == null || targetId == null || fromId === targetId) return false;
   const S = G.districts[fromId], T = G.districts[targetId];
-  if (!S || !T || S.owner !== G.playerId || total(S.units) <= 0) return false;
+  if (!S || !T || !isAlliedOrSelf(S.owner, G.playerId) || total(unitsOfInDistrict(S, G.playerId)) <= 0) return false;
   if (ADJ[fromId].includes(targetId)) {
     const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
-    return r === 'self' || r === 'war' || r === 'neutral' || r === 'nap';
+    return r === 'self' || r === 'ally' || r === 'war' || r === 'neutral' || r === 'nap';
   }
-  return T.owner === G.playerId && !!findOperationalRailPath(fromId, targetId, G.playerId);
+  return isAlliedOrSelf(T.owner, G.playerId) && !!findOperationalRailPath(fromId, targetId, G.playerId);
 }
 function syncDispatchBar() {
   const txt = $('#dispatchbar-txt');
   if (!txt || !G || !ui.dispatchMode) return;
   const from = ui.dispatchFrom;
   const nm = (from != null && DEFS[from]) ? DEFS[from].short : '';
-  const n = (from != null && G.districts[from]) ? total(G.districts[from].units) : 0;
+  const n = (from != null && G.districts[from]) ? total(unitsOfInDistrict(G.districts[from], G.playerId)) : 0;
   txt.textContent = `派兵模式（${nm} · ${fmtNum(n)} 人）：請點選亮起的目標地塊`;
 }
 function toggleDispatchMode(force, fromId) {
   const want = typeof force === 'boolean' ? force : !ui.dispatchMode;
   if (want) {
     const fid = fromId != null ? fromId : ui.sel;
-    if (fid == null || !G || !G.districts[fid] || G.districts[fid].owner !== G.playerId) {
-      toast('請先選取我方分區', 'lose');
+    if (fid == null || !G || !G.districts[fid] || !isAlliedOrSelf(G.districts[fid].owner, G.playerId)) {
+      toast('請先選取我方或已駐軍的同盟分區', 'lose');
       return;
     }
-    if (total(G.districts[fid].units) <= 0) {
-      toast('該分區目前無可派遣兵力（空防）', 'lose');
+    if (total(unitsOfInDistrict(G.districts[fid], G.playerId)) <= 0) {
+      toast('該分區目前無我方可派遣兵力', 'lose');
       return;
     }
     if (ui.railMode) toggleRailMode(false);
@@ -9738,30 +10443,31 @@ function selectDistrict(id, expandPanel = true) {
 
 function openDispatch(from, to) {
   const S = G.districts[from], T = G.districts[to];
-  if (!S || !T || S.owner !== G.playerId) return;
+  if (!S || !T || !isAlliedOrSelf(S.owner, G.playerId)) return;
   const isAdj = ADJ[from].includes(to);
-  const isAtk = T.owner !== G.playerId;
+  const isAllyTarget = T.owner !== G.playerId && rel(G.playerId, T.owner) === 'ally';
+  const isAtk = T.owner !== G.playerId && !isAllyTarget;
   const railPath = !isAtk ? findOperationalRailPath(from, to, G.playerId) : null;
   if (!isAdj && !railPath) return;
-  const r = isAtk ? rel(G.playerId, T.owner) : 'self';
-  if (r === 'ally') { toast('無法進攻同盟領地', 'lose'); return; }
+  const r = isAtk ? rel(G.playerId, T.owner) : (isAllyTarget ? 'ally' : 'self');
   if (r === 'truce') { toast('停戰協議期間無法進攻', 'lose'); return; }
 
-  // Gather candidate adjacent friendly origins for flanking
+  // Gather candidate adjacent friendly & allied-stationed origins for flanking
   const fronts = [];
   const addF = fid => {
     const D = G.districts[fid];
-    if (!D || D.owner !== G.playerId) return;
-    const maxTot = total(D.units);
+    if (!D || !isAlliedOrSelf(D.owner, G.playerId)) return;
+    const u = unitsOfInDistrict(D, G.playerId);
+    const maxTot = total(u);
     if (maxTot > 0 || fid === from) {
-      fronts.push({ from: fid, avail: Object.assign(zero(), D.units), maxTot, active: fid === from, send: zero() });
+      fronts.push({ from: fid, avail: Object.assign(zero(), u), maxTot, active: fid === from, send: zero() });
     }
   };
   addF(from);
   if (isAtk) {
-    ADJ[to].forEach(n => { if (n !== from && G.districts[n].owner === G.playerId) addF(n); });
+    ADJ[to].forEach(n => { if (n !== from && isAlliedOrSelf(G.districts[n].owner, G.playerId)) addF(n); });
   }
-  ui.disp = { from, to, isAtk, isAdj, relState: r, fronts, pct: 50, preset: '50', useRail: !isAdj && !!railPath, railPath };
+  ui.disp = { from, to, isAtk, isAdj, isAllyTarget, relState: r, fronts, pct: 50, preset: '50', useRail: !isAdj && !!railPath, railPath };
   applyDispPreset('50');
   renderDispatchShell();
   $('#dispatchov').classList.add('on');
@@ -9819,7 +10525,7 @@ function renderDispatchShell() {
     <div class="rail-warn" id="rail-warn" style="display:${useRail ? 'block' : 'none'}">⚠️ 運兵專列期間組織度降至 15%，請送至前線後方安全站重整！</div>
   ` : '';
 
-  const ctaTxt = !isAtk ? (useRail ? '🚆 派出運兵專列' : '➜ 確認調動')
+  const ctaTxt = !isAtk ? (useRail ? '🚆 派出運兵專列' : (relState === 'ally' ? '🤝 借道駐防／增援盟友' : '➜ 確認調動'))
     : relState === 'neutral' ? `⚔ 宣戰並${sea ? '渡海登陸' : '進軍'}`
     : (sea ? '⚓ 發動渡海登陸' : '⚔ 發動進軍');
 
@@ -10462,7 +11168,8 @@ function renderPanel(force) {
   document.querySelectorAll('#inspector .tab').forEach(b => b.classList.toggle('on', b.dataset.v === ui.tab));
   const pv = $('#preview'); if (pv && pv.innerHTML) pv.innerHTML = '';
   if (ui.tab === 'nations') {
-    const k = `nat:${G.ver}:${G.offers.length}:${curDayInt()}:${Object.keys(G.rel).length}`;
+    const dv = ensureDirtyMap();
+    const k = `nat:${G.ver}:${dv ? dv.dip : 0}:${G.offers.length}:${curDayInt()}:${Object.keys(G.rel).length}:${ui.dipBdKey || ''}`;
     if (!force && k === lastPanelKey) return;
     lastPanelKey = k;
     el.innerHTML = buildNationsHTML(); return;
@@ -10496,15 +11203,16 @@ function renderPanel(force) {
   const btl0 = findBattleAt(id);
   const myMarches0 = G.marches.filter(m => m.from === id || m.to === id).map(m => `${m.id}:${m.returning ? 1 : 0}`).join(',');
   const fp0 = G.factions[G.playerId];
-  const dpKey = `d:${id}:${d.owner}:${total(d.units)}:${Math.round(getOrg(d))}:${d.b.fort}|${d.b.util}|${d.b.hub}:${d.recruitQ.length}:${d.buildQ ? d.buildQ.id : 0}:${myMarches0}:${btl0 ? btl0.id + ':' + Math.round(btl0.progress) : 0}:${isLastStandActive(id) ? 1 : 0}:${stL.pwrMode}:${stL.watMode}:${stL.supplyShort ? 1 : 0}:${stL.railTier}:${ui.dispatchMode ? ui.dispatchFrom : -1}:${ui.planMode ? 1 : 0}:${ui.railMode ? 1 : 0}:${Math.round(fp0.gold)}:${Math.round(fp0.mp)}:${fp0.trains.civ}|${fp0.trains.arm}:${fp0.trainQ.length}:${getFactionPlans(G.playerId).length}`;
+  const dvD = ensureDirtyMap();
+  const dpKey = `d:${id}:${d.owner}:${total(d.units)}:${alliedGarrisonTotal(d)}:${Math.round(getOrg(d))}:${d.b.fort}|${d.b.util}|${d.b.hub}:${d.recruitQ.length}:${d.buildQ ? d.buildQ.id : 0}:${myMarches0}:${btl0 ? btl0.id + ':' + Math.round(btl0.progress) : 0}:${isLastStandActive(id) ? 1 : 0}:${stL.pwrMode}:${stL.watMode}:${stL.supplyShort ? 1 : 0}:${stL.railTier}:${ui.dispatchMode ? ui.dispatchFrom : -1}:${ui.planMode ? 1 : 0}:${ui.railMode ? 1 : 0}:${Math.round(fp0.gold)}:${Math.round(fp0.mp)}:${fp0.trains.civ}|${fp0.trains.arm}:${fp0.trainQ.length}:${getFactionPlans(G.playerId).length}:${(G.supportMarks || []).join(',')}:${dvD ? dvD.dip : 0}`;
   if (!force && dpKey === lastPanelKey) {
     updateLiveBarsInPanel();
     return;
   }
   lastPanelKey = dpKey;
   const tot = total(d.units), org = Math.round(getOrg(d)), orgCol = org >= 65 ? '#4ade80' : org >= 35 ? '#fbbf24' : '#f87171';
-  const pwrCls = stL.pwrMode === 'ok' ? 'ok' : stL.pwrMode === 'res' ? 'warn' : 'bad';
-  const watCls = stL.watMode === 'ok' ? 'ok' : stL.watMode === 'res' ? 'warn' : 'bad';
+  const pwrCls = stL.pwrMode === 'ok' ? 'ok' : stL.pwrMode === 'ally' ? 'ally' : stL.pwrMode === 'res' ? 'warn' : 'bad';
+  const watCls = stL.watMode === 'ok' ? 'ok' : stL.watMode === 'ally' ? 'ally' : stL.watMode === 'res' ? 'warn' : 'bad';
   const supCls = stL.supplyShort ? 'bad' : (stL.supplyDemand > stL.supplyCap * 0.8 ? 'warn' : 'ok');
   const btl = findBattleAt(id);
   const relMarches = G.marches.filter(m => m.from === id || m.to === id);
@@ -10547,6 +11255,27 @@ function renderPanel(force) {
     }).join('');
   }
 
+  const myAlliesD = alliesOf(G.playerId);
+  const isAllyDist = !mine && rel(G.playerId, d.owner) === 'ally';
+  const myExpHere = isAllyDist ? unitsOfInDistrict(d, G.playerId) : zero();
+  const myExpN = total(myExpHere);
+  if ((mine || isAllyDist) && myAlliesD.length > 0) {
+    const marks = pruneSupportMarks();
+    const isMarked = marks.includes(id);
+    const transBtns = (mine && ownedBy(G.playerId).length > 1 && !btl)
+      ? myAlliesD.map(af => `<button type="button" class="btn sm" data-act="transferdist" data-id="${id}" data-f="${af}">🏳 移交${FDEFS[af].name}</button>`).join('')
+      : '';
+    h += `<div class="ally-box"><div class="ally-box-h"><span>🤝 聯合作戰支援</span><span>求援標記 ${marks.length}/${MAX_SUPPORT_MARKS}</span></div>` +
+      `<div class="ally-box-acts"><button type="button" class="btn sm sup-mark-btn ${isMarked ? 'on' : ''}" data-act="togsupmark" data-id="${id}">${isMarked ? '📍 已請求盟友支援' : '📍 請求盟友支援'}</button>${transBtns}</div></div>`;
+  }
+  if (alliedGarrisonTotal(d) > 0) {
+    const aRows = Object.keys(d.alliedUnits || {}).map(k => {
+      const af = +k, e = d.alliedUnits[k];
+      if (!e || !e.units || total(e.units) <= 0 || rel(d.owner, af) !== 'ally') return '';
+      return `<div class="row"><span class="chip" style="background:#059669;color:#ecfdf5">盟</span><span class="nm">${nat(af)}駐軍（${Math.round(e.org || 80)}%）</span><span class="cnt">${fmtNum(total(e.units))} 人</span></div>`;
+    }).join('');
+    if (aRows) h += `<h3>盟友借道駐軍<span>聯合協防</span></h3>${aRows}`;
+  }
   if (mine) {
     // Explicit Dispatch Mode Trigger + Quick adjacent targets (+ operational rail-connected non-adjacent friendly hubs!)
     const adjList = ADJ[id];
@@ -10557,9 +11286,9 @@ function renderPanel(force) {
     h += adjList.map(nid => {
       const T = G.districts[nid], sea = isSeaLink(id, nid);
       const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
-      const cls = r === 'self' ? 'ally' : sea ? 'sea' : (r === 'war' ? 'atk' : r === 'neutral' ? 'neu' : '');
-      const tag = r === 'self' ? (railReach.has(nid) ? '鐵路' : '調動') : sea ? '渡海' : (r === 'war' ? '進攻' : r === 'neutral' ? '中立' : REL_TXT[r]);
-      return `<button class="adj-btn ${cls}" data-act="opendisp" data-from="${id}" data-to="${nid}" ${r === 'ally' || r === 'truce' ? 'disabled' : ''}>${sea ? '⚓' : (r === 'self' ? '➜' : '⚔')} ${DEFS[nid].short} <small style="opacity:.8">${tag}</small></button>`;
+      const cls = (r === 'self' || r === 'ally') ? 'ally' : sea ? 'sea' : (r === 'war' ? 'atk' : r === 'neutral' ? 'neu' : '');
+      const tag = r === 'self' ? (railReach.has(nid) ? '鐵路' : '調動') : (r === 'ally' ? (railReach.has(nid) ? '盟軌' : '借道') : sea ? '渡海' : (r === 'war' ? '進攻' : r === 'neutral' ? '中立' : REL_TXT[r]));
+      return `<button class="adj-btn ${cls}" data-act="opendisp" data-from="${id}" data-to="${nid}" ${r === 'truce' ? 'disabled' : ''}>${sea ? '⚓' : (r === 'self' ? '➜' : r === 'ally' ? '🤝' : '⚔')} ${DEFS[nid].short} <small style="opacity:.8">${tag}</small></button>`;
     }).join('');
     h += farRail.map(nid => `<button class="adj-btn ally" data-act="opendisp" data-from="${id}" data-to="${nid}" style="border-color:#60a5fa;color:#e0f2fe">🚆 ${DEFS[nid].short} <small style="opacity:.85">運兵專列</small></button>`).join('');
     h += `</div>`;
@@ -10671,49 +11400,112 @@ function renderPanel(force) {
       return `<div class="row"><span class="chip t-${chipCls}">${B.icon}</span><span class="nm">${B.name} <small class="in">Lv ${lv}/${B.max} · ${durTxt}</small><small>${B.desc}</small></span>
         ${c === null ? '<span class="cost">已滿</span>' : `<span class="cost">${c}金</span><button class="btn sm" data-act="qbuild" data-k="${k}" ${e ? 'disabled' : ''} title="${e || ''}">興建</button>`}</div>`;
     }).join('');
+  } else if (isAllyDist) {
+    const adjList = ADJ[id];
+    const isDispThis = ui.dispatchMode && ui.dispatchFrom === id;
+    if (myExpN > 0) {
+      h += `<h3>借道進軍 / 調動<span><button class="btn sm ${isDispThis ? 'amber' : 'war'}" data-act="dispatchfrom" data-id="${id}" style="padding:1px 8px;font-size:10px">${isDispThis ? '取消派兵模式' : '⚔️ 從盟友境內出擊'}</button></span></h3><div class="adj-grid">`;
+      h += adjList.map(nid => {
+        const T = G.districts[nid], sea = isSeaLink(id, nid);
+        const r = T.owner === G.playerId ? 'self' : rel(G.playerId, T.owner);
+        const cls = (r === 'self' || r === 'ally') ? 'ally' : sea ? 'sea' : (r === 'war' ? 'atk' : 'neu');
+        const tag = r === 'self' ? '歸隊' : r === 'ally' ? '借道' : (r === 'war' ? '夾擊' : REL_TXT[r]);
+        return `<button class="adj-btn ${cls}" data-act="opendisp" data-from="${id}" data-to="${nid}" ${r === 'truce' ? 'disabled' : ''}>${r === 'self' ? '➜' : r === 'ally' ? '🤝' : '⚔'} ${DEFS[nid].short} <small>${tag}</small></button>`;
+      }).join('') + `</div>`;
+    } else {
+      h += `<div class="hint">同盟國領土：可自由借道駐防、沿盟友鐵路調動並從此處進攻共同敵人。</div>`;
+    }
   } else {
-    h += `<div class="hint">與 ${nat(d.owner)} 關係：<b>${REL_TXT[rel(G.playerId, d.owner)]}</b>。可先選中相鄰我方分區，再點擊此處發動進軍。</div>`;
+    h += `<div class="hint">與 ${nat(d.owner)} 關係：<b>${REL_TXT[rel(G.playerId, d.owner)]}</b>。可先選中相鄰我方或盟友駐軍分區，再點此處進軍。</div>`;
   }
   el.innerHTML = h;
 }
 
+function dipBreakdownHTML(title, ev, key) {
+  const rows = ev.breakdown.map(r => `<div class="dip-bd-row ${r.value > 0 ? 'pos' : r.value < 0 ? 'neg' : 'neu'}"><span>${r.label}</span><b>${r.value > 0 ? '+' : ''}${r.value}</b></div>`).join('');
+  return `<div class="dip-bd"><div class="dip-bd-h"><span>📊 ${title} 意願明細</span><button type="button" class="btn sm" data-act="dipbd" data-k="${key}" style="padding:0 5px;font-size:9px">收合</button></div>${rows}<div class="dip-bd-tot ${ev.accepted ? 'ok' : 'no'}"><span>總分（≥ 0 同意）</span><span>${ev.totalScore >= 0 ? '+' : ''}${ev.totalScore} ${ev.accepted ? '✓ 同意' : '✗ 拒絕'}</span></div></div>`;
+}
+function dipEvalPairHTML(actionType, targetFid, actKey, label, btnCls, extra, bdTitle) {
+  const p = G.playerId;
+  const ev = evaluateDiplomacy(actionType, p, targetFid, extra);
+  const cdKey = actKey === 'cta' ? ('cta_' + extra.enemyId) : actKey;
+  const cd = dipCdRem(p, targetFid, cdKey);
+  const key = `${actKey}:${targetFid}${extra && extra.enemyId != null ? ':' + extra.enemyId : ''}`;
+  const isOpen = ui.dipBdKey === key;
+  const scTxt = `${ev.totalScore >= 0 ? '+' : ''}${ev.totalScore}`;
+  const extraAttr = extra && extra.enemyId != null ? ` data-e="${extra.enemyId}"` : '';
+  const pill = `<span class="dip-pill ${ev.accepted ? 'ok' : 'no'} ${isOpen ? 'on' : ''}" data-act="dipbd" data-k="${key}" title="點擊展開意願評分明細">${ev.accepted ? `✓ 同意 (${scTxt})` : `✗ 拒絕 (${scTxt})`}</span>`;
+  const btn = `<button type="button" class="btn sm ${btnCls}" data-act="${actKey === 'cta' ? 'dipcta' : 'dip'}" data-k="${actKey}" data-f="${targetFid}"${extraAttr} ${cd > 0.01 ? 'disabled' : ''}>${label}${cd > 0.01 ? ` (${cd.toFixed(1)}天)` : ''}</button>`;
+  return { html: `<span class="dip-act-pair">${btn}${pill}</span>`, bd: isOpen ? dipBreakdownHTML(bdTitle, ev, key) : '' };
+}
+
 function buildNationsHTML() {
   const p = G.playerId;
+  const pWars = warsOf(p);
   const rows = G.factions.map(f => ({ f, ds: ownedBy(f.id) })).map(r => ({ ...r, u: r.ds.reduce((s, d) => s + total(d.units), 0) }));
   rows.sort((a, b) => (b.f.alive - a.f.alive) || (b.ds.length - a.ds.length) || (b.u - a.u));
-  let h = `<div class="perk" style="margin-top:0">開局全港保持中立，可依戰局自由結盟、互不侵犯或宣戰。</div>`;
+  let h = `<div class="perk" style="margin-top:0">多因素外交系統：點擊分數標籤可展開意願明細。同盟國可<b>借道駐軍、共享補給/鐵路/水電/制空權</b>，並進行<b>軍援與呼召參戰</b>。</div>`;
   if (G.offers.length) {
     h += `<h3>外交提議</h3>` + G.offers.map(o => {
+      if (o.type === 'cta') {
+        return `<div class="offer">${flagSVG(o.from, 'aoc-flag sm')}<span>盟友<b>${nat(o.from)}</b>呼召對<b>${nat(o.enemy)}</b>參戰</span><button class="btn sm ok" data-act="offer" data-id="${o.id}" data-a="1">參戰(+12信)</button><button class="btn sm war" data-act="offer" data-id="${o.id}" data-a="0">拒絕(-20信)</button></div>`;
+      }
       const nm = o.type === 'truce' ? '停戰協議' : o.type === 'nap' ? '互不侵犯' : '軍事同盟';
       return `<div class="offer">${flagSVG(o.from, 'aoc-flag sm')}<span><b>${nat(o.from)}</b> 提議「${nm}」</span><button class="btn sm ok" data-act="offer" data-id="${o.id}" data-a="1">接受</button><button class="btn sm" data-act="offer" data-id="${o.id}" data-a="0">拒絕</button></div>`;
     }).join('');
   }
-  h += `<h3>十八區勢力<span>領地 · 兵力</span></h3>`;
+  h += `<h3>十八區勢力<span>領地 · 兵力 · 好感/信任</span></h3>`;
   h += rows.map(r => {
     const id = r.f.id, me = id === p;
     const hubMark = (r.ds.some(d => DEFS[d.id].powerHub) ? '⚡' : '') + (r.ds.some(d => DEFS[d.id].waterHub) ? '💧' : '');
-    let tag = '', acts = '';
+    let tag = '', metaChips = '', acts = '', bdHtml = '';
     if (r.f.alive && !me) {
-      const s = rel(p, id), ri = relInfo(p, id);
+      const s = rel(p, id), ri = relInfo(p, id), dm = getDipMeta(p, id);
       const rem = (ri && ri.until) ? `(${Math.max(1, Math.ceil(ri.until - G.day))}天)` : '';
       tag = `<span class="tag ${s === 'nap' || s === 'truce' ? 'peace' : s}">${REL_TXT[s]}${rem}</span>`;
+      const opCls = dm.opinion > 0 ? 'pos' : dm.opinion < 0 ? 'neg' : '';
+      metaChips = `<div class="dip-meta-chips"><span class="dip-mchip ${opCls}">好感 ${dm.opinion > 0 ? '+' : ''}${dm.opinion}</span>` +
+        (s === 'ally' ? `<span class="dip-mchip trust">信任 ${dm.trust}/100</span>` : '') +
+        (r.f.aggression >= 10 ? `<span class="dip-mchip neg">侵略 ${Math.round(r.f.aggression)}</span>` : '') + `</div>`;
       const btns = [];
-      if (s === 'war') btns.push(`<button class="btn sm ok" data-act="dip" data-k="truce" data-f="${id}">停戰</button>`);
-      else if (s === 'neutral') {
-        btns.push(`<button class="btn sm" data-act="dip" data-k="nap" data-f="${id}">互不侵犯</button>`);
-        btns.push(`<button class="btn sm ok" data-act="dip" data-k="ally" data-f="${id}">結盟</button>`);
-        btns.push(`<button class="btn sm war" data-act="dip" data-k="war" data-f="${id}">宣戰</button>`);
+      const impCd = dipCdRem(p, id, 'improve');
+      if (s === 'war') {
+        const tr = dipEvalPairHTML('truce', id, 'truce', '停戰', 'ok', {}, '停戰');
+        btns.push(tr.html); bdHtml += tr.bd;
+      } else if (s === 'neutral') {
+        const np = dipEvalPairHTML('nap', id, 'nap', '互不侵犯', '', {}, '互不侵犯');
+        const al = dipEvalPairHTML('alliance', id, 'ally', '結盟', 'ok', {}, '申請結盟');
+        btns.push(np.html, al.html); bdHtml += np.bd + al.bd;
+        btns.push(`<button type="button" class="btn sm" data-act="dip" data-k="improve" data-f="${id}" ${impCd > 0.01 ? 'disabled' : ''}>改善關係(${DIP_COSTS.improve}金)${impCd > 0.01 ? ` ${impCd.toFixed(1)}天` : ''}</button>`);
+        btns.push(`<button type="button" class="btn sm war" data-act="dip" data-k="war" data-f="${id}">宣戰</button>`);
       } else if (s === 'nap') {
-        btns.push(`<button class="btn sm ok" data-act="dip" data-k="ally" data-f="${id}">結盟</button>`);
-        btns.push(`<button class="btn sm war" data-act="dip" data-k="war" data-f="${id}">宣戰</button>`);
+        const al = dipEvalPairHTML('alliance', id, 'ally', '結盟', 'ok', {}, '申請結盟');
+        btns.push(al.html); bdHtml += al.bd;
+        btns.push(`<button type="button" class="btn sm" data-act="dip" data-k="improve" data-f="${id}" ${impCd > 0.01 ? 'disabled' : ''}>改善關係(${DIP_COSTS.improve}金)${impCd > 0.01 ? ` ${impCd.toFixed(1)}天` : ''}</button>`);
+        btns.push(`<button type="button" class="btn sm war" data-act="dip" data-k="war" data-f="${id}">宣戰</button>`);
       } else if (s === 'truce') {
-        btns.push(`<button class="btn sm" data-act="dip" data-k="nap" data-f="${id}">互不侵犯</button>`);
+        const np = dipEvalPairHTML('nap', id, 'nap', '互不侵犯', '', {}, '互不侵犯');
+        btns.push(np.html); bdHtml += np.bd;
+        btns.push(`<button type="button" class="btn sm" data-act="dip" data-k="improve" data-f="${id}" ${impCd > 0.01 ? 'disabled' : ''}>改善關係(${DIP_COSTS.improve}金)${impCd > 0.01 ? ` ${impCd.toFixed(1)}天` : ''}</button>`);
       } else if (s === 'ally') {
-        btns.push(`<button class="btn sm war" data-act="dip" data-k="break" data-f="${id}">解盟</button>`);
+        // Call to Arms for active player wars where ally isn't fighting yet
+        for (const eid of pWars) {
+          if (atWar(id, eid) || rel(id, eid) === 'ally') continue;
+          const cta = dipEvalPairHTML('callToArms', id, 'cta', `呼召抗${FDEFS[eid].name}`, 'amber', { enemyId: eid }, `呼召參戰（抗${nat(eid)}）`);
+          btns.push(cta.html); bdHtml += cta.bd;
+        }
+        const gGCd = dipCdRem(p, id, 'giveAidGold'), gMCd = dipCdRem(p, id, 'giveAidMp');
+        btns.push(`<button type="button" class="btn sm ok" data-act="dip" data-k="giveAidGold" data-f="${id}" ${gGCd > 0.01 ? 'disabled' : ''}>軍援${DIP_COSTS.giveAidGold}金(+8信)</button>`);
+        btns.push(`<button type="button" class="btn sm ok" data-act="dip" data-k="giveAidMp" data-f="${id}" ${gMCd > 0.01 ? 'disabled' : ''}>軍援${DIP_COSTS.giveAidMp}人(+8信)</button>`);
+        const rqG = dipEvalPairHTML('requestAid', id, 'reqAidGold', '請援資金', '', { kind: 'gold' }, '請求緊急資金');
+        const rqM = dipEvalPairHTML('requestAid', id, 'reqAidMp', '請援人力', '', { kind: 'mp' }, '請求緊急人力');
+        btns.push(rqG.html, rqM.html); bdHtml += rqG.bd + rqM.bd;
+        btns.push(`<button type="button" class="btn sm" data-act="dip" data-k="improve" data-f="${id}" ${impCd > 0.01 ? 'disabled' : ''}>示好(${DIP_COSTS.improve}金)</button>`);
+        btns.push(`<button type="button" class="btn sm war" data-act="dip" data-k="break" data-f="${id}">解盟</button>`);
       }
       acts = btns.join('');
     }
-    return `<div class="rank ${r.f.alive ? '' : 'dead'}">${flagSVG(id, 'aoc-flag sm')}<span class="nm" data-act="jumpfac" data-f="${id}">${nat(id)} ${hubMark}${me ? '<span class="me">我方</span>' : ''}</span>${tag}<span class="num">${r.ds.length}區 · ${fmtNum(r.u)}人</span>${acts ? `<div class="acts">${acts}</div>` : ''}</div>`;
+    return `<div class="rank ${r.f.alive ? '' : 'dead'}">${flagSVG(id, 'aoc-flag sm')}<span class="nm" data-act="jumpfac" data-f="${id}">${nat(id)} ${hubMark}${me ? '<span class="me">我方</span>' : ''}</span>${tag}<span class="num">${r.ds.length}區 · ${fmtNum(r.u)}人</span>${metaChips}${acts ? `<div class="acts">${acts}</div>` : ''}${bdHtml}</div>`;
   }).join('');
   return h;
 }
@@ -10883,7 +11675,7 @@ function onCellClick(id) {
   }
   if (ui.planMode) {
     const T = G.districts[id];
-    if (T.owner === G.playerId) {
+    if (T.owner === G.playerId || (rel(G.playerId, T.owner) === 'ally' && total(unitsOfInDistrict(T, G.playerId)) > 0)) {
       ui.planAnchor = id;
       ui.sel = id;
       syncPlanBar();
@@ -11241,7 +12033,11 @@ document.addEventListener('click', e => {
   else if (a === 'canceltrain') { if (ui.dispatchMode) toggleDispatchMode(false); const r = cancelTrainBuild(G.playerId, +b.dataset.qid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'cancelmarch') { const r = cancelMarch(+b.dataset.mid); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
   else if (a === 'tech') { if (ui.dispatchMode) toggleDispatchMode(false); const r = buyTech(G.playerId, b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.ok) saveGame(); render(); }
-  else if (a === 'dip') { if (ui.dispatchMode) toggleDispatchMode(false); const r = dipAction(G.playerId, +b.dataset.f, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
+  else if (a === 'dipbd') { const k = b.dataset.k || ''; ui.dipBdKey = (ui.dipBdKey === k) ? '' : k; lastPanelKey = ''; renderPanel(true); if ($('#overviewov').classList.contains('on')) renderOverviewModal(); }
+  else if (a === 'dipcta') { if (ui.dispatchMode) toggleDispatchMode(false); const r = dipAction(G.playerId, +b.dataset.f, 'cta', { enemyId: +b.dataset.e }); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.eval && !r.ok) ui.dipBdKey = `cta:${b.dataset.f}:${b.dataset.e}`; saveGame(); render(); }
+  else if (a === 'togsupmark') { const r = toggleSupportMark(+b.dataset.id); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); }
+  else if (a === 'transferdist') { const r = transferProvince(+b.dataset.id, +b.dataset.f, G.playerId); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); }
+  else if (a === 'dip') { if (ui.dispatchMode) toggleDispatchMode(false); const r = dipAction(G.playerId, +b.dataset.f, b.dataset.k); toast(r.msg, r.ok ? 'win' : 'lose'); if (r.eval && !r.ok) ui.dipBdKey = `${b.dataset.k}:${b.dataset.f}`; saveGame(); render(); if (G.over) showEnd(); }
   else if (a === 'offer') { const r = respondOffer(+b.dataset.id, b.dataset.a === '1'); toast(r.msg, r.ok ? 'win' : 'lose'); saveGame(); render(); if (G.over) showEnd(); }
   else if (a === 'opendisp') { if (ui.dispatchMode) toggleDispatchMode(false); openDispatch(+b.dataset.from, +b.dataset.to); }
   else if (a === 'closedisp') closeDispatch();
@@ -11267,7 +12063,7 @@ document.addEventListener('click', e => {
     const to = ui.disp.to, useRail = !!ui.disp.useRail;
     closeDispatch();
     if (ui.dispatchMode) toggleDispatchMode(false);
-    const r = launchMarch(srcs, to, true, { rail: useRail });
+    const r = launchMarch(srcs, to, true, { rail: useRail, owner: G.playerId });
     if (!r.ok) toast(r.msg, 'lose');
     else { if (typeof HKAudio !== 'undefined') HKAudio.playOrder(); toast(`${r.isRail ? '已派出運兵專列前往' : (r.isAtk ? '已下令進軍' : '已派兵增援')} ${DEFS[to].short}（${fmtNum(r.total)} 人）`, 'win'); }
     saveGame(); render();
@@ -11396,7 +12192,7 @@ function renderAirZonesOnMap() {
       zIndexOffset: sel ? 360 : 300,
       icon: L.divIcon({
         className: 'air-zone-mk',
-        html: `<div class="air-zone-badge st-${st.status} ${sel ? 'is-sel' : ''}" data-act="airzone" data-z="${z.id}">${z.name}<small>${statusTxt} · 我 ${st.friendlyAir + st.friendlyDrone} / 敵 ${st.enemyAir + st.enemyDrone}</small></div>`,
+        html: `<div class="air-zone-badge st-${st.status} ${sel ? 'is-sel' : ''}" data-act="airzone" data-z="${z.id}">${z.name}<small>${statusTxt} · ${st.allyAir + st.allyDrone > 0 ? '聯軍' : '我'} ${st.friendlyAir + st.friendlyDrone} / 敵 ${st.enemyAir + st.enemyDrone}</small></div>`,
         iconSize: [0, 0]
       })
     });
@@ -11444,7 +12240,7 @@ function renderAirPanel() {
     `<div class="air-sup-meta"><span>我方制空 <b>${st.totalActive > 0 ? frPct + '%' : '—'}</b></span><span>${statusLbl}</span><span>敵方 <b>${st.totalActive > 0 ? enPct + '%' : '—'}</b></span></div>` +
     `<div class="air-sup-bar"><div class="fr" style="width:${frPct}%"></div><div class="en" style="width:${enPct}%"></div></div>` +
     `<div class="air-counts-grid">` +
-      `<div class="air-cnt-box fr">我方空軍 <b>${st.friendlyAir}</b><br>我方無人機 <b>${st.friendlyDrone}</b></div>` +
+      `<div class="air-cnt-box fr">我方＋盟友空軍 <b>${st.friendlyAir}</b><small style="display:block;opacity:.8">我 ${st.ownAir} + 盟 ${st.allyAir}</small>我方＋盟友無人機 <b>${st.friendlyDrone}</b><small style="display:block;opacity:.8">我 ${st.ownDrone} + 盟 ${st.allyDrone}</small></div>` +
       `<div class="air-cnt-box en">敵方空軍 <b>${st.enemyAir}</b><br>敵方無人機 <b>${st.enemyDrone}</b></div>` +
     `</div>` +
     `<div style="font-size:10.5px;color:#fde047;font-weight:800">空域任務（即時套用至會戰與戰況撥盤）</div>` +
@@ -11499,10 +12295,10 @@ function openTfaModal() {
   if (!G || ui.tfaTargets.length === 0) return;
   // Auto-select adjacent or strongest friendly staging provinces if none picked yet
   if (!ui.tfaStaging.length) {
-    const mine = ownedBy(G.playerId).filter(d => total(d.units) > 0);
+    const mine = factionDistrictsWithForces(G.playerId);
     const adjSet = new Set();
     for (const tid of ui.tfaTargets) {
-      for (const a of ADJ[tid]) if (G.districts[a] && G.districts[a].owner === G.playerId && total(G.districts[a].units) > 0) adjSet.add(a);
+      for (const a of ADJ[tid]) if (G.districts[a] && isAlliedOrSelf(G.districts[a].owner, G.playerId) && total(unitsOfInDistrict(G.districts[a], G.playerId)) > 0) adjSet.add(a);
     }
     ui.tfaStaging = adjSet.size ? Array.from(adjSet) : mine.slice(0, 3).map(d => d.id);
   }
@@ -11521,13 +12317,14 @@ function closeTfaModal() {
 function renderTfaModal() {
   const card = $('#tfacard');
   if (!card || !G) return;
-  const mine = ownedBy(G.playerId).filter(d => total(d.units) > 0);
+  const mine = factionDistrictsWithForces(G.playerId);
   const gathered = computeTargetFirstStagingPool(G.playerId, ui.tfaStaging, ui.tfaCommitPct);
   const split = buildTargetFirstEvenSplit(G.playerId, ui.tfaTargets, ui.tfaStaging, ui.tfaCommitPct);
 
   const stageChips = mine.map(d => {
     const on = ui.tfaStaging.includes(d.id);
-    return `<button type="button" class="tfa-stage-chip ${on ? 'on' : ''}" data-act="tfapickstage" data-id="${d.id}">${on ? '✓ ' : ''}${DEFS[d.id].short} (${fmtNum(total(d.units))})</button>`;
+    const allyTag = d.owner !== G.playerId ? '🤝' : '';
+    return `<button type="button" class="tfa-stage-chip ${on ? 'on' : ''}" data-act="tfapickstage" data-id="${d.id}">${on ? '✓ ' : ''}${allyTag}${DEFS[d.id].short} (${fmtNum(total(unitsOfInDistrict(d, G.playerId)))})</button>`;
   }).join('');
 
   const svcHtml = SERVICE_GROUPS.map(grp => {
@@ -12104,14 +12901,15 @@ function renderTacticalCanvas(dtSec, isPaused, speedMul) {
     const pts = isRailPath
       ? getMultiHopCurve(m.returning ? m.railPath.slice().reverse() : m.railPath, 0.0005)
       : marchCurvePoints(fromId, toId);
-    const isAtk = G.districts[m.to].owner !== m.owner;
+    const isAllyMarch = m.owner !== G.playerId && rel(m.owner, G.playerId) === 'ally';
+    const isAtk = !isAlliedOrSelf(m.owner, G.districts[m.to].owner);
     drawTaperedArrowCanvas(ctx, pts, {
       isRail: !!m.isRail,
-      fill: m.isRail ? '#60a5fa' : m.sea ? '#06b6d4' : isAtk ? '#dc2626' : '#eab308',
-      fillAlpha: m.returning ? 0.30 : (m.isRail ? 0.54 : 0.60),
-      stroke: m.isRail ? '#1e3a8a' : m.sea ? '#083344' : isAtk ? '#450a0a' : '#422006',
+      fill: m.isRail ? '#60a5fa' : isAllyMarch && !isAtk ? '#10b981' : m.sea ? '#06b6d4' : isAtk ? '#dc2626' : '#eab308',
+      fillAlpha: m.returning ? 0.30 : (m.isRail ? 0.54 : 0.62),
+      stroke: m.isRail ? '#1e3a8a' : isAllyMarch && !isAtk ? '#064e3b' : m.sea ? '#083344' : isAtk ? '#450a0a' : '#422006',
       strokeAlpha: 0.90,
-      flowColor: m.isRail ? '#e0f2fe' : m.sea ? '#cffafe' : isAtk ? '#fecaca' : '#fef9c3',
+      flowColor: m.isRail ? '#e0f2fe' : isAllyMarch && !isAtk ? '#a7f3d0' : m.sea ? '#cffafe' : isAtk ? '#fecaca' : '#fef9c3',
       flowDash: m.returning ? [3, 8] : (m.isRail ? [6, 6] : [4, 8]),
       flowSpeed: m.isRail ? 30 : 18,
       flowAlpha: 0.88
@@ -12168,6 +12966,32 @@ function renderTacticalCanvas(dtSec, isPaused, speedMul) {
       if (def.coastal && (d.units.navy | 0) >= 100) {
         drawUnitSprite(ctx, 'navy', p.x + 16, p.y + 16, fCol, false, Math.sin(tacTime * 1.8 + d.id) * 1.6, spriteScale * 0.88);
       }
+      if (d.alliedUnits) {
+        for (const ak of Object.keys(d.alliedUnits)) {
+          const ae = d.alliedUnits[ak];
+          if (!ae || !ae.units || total(ae.units) <= 0 || rel(d.owner, +ak) !== 'ally') continue;
+          drawUnitSprite(ctx, dominantLandUnitType(ae.units), p.x + 14, p.y + 10, COLORS[+ak] || '#10b981', true, bob, spriteScale * 0.82);
+          break;
+        }
+      }
+    }
+  }
+
+  // Layer E2: Pulsing Support Request Beacons (請求盟友支援)
+  if (!cleanMode && Array.isArray(G.supportMarks) && G.supportMarks.length) {
+    const pulse = (tacTime * 1.1) % 1;
+    for (let si = 0; si < G.supportMarks.length; si++) {
+      const sid = G.supportMarks[si], sD = DEFS[sid];
+      if (!sD) continue;
+      const sp = llToPxOut(sD.labelLat, sD.labelLng, _p0);
+      if (sp.x < -40 || sp.x > tacW + 40 || sp.y < -40 || sp.y > tacH + 40) continue;
+      ctx.save();
+      ctx.strokeStyle = `rgba(52,211,153,${(1 - pulse).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 12 + pulse * 22, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
   }
 
