@@ -719,32 +719,13 @@ body.layout-portrait .leaflet-control-attribution{
 }
 .leaflet-overlay-pane svg path{shape-rendering:geometricPrecision}
 .leaflet-innerglow-pane,.leaflet-terrain-pane,.leaflet-frontlines-pane,.leaflet-rings-pane,.leaflet-roads-pane,.leaflet-rails-pane,.leaflet-sealinks-pane,.leaflet-logipane-pane,.leaflet-labels-pane,.leaflet-hubs-pane,.leaflet-trains-pane,.leaflet-plans-pane,.leaflet-marchpills-pane{pointer-events:none !important}
-.leaflet-terrain-pane path.terr-urban{fill:url(#pat-urban) !important}
-.leaflet-terrain-pane path.terr-mountain{fill:url(#pat-mountain) !important}
-.leaflet-terrain-pane path.terr-open{fill:url(#pat-open) !important}
-.leaflet-terrain-pane path.terr-port{fill:url(#pat-port) !important}
+.leaflet-airzones-pane{pointer-events:none}
+body.air-mode .leaflet-airzones-pane{pointer-events:auto !important}
 .leaflet-labels-pane .leaflet-marker-icon,.leaflet-logipane-pane .leaflet-marker-icon,.leaflet-rails-pane .leaflet-marker-icon,.leaflet-hubs-pane .leaflet-marker-icon,.leaflet-trains-pane .leaflet-marker-icon{pointer-events:none !important}
 .leaflet-marchpills-pane .leaflet-marker-icon,.leaflet-plans-pane .leaflet-marker-icon{pointer-events:auto !important;cursor:pointer}
 #lmap.map-clean .leaflet-labels-pane,#lmap.map-clean .leaflet-hubs-pane,#lmap.map-clean .leaflet-trains-pane,#lmap.map-clean .leaflet-plans-pane{display:none !important}
 
-.ring-enemy{animation:dash 1.6s steps(8) infinite}
-@keyframes dash{to{stroke-dashoffset:-24}}
-.ring-flash{animation:flash 1.4s ease-out}
-@keyframes flash{0%{fill-opacity:.82;fill:#fff5c8}100%{fill-opacity:0;fill:#fff5c8}}
-
-/* HOI4 animated crimson-gold hostile frontline pulse */
-path.frontline-war-core{animation:frontDash 1.4s linear infinite}
-@keyframes frontDash{to{stroke-dashoffset:-20}}
-
-/* Animated Water & Power corridor pulses */
-path.logi-pulse-pwr{animation:energyFlow 1.8s linear infinite}
-path.logi-pulse-wat{animation:energyFlow 2.2s linear infinite}
-@keyframes energyFlow{to{stroke-dashoffset:-24}}
-
-/* Railway build / repair animation & pills */
-path.rail-build-anim{animation:railDash 1.3s linear infinite}
-@keyframes railDash{to{stroke-dashoffset:-18}}
-path.rail-cand-line{animation:railDash 2.2s linear infinite}
+/* Railway build / repair pills */
 .rail-pill{
   transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:2.5px;
   padding:1px 4.5px;border-radius:2px;white-space:nowrap;pointer-events:none;
@@ -753,9 +734,9 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
   box-shadow:0 1px 5px rgba(0,0,0,.8);
 }
 .rail-pill.rep{border-color:#f87171;color:#fecaca}
-#lmap.z-overview .rail-pill{display:none}
+#lmap.lod-low .rail-pill,#lmap.z-overview .rail-pill{display:none}
 
-/* ===== NATO-STYLE BEVELED DIVISION COUNTERS, MINI FLAGS & LOD ===== */
+/* ===== NATO-STYLE BEVELED DIVISION COUNTERS, MINI FLAGS & 3-TIER LOD ===== */
 .dist-icon{background:transparent;border:0;pointer-events:none}
 .dbadge{
   position:relative;transform:translate(-50%,-50%);
@@ -767,9 +748,10 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.65),0 2px 8px rgba(0,0,0,.72);
   color:#f4f1e8;white-space:nowrap;line-height:1.12;pointer-events:none;
   min-width:44px;overflow:visible;
-  transition:opacity .16s ease;
+  transition:opacity .12s ease;
 }
 .dbadge.lod-hide{opacity:0 !important;visibility:hidden}
+.dbadge.cull-hide{display:none !important}
 .dbadge.mine{border-color:rgba(242,210,107,.88);box-shadow:inset 0 1px 0 rgba(255,238,165,.24),0 2px 10px rgba(0,0,0,.78)}
 .dbadge.ally{border-color:rgba(110,231,183,.75)}
 .dbadge.peace{border-color:rgba(230,217,138,.65)}
@@ -802,6 +784,7 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 .dbadge .nc-flag{width:18px;height:12px;flex:none;display:block;border-radius:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.78)}
 .dbadge .nato-sym{width:16.5px;height:11px;flex:none;color:#f1f5f9;display:block}
 .dbadge .hq-star{width:10px;height:10px;flex:none;margin-left:-1px;display:block}
+.dbadge .nc-cap-lbl{display:none;font-size:8.2px;font-weight:800;color:#fef08a;text-shadow:0 1px 2px #000}
 .dbadge .nc-num{
   font-size:10px;font-weight:800;letter-spacing:.01em;
   color:#fef3c7;font-variant-numeric:tabular-nums;
@@ -822,15 +805,25 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 .dbadge.is-empty .nc-empty-tag{font-size:7.6px;font-weight:600;color:#94a3b8}
 .dbadge.is-empty .nc-bars{border-top:1px solid rgba(255,255,255,.06)}
 .dbadge.is-empty .nc-bar{height:1.8px}
-#lmap.z-overview .dbadge.is-empty{opacity:.64}
-#lmap.z-overview .dbadge.is-empty .nc-empty-nm{display:none}
-#lmap.z-overview .dbadge.is-empty .nc-top{padding:1px 3px}
+#lmap.lod-low .dbadge.is-empty:not(.sel):not(.rail-anchor):not(.plan-anchor):not(.dispatch-anchor){display:none !important}
+#lmap.lod-low .dbadge.is-empty .nc-empty-nm{display:none}
+#lmap.lod-low .dbadge.is-empty .nc-top{padding:1px 3px}
 .dbadge .nc-meta{
   display:flex;align-items:center;gap:3px;
   padding:0 4px 2px 3.5px;
   font-size:8.8px;font-weight:700;color:#e2e8f0;
   border-top:1px solid rgba(255,255,255,.07);
 }
+.dbadge .nc-detail{
+  display:none;align-items:center;gap:3px;
+  padding:1px 4px 2px 3.5px;
+  font-size:7.8px;font-weight:600;color:#cbd5e1;
+  border-top:1px solid rgba(255,255,255,.06);
+  font-variant-numeric:tabular-nums;
+}
+.dbadge .nc-detail .nc-util{margin-left:auto;font-weight:700;font-size:7.6px;color:#86efac}
+.dbadge .nc-detail .nc-util.warn{color:#fde047}
+.dbadge .nc-detail .nc-util.off{color:#fca5a5}
 .dbadge .nc-name{color:#f8fafc;text-shadow:0 1px 2px #000}
 .dbadge .nc-fort{
   font-size:7.8px;padding:0 2.5px;border-radius:1.5px;
@@ -855,20 +848,28 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
 .dbadge .nc-bar.org i.lo{background:#ef4444}
 .dbadge .nc-bar.q i{background:linear-gradient(90deg,#0ea5e9,#fde047)}
 
-/* LOD: Overview Zoom (<= 11.5) -> compact NATO Division Counters only */
-#lmap.z-overview .dbadge{min-width:34px}
-#lmap.z-overview .dbadge .nc-top{padding:1.5px 3.5px 1px 2.5px;gap:2px}
-#lmap.z-overview .dbadge .nc-flag{width:15px;height:10px}
-#lmap.z-overview .dbadge .nato-sym{width:13.5px;height:9px}
-#lmap.z-overview .dbadge .hq-star{width:8.5px;height:8.5px}
-#lmap.z-overview .dbadge .nc-num{font-size:8.8px}
-#lmap.z-overview .dbadge .nc-meta{display:none}
-#lmap.z-overview .dbadge .nc-bar{height:1.8px}
-/* LOD: Tactical Zoom (>= 12) -> reveal full sub-province names, forts, details */
-#lmap.z-tactical .dbadge:not(.is-empty){min-width:56px}
-#lmap.z-tactical .dbadge .nato-sym{width:17.5px;height:11.5px}
-#lmap.z-tactical .dbadge .nc-num{font-size:10.3px}
-#lmap.z-tactical .dbadge .nc-meta{display:flex}
+/* LOD Tier 0: Low Zoom (< 11.5) -> simplified faction flags, major district names & totals only */
+#lmap.lod-low .dbadge{min-width:34px}
+#lmap.lod-low .dbadge .nc-top{padding:1.5px 3.5px 1px 2.5px;gap:2px}
+#lmap.lod-low .dbadge .nc-flag{width:15px;height:10px}
+#lmap.lod-low .dbadge .nato-sym{display:none}
+#lmap.lod-low .dbadge .hq-star{width:8.5px;height:8.5px}
+#lmap.lod-low .dbadge.is-cap .nc-cap-lbl{display:inline}
+#lmap.lod-low .dbadge .nc-num{font-size:8.6px}
+#lmap.lod-low .dbadge .nc-meta,#lmap.lod-low .dbadge .nc-detail,#lmap.lod-low .dbadge .nc-fort,#lmap.lod-low .dbadge .nc-occ{display:none}
+#lmap.lod-low .dbadge .nc-bar{height:1.8px}
+/* LOD Tier 1: Mid Zoom (11.5 - 12.99) -> standard NATO counters + short names */
+#lmap.lod-mid .dbadge:not(.is-empty){min-width:56px}
+#lmap.lod-mid .dbadge .nato-sym{width:17.5px;height:11.5px}
+#lmap.lod-mid .dbadge .nc-num{font-size:10.3px}
+#lmap.lod-mid .dbadge .nc-meta{display:flex}
+#lmap.lod-mid .dbadge .nc-detail{display:none}
+/* LOD Tier 2: High Zoom (>= 13.0) -> full sub-province name, unit composition, water/power status */
+#lmap.lod-hi .dbadge:not(.is-empty){min-width:74px}
+#lmap.lod-hi .dbadge .nato-sym{width:17.5px;height:11.5px}
+#lmap.lod-hi .dbadge .nc-num{font-size:10.5px}
+#lmap.lod-hi .dbadge .nc-meta{display:flex}
+#lmap.lod-hi .dbadge .nc-detail{display:flex}
 
 /* ===== MILITARY-GRADE WATER & POWER TACTICAL DIAMOND EMBLEMS ===== */
 .hub-tac{
@@ -903,13 +904,14 @@ path.rail-cand-line{animation:railDash 2.2s linear infinite}
   box-shadow:0 2px 6px rgba(0,0,0,.7);
 }
 .hub-tac.wat .hub-lbl{border-color:rgba(56,189,248,.6);color:#bae6fd}
-#lmap.z-overview .hub-dia{width:19px;height:19px}
-#lmap.z-overview .hub-dia .hub-svg{width:11px;height:11px}
-#lmap.z-overview .hub-lbl{display:none}
+#lmap.lod-low .hub-dia,#lmap.z-overview .hub-dia{width:19px;height:19px}
+#lmap.lod-low .hub-dia .hub-svg,#lmap.z-overview .hub-dia .hub-svg{width:11px;height:11px}
+#lmap.lod-low .hub-lbl,#lmap.z-overview .hub-lbl{display:none}
+#lmap.lod-low .sup-hub-tag{display:none}
 
 .wlab-icon{background:transparent;border:0;pointer-events:none}
 .wlab-txt{transform:translate(-50%,-50%);font-size:12px;font-weight:600;letter-spacing:.26em;color:rgba(165,214,244,.62);text-shadow:0 1px 4px rgba(4,9,18,.95);white-space:nowrap;pointer-events:none}
-#lmap.z-overview .wlab-icon,#lmap.z-hi .wlab-icon{display:none}
+#lmap.lod-low .wlab-icon,#lmap.lod-hi .wlab-icon{display:none}
 
 
 /* ===== 2. AOC2 DARK SLATE METALLIC PRIMITIVES & FLAGS ===== */
@@ -1647,9 +1649,7 @@ input[type="range"].aoc-range::-webkit-slider-thumb{
 .dbadge .qbar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#38bdf8,#facc15)}
 #lmap.z-compact .dbadge .qbar,#lmap.z-low .dbadge .qbar{height:2px;min-width:14px}
 
-/* Tapered Curved Operational Arrow Chevron Flow & Compact ETA Pill */
-path.march-chevron-flow{animation:marchFlow 1.0s linear infinite;pointer-events:none}
-@keyframes marchFlow{to{stroke-dashoffset:-18}}
+/* Operational Arrows now render on #tactical-canvas (zero SVG animation overhead) */
 
 .march-icon{background:transparent;border:0}
 .march-pill{
@@ -1900,6 +1900,7 @@ body.short-landscape .cmd-acts .btn{height:30px;font-size:11px}
   box-shadow:0 0 18px rgba(56,189,248,.32),0 6px 20px rgba(0,0,0,.68);
 }
 body.rail-mode #railbar{display:flex}
+body.layout-landscape:not(.insp-closed) #railbar{left:calc(50% - 155px);width:min(520px,calc(100vw - 340px))}
 .rb-main{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #railbar-txt{flex:1;min-width:140px;font-weight:600;color:#e0f2fe;line-height:1.25}
 .rb-btns{display:flex;align-items:center;gap:4px;flex:none}
@@ -2065,11 +2066,12 @@ body.layout-portrait #btn-port-rail.on{
 body.layout-portrait #btn-port-plan.on{
   background:linear-gradient(180deg,#dc2626,#991b1b);border-color:#fde047;color:#fef3c7;
 }
-body.layout-portrait #portrait-bar{gap:3.5px;padding:5px 5px calc(5px + env(safe-area-inset-bottom))}
-body.layout-portrait #portrait-bar > .btn{height:36px;padding:3px 4.5px;font-size:9.6px;gap:2px}
-body.layout-portrait .timepod.port{gap:2.5px}
-body.layout-portrait .timepod.port .tp-pause{height:36px;min-width:50px;padding:0 5px;font-size:10px}
-body.layout-portrait .timepod.port .tp-spd{height:36px;min-width:26px;padding:0 2.5px;font-size:9.8px}
+body.layout-portrait #portrait-bar{gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));overflow-x:auto;scrollbar-width:none}
+body.layout-portrait #portrait-bar::-webkit-scrollbar{display:none}
+body.layout-portrait #portrait-bar > .btn{height:34px;padding:2px 3.5px;font-size:8.8px;gap:1.5px;white-space:nowrap;flex:none}
+body.layout-portrait .timepod.port{flex:none;margin-left:auto;gap:2px}
+body.layout-portrait .timepod.port .tp-pause{height:34px;min-width:44px;padding:0 4px;font-size:9.2px;flex:none}
+body.layout-portrait .timepod.port .tp-spd{height:34px;min-width:22px;padding:0 2px;font-size:9px;flex:none}
 body.layout-portrait .hud-player-pill .res-chip.train-chip b{font-size:9.5px}
 
 /* ===== 10. HOI4 BATTLEPLAN AUTO-ATTACK SYSTEM (自動推進線 + 三檔激進度 + 計畫加成) ===== */
@@ -2265,12 +2267,7 @@ body.layout-landscape.short-landscape .bplan-card{padding:4px 6px}
 body.layout-landscape.short-landscape .plan-posture-seg button{padding:2px 2px;font-size:9.3px}
 body.layout-landscape.short-landscape .bp-acts .btn.sm{height:22px;font-size:9.3px}
 
-/* Map HOI4 Battleplan Offensive Arrows & Target Crosshair Markers */
-path.bplan-chevron-exec{animation:bplanFlow .85s linear infinite;pointer-events:none}
-@keyframes bplanFlow{to{stroke-dashoffset:-24}}
-path.bplan-poly-exec{animation:bplanPulse 1.5s ease-in-out infinite;pointer-events:none}
-@keyframes bplanPulse{0%,100%{fill-opacity:.34}50%{fill-opacity:.54}}
-path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:none}
+/* Map HOI4 Battleplan Target Crosshair Markers (arrows now render on #tactical-canvas) */
 
 .bplan-target-icon{background:transparent;border:0}
 .bplan-target-mk{
@@ -2293,13 +2290,13 @@ path.bplan-cand-preview{animation:bplanFlow 1.4s linear infinite;pointer-events:
   border-color:#94a3b8;color:#cbd5e1;background:rgba(15,23,42,.90);
   box-shadow:0 2px 5px rgba(0,0,0,.75);opacity:.82;
 }
-#lmap.z-overview .bplan-target-mk{padding:1px 3.5px;font-size:7.8px;transform:translate(-50%,-135%)}
-#lmap.z-overview .bplan-target-mk .bp-cross-ico{width:9.5px;height:9.5px}
+#lmap.lod-low .bplan-target-mk,#lmap.z-overview .bplan-target-mk{padding:1px 3.5px;font-size:7.8px;transform:translate(-50%,-135%)}
+#lmap.lod-low .bplan-target-mk .bp-cross-ico,#lmap.z-overview .bplan-target-mk .bp-cross-ico{width:9.5px;height:9.5px}
 
-/* ================== TACTICAL CANVAS OVERLAY (1-UNIT-PER-TILE + LIVE FIREFIGHTS) ================== */
+/* ================== TACTICAL CANVAS OVERLAY (ARROWS + TRAINS + UNITS + FIREFIGHTS + FLASHES) ================== */
 #tactical-canvas{
   position:absolute;inset:0;width:100%;height:100%;
-  pointer-events:none;z-index:450;display:block;
+  pointer-events:none;z-index:595;display:block;
 }
 body.scr-title #tactical-canvas,
 body.scr-setup #tactical-canvas{display:none}
@@ -4054,19 +4051,62 @@ function _baseRouteCurve(fromId, toId) {
   return rev;
 }
 
+const _routeOffsetCache = new Map();
+const _arcMetaCache = new Map();
 function getRouteCurve(fromId, toId, lateralOffset) {
-  const base = _baseRouteCurve(fromId, toId);
-  return lateralOffset ? _offsetCurvePts(base, lateralOffset) : base;
+  const off = lateralOffset || 0;
+  if (!off) return _baseRouteCurve(fromId, toId);
+  const key = fromId + '>' + toId + ':' + off.toFixed(5);
+  let res = _routeOffsetCache.get(key);
+  if (!res) {
+    res = _offsetCurvePts(_baseRouteCurve(fromId, toId), off);
+    _routeOffsetCache.set(key, res);
+  }
+  return res;
 }
 
 function getMultiHopCurve(nodeIds, lateralOffset) {
   if (!Array.isArray(nodeIds) || nodeIds.length < 2) return [];
+  const off = lateralOffset || 0;
+  const key = 'MH:' + nodeIds.join(',') + ':' + off.toFixed(5);
+  let cached = _routeOffsetCache.get(key);
+  if (cached) return cached;
   const all = [];
   for (let i = 0; i < nodeIds.length - 1; i++) {
-    const seg = getRouteCurve(nodeIds[i], nodeIds[i + 1], lateralOffset);
+    const seg = getRouteCurve(nodeIds[i], nodeIds[i + 1], off);
     for (let j = (i === 0 ? 0 : 1); j < seg.length; j++) all.push(seg[j]);
   }
+  if (_routeOffsetCache.size > 320) _routeOffsetCache.clear();
+  _routeOffsetCache.set(key, all);
   return all;
+}
+
+function getCachedArcMeta(ptsKey, pts) {
+  let meta = _arcMetaCache.get(ptsKey);
+  if (!meta) {
+    meta = buildArcMeta(pts);
+    if (_arcMetaCache.size > 300) _arcMetaCache.clear();
+    _arcMetaCache.set(ptsKey, meta);
+  }
+  return meta;
+}
+
+function ensureDirtyMap() {
+  if (!G) return null;
+  if (!G.dVer || typeof G.dVer !== 'object') {
+    G.dVer = { terr: 1, logi: 1, badge: 1, dip: 1, plan: 1, air: 1, hud: 1 };
+  }
+  return G.dVer;
+}
+function markDirty(...keys) {
+  if (!G) return;
+  const dv = ensureDirtyMap();
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (k === 'ui') { G.uiDirty++; continue; }
+    if (k === 'ver') { G.ver++; continue; }
+    dv[k] = (dv[k] || 0) + 1;
+  }
 }
 
 // ================== HK18-WAR RWP (REAL-TIME WITH PAUSE) SIMULATION CORE ==================
@@ -5877,10 +5917,18 @@ function computeLogisticsTopo() {
 }
 
 function computeLogistics() {
+  const dv = ensureDirtyMap();
+  const fullKey = `${G.ver}:${dv ? dv.logi : 0}:${Math.floor(G.day * 10)}:${G.uiDirty}`;
+  if (G.logiFullC && G.logiFullC.key === fullKey) return G.logiFullC.res;
   const topo = computeLogisticsTopo();
   const rsMap = {};
   for (const F of G.factions) {
     if (F && F.alive) rsMap[F.id] = factionRailStats(F.id, topo);
+  }
+  const btlByDist = new Array(DEFS.length);
+  for (let k = 0; k < G.battles.length; k++) {
+    const bt = G.battles[k];
+    if (bt && btlByDist[bt.to] === undefined) btlByDist[bt.to] = bt;
   }
   const dist = DEFS.map((_, i) => {
     const d = G.districts[i];
@@ -5901,7 +5949,7 @@ function computeLogistics() {
       : (d.bufWat > 0.01 ? `儲備剩 ${d.bufWat.toFixed(1)} 天` : '斷水（戰−20% · 稅−25%）');
 
     // Supply Demand = garrison + active friendly attacking troops based from this district
-    const btl = findBattleAt(i);
+    const btl = btlByDist[i] || null;
     const supplyDemand = total(d.units) + ((btl && btl.attOwner === d.owner) ? total(btl.attUnits) : 0);
     const hs = topo.hubSource[i];
     const rs = rsMap[d.owner] || { hasRail: false, ratio: 1, owned: 0, required: 0 };
@@ -5937,7 +5985,9 @@ function computeLogistics() {
     };
   });
 
-  return { dist, pwrEdges: topo.pwrEdges, watEdges: topo.watEdges };
+  const res = { dist, pwrEdges: topo.pwrEdges, watEdges: topo.watEdges };
+  G.logiFullC = { key: fullKey, res };
+  return res;
 }
 
 const dStatus = did => computeLogistics().dist[did];
@@ -6372,7 +6422,8 @@ function launchMarch(sourcesInput, to, autoDeclareWar, opts) {
     }
   }
 
-  if (useRail) G.ver++;
+  if (useRail) { G.ver++; markDirty('logi', 'terr'); }
+  markDirty('badge', 'hud');
   G.uiDirty++;
   return { ok: true, count: clean.length, total: total(mergedSend), marches: launched, isAtk: targetOwner !== owner, isRail: useRail };
 }
@@ -6409,6 +6460,7 @@ function captureProvince(T, newOwner, units, orgVal) {
     }
   }
   disembarkCutRailMarches();
+  markDirty('terr', 'logi', 'badge', 'dip', 'plan', 'hud');
   G.ver++;
   G.uiDirty++;
   if (ownedBy(prev).length === 0) {
@@ -6462,6 +6514,7 @@ function startOrJoinBattle(m) {
         const pl = ensurePlansArray().find(p => p.id === m.planId);
         if (pl) pl.combatStarted = true;
       }
+      markDirty('badge', 'hud');
       G.uiDirty++;
       if (m.owner === G.playerId) {
         emitEvent({ type: 'toast', msg: `${DEFS[m.from].short} 增援已投入 ${DEFS[m.to].short} 會戰（多路夾擊）`, kind: 'win' });
@@ -7238,7 +7291,7 @@ function stepSimulation(dtDays) {
         }
       }
     }
-    if (logiFlipped) { G.ver++; G.uiDirty++; }
+    if (logiFlipped) { G.ver++; G.uiDirty++; markDirty('logi', 'badge', 'hud'); }
 
     // 3b. Advance custom railway construction & captured-track repair timers
     if (G.rails) {
@@ -7270,7 +7323,7 @@ function stepSimulation(dtDays) {
           }
         }
       }
-      if (railChanged) { G.ver++; G.uiDirty++; }
+      if (railChanged) { G.ver++; G.uiDirty++; markDirty('logi', 'badge', 'hud'); }
     }
 
     // 3c. Advance faction Train Fleet build/upgrade queues
@@ -7286,6 +7339,7 @@ function stepSimulation(dtDays) {
           else tr.arm = (tr.arm | 0) + 1;
           G.ver++;
           G.uiDirty++;
+          markDirty('logi', 'hud');
           if (F.id === G.playerId) {
             const lbl = q.kind === 'civ' ? '普通補給列車' : q.kind === 'arm' ? '裝甲列車（後勤戰損 −70%）' : '裝甲列車改裝';
             emitEvent({ type: 'toast', msg: `${lbl}已竣工投入營運！`, kind: 'win' });
@@ -7367,7 +7421,9 @@ function newGame(playerId, difficulty) {
     nextId: 1,
     ver: 1,
     uiDirty: 1,
+    dVer: { terr: 1, logi: 1, badge: 1, dip: 1, plan: 1, air: 1, hud: 1 },
     logiC: null,
+    logiFullC: null,
     log: [],
     districts: [],
     factions: [],
@@ -7454,6 +7510,8 @@ function loadGame() {
     d.G.difficulty = normalizeDiff(d.G.difficulty);
     d.G.events = [];
     d.G.logiC = null;
+    d.G.logiFullC = null;
+    d.G.dVer = { terr: 1, logi: 1, badge: 1, dip: 1, plan: 1, air: 1, hud: 1 };
     d.G.uiDirty = 1;
     d.G.rails = (d.G.rails && typeof d.G.rails === 'object') ? d.G.rails : {};
     d.G.plans = Array.isArray(d.G.plans) ? d.G.plans : [];
@@ -7527,15 +7585,27 @@ const tipEl = $('#maptip');
 let lmap = null, satBaseLayer = null, polBaseLayer = null, roadsLayer = null, activeBase = null;
 let cellLayers = [], innerGlowLayers = [], terrainLayers = [], ovLayers = [], borderLayers = [], hovLayer = null, seaGroup = null, railGroup = null, logiGroup = null, hubsGroup = null;
 let airZoneGroup = null;
-let trainPaneGroup = null, planPaneGroup = null, planPreviewGroup = null, marchPaneGroup = null, marchPillsGroup = null, bubblePaneGroup = null;
+let planPaneGroup = null, marchPillsGroup = null, bubblePaneGroup = null;
 let subMarkers = [], hubMarkers = [], vicLabel = null, terrainPaneEl = null;
-let planVisuals = new Map(), marchVisuals = new Map(), bubbleVisuals = new Map(), supplyTrainSprites = [];
-let lastTrainNetKey = '', lastPlanStructKey = '', lastPlanPreviewKey = '';
+let terrainPatterns = {};
+let planVisuals = new Map(), marchVisuals = new Map(), bubbleVisuals = new Map(), supplyTrainRoutes = [];
+let lastTrainNetKey = '', lastPlanStructKey = '', lastPlanPreviewKey = '', lastRailPillTs = 0;
+let currentLodTier = 1, lastLodTier = -1, cachedViewBounds = null, cachedCounterRects = [];
+let badgeStale = [], lastCellStyleKey = [], lastGlowStyleKey = [], lastOvStyleKey = [];
+let lastStatsKey = '', lastOfferCount = -1, lastInspHeadKey = '', lastPanelKey = '';
 let homeZoom = 10, homeCenter = null, HK_HOME_BOUNDS = null, HK_MAX_BOUNDS = null;
 let tileOk = 0, tileErr = 0, tilesBlocked = false, tileWarned = false;
-let reflowTimer = 0;
+let reflowTimer = 0, fsTimer = 0, rafId = 0, simAccumMs = 0, tacZoomAnim = false;
+const SIM_STEP_MS = 50, UI_THROTTLE_MS = 220;
 let lastRafTs = 0, lastHudRefreshTs = 0, lastPanelDirty = -1, lastAutoSaveDay = 1;
 let amphibBurst = { att: 0, def: 0, smokePulse: 0 };
+function invalidateMapStyleCaches() {
+  lastCellStyleKey = []; lastGlowStyleKey = []; lastOvStyleKey = [];
+  lastBorders = []; lastSubLabels = []; badgeStale = [];
+  lastSeaKey = ''; lastRailKey = ''; lastLogiKey = ''; lastTerrainMode = '';
+  lastStatsKey = ''; lastOfferCount = -1; lastInspHeadKey = ''; lastPanelKey = '';
+  lastPlanStructKey = ''; lastTrainNetKey = '';
+}
 
 function getViewportWH() {
   const vv = window.visualViewport;
@@ -7627,19 +7697,21 @@ document.addEventListener('fullscreenchange', () => { syncFullscreenButtons(); s
 document.addEventListener('webkitfullscreenchange', () => { syncFullscreenButtons(); scheduleMapReflow(false); });
 
 function clearLiveOverlays() {
-  if (marchPaneGroup) marchPaneGroup.clearLayers();
   if (marchPillsGroup) marchPillsGroup.clearLayers();
-  if (trainPaneGroup) trainPaneGroup.clearLayers();
   if (planPaneGroup) planPaneGroup.clearLayers();
-  if (planPreviewGroup) planPreviewGroup.clearLayers();
   if (bubblePaneGroup) bubblePaneGroup.clearLayers();
+  if (airZoneGroup) airZoneGroup.clearLayers();
   planVisuals.clear();
   marchVisuals.clear();
   bubbleVisuals.clear();
-  supplyTrainSprites = [];
+  supplyTrainRoutes = [];
   lastTrainNetKey = '';
   lastPlanStructKey = '';
   lastPlanPreviewKey = '';
+  cachedPlanPreviewPts = null;
+  lastRailPillTs = 0;
+  if (typeof resetTacticalPools === 'function') resetTacticalPools();
+  if (document.body) document.body.dataset.supplyTrains = '0';
 }
 function setScreen(scr) {
   ui.screen = scr;
@@ -7650,7 +7722,13 @@ function setScreen(scr) {
     if (ui.dispatchMode) toggleDispatchMode(false);
     if (ui.railMode) toggleRailMode(false);
     if (ui.planMode) togglePlanMode(false);
+    if (ui.airMode) toggleAirMode(false);
+    if (ui.tfaMode) toggleTfaMode(false);
+    simAccumMs = 0;
+    invalidateMapStyleCaches();
     const pd = $('#plandock'); if (pd) pd.hidden = true;
+  } else {
+    tacForceRedraw = true;
   }
   syncCollapsedClass();
   applyOrientationClasses();
@@ -7757,7 +7835,7 @@ function togglePlanMode(force, preAnchor) {
   document.body.classList.toggle('plan-mode', want);
   const btn = $('#btn-plan-mode'); if (btn) btn.classList.toggle('on', want);
   const pbtn = $('#btn-port-plan'); if (pbtn) pbtn.classList.toggle('on', want);
-  if (!want && planPreviewGroup) { planPreviewGroup.clearLayers(); lastPlanPreviewKey = ''; }
+  if (!want) { cachedPlanPreviewPts = null; lastPlanPreviewKey = ''; tacForceRedraw = true; }
   syncPlanBar();
   renderPlanDock();
   if (lmap && G) renderMap();
@@ -7954,16 +8032,31 @@ function terrFill(fid, terr) {
   return `hsl(${terr === 'port' ? (h + 8) % 360 : h} ${s}% ${l}%)`;
 }
 function ensureTerrainDefs() {
-  const svg = terrainPaneEl && terrainPaneEl.querySelector('svg');
-  if (!svg || svg.querySelector('#pat-urban')) return;
-  const ns = 'http://www.w3.org/2000/svg';
-  const defs = document.createElementNS(ns, 'defs');
-  defs.innerHTML =
-    '<pattern id="pat-urban" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="0.65"/></pattern>' +
-    '<pattern id="pat-mountain" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0M-1 1L1 -1M6 8L8 6" fill="none" stroke="rgba(6,10,16,0.38)" stroke-width="1.05"/></pattern>' +
-    '<pattern id="pat-open" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 5H4M5 10L10 5" fill="none" stroke="rgba(253,230,138,0.20)" stroke-width="0.8"/></pattern>' +
-    '<pattern id="pat-port" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4Q2 2 4 4T8 4" fill="none" stroke="rgba(103,232,249,0.25)" stroke-width="0.85"/></pattern>';
-  svg.insertBefore(defs, svg.firstChild);
+  if (terrainPatterns.urban) return;
+  const mk = (w, h, drawFn) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const cx = c.getContext('2d');
+    if (!cx) return null;
+    drawFn(cx);
+    return cx.createPattern(c, 'repeat');
+  };
+  terrainPatterns.urban = mk(6, 6, cx => {
+    cx.strokeStyle = 'rgba(255,255,255,0.18)'; cx.lineWidth = 0.7;
+    cx.beginPath(); cx.moveTo(6, 0); cx.lineTo(0, 0); cx.lineTo(0, 6); cx.stroke();
+  });
+  terrainPatterns.mountain = mk(7, 7, cx => {
+    cx.strokeStyle = 'rgba(6,10,16,0.36)'; cx.lineWidth = 1.05;
+    cx.beginPath(); cx.moveTo(0, 7); cx.lineTo(7, 0); cx.moveTo(-1, 1); cx.lineTo(1, -1); cx.moveTo(6, 8); cx.lineTo(8, 6); cx.stroke();
+  });
+  terrainPatterns.open = mk(10, 10, cx => {
+    cx.strokeStyle = 'rgba(253,230,138,0.18)'; cx.lineWidth = 0.8;
+    cx.beginPath(); cx.moveTo(0, 5); cx.lineTo(4, 5); cx.moveTo(5, 10); cx.lineTo(10, 5); cx.stroke();
+  });
+  terrainPatterns.port = mk(8, 8, cx => {
+    cx.strokeStyle = 'rgba(103,232,249,0.22)'; cx.lineWidth = 0.85;
+    cx.beginPath(); cx.moveTo(0, 4); cx.quadraticCurveTo(2, 2, 4, 4); cx.quadraticCurveTo(6, 6, 8, 4); cx.stroke();
+  });
 }
 function marchCurvePoints(fromId, toId) {
   return getRouteCurve(fromId, toId, 0.0007);
@@ -8101,23 +8194,18 @@ function isTouchEvt(e) {
   return oe.pointerType === 'touch' || (oe.sourceCapabilities && oe.sourceCapabilities.firesTouchEvents);
 }
 function hideTip() { if (tipEl) tipEl.hidden = true; }
+let cachedPlanPreviewPts = null;
 function syncPlanHoverPreview() {
-  if (!planPreviewGroup) return;
   if (!G || ui.screen !== 'play' || !ui.planMode || ui.planAnchor == null || ui.hover == null || ui.hover === ui.planAnchor || G.districts[ui.hover].owner === G.playerId) {
-    if (lastPlanPreviewKey !== '') { planPreviewGroup.clearLayers(); lastPlanPreviewKey = ''; }
+    if (lastPlanPreviewKey !== '') { cachedPlanPreviewPts = null; lastPlanPreviewKey = ''; tacForceRedraw = true; }
     return;
   }
   const key = ui.planAnchor + '>' + ui.hover + ':' + G.ver;
   if (key === lastPlanPreviewKey) return;
   lastPlanPreviewKey = key;
-  planPreviewGroup.clearLayers();
   const corr = findOffensiveCorridor(ui.planAnchor, ui.hover, G.playerId);
-  if (corr.ok && corr.path.length >= 2) {
-    const pts = getMultiHopCurve(corr.path, -0.0011);
-    L.polyline(pts, { pane: 'plans', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 4.0, opacity: 0.55, lineCap: 'round' }).addTo(planPreviewGroup);
-    const pl = L.polyline(pts, { pane: 'plans', interactive: false, smoothFactor: 0, color: '#fde047', weight: 2.2, opacity: 0.92, dashArray: '6 5', lineCap: 'round' }).addTo(planPreviewGroup);
-    if (pl._path) pl._path.classList.add('bplan-cand-preview');
-  }
+  cachedPlanPreviewPts = (corr.ok && corr.path.length >= 2) ? getMultiHopCurve(corr.path, -0.0011) : null;
+  tacForceRedraw = true;
 }
 function setHover(id, oe) {
   if (ui.screen === 'title') return;
@@ -8182,55 +8270,78 @@ function computeHomeView() {
 
 function declutterLabels(z) {
   if (!lmap || !subMarkers.length) return;
-  const isOverview = z < 12;
-  if (z >= 13.5) {
-    subMarkers.forEach(mk => {
-      const el = mk && mk.getElement(), b = el && el.firstChild;
-      if (b) {
-        if (b.style.transform) b.style.transform = '';
-        b.classList.remove('lod-hide');
-      }
-    });
-    return;
-  }
+  const tier = z < 11.5 ? 0 : (z < 13.0 ? 1 : 2);
+  const isLow = tier === 0;
   const sz = lmap.getSize(), pads = getSafeViewportPads();
   const minX = Math.max(4, pads.l * 0.25), maxX = sz.x - Math.max(6, pads.r > 80 ? pads.r + 2 : pads.r * 0.5);
   const minY = Math.max(4, pads.t * 0.8), maxY = sz.y - Math.max(6, pads.b > 120 ? pads.b + 2 : pads.b * 0.75);
+  const cullPad = 48;
+  cachedCounterRects = [];
 
-  const items = DEFS.map((D, i) => {
+  // High zoom (tier === 2): only viewport-cull off-screen badges, no collision hiding
+  if (tier === 2) {
+    for (let i = 0; i < DEFS.length; i++) {
+      const D = DEFS[i];
+      const pt = lmap.latLngToContainerPoint([D.labelLat, D.labelLng]);
+      const inView = pt.x >= -cullPad && pt.x <= sz.x + cullPad && pt.y >= -cullPad && pt.y <= sz.y + cullPad;
+      const el = subMarkers[i] && subMarkers[i].getElement(), b = el && el.firstChild;
+      if (!b) continue;
+      b.classList.toggle('cull-hide', !inView);
+      if (inView) {
+        if (b.style.transform) b.style.transform = '';
+        b.classList.remove('lod-hide');
+        cachedCounterRects.push({ l: pt.x - 42, r: pt.x + 42, t: pt.y - 24, b: pt.y + 24 });
+      }
+    }
+    return;
+  }
+
+  const battleSet = new Set();
+  if (G && G.battles) for (let k = 0; k < G.battles.length; k++) battleSet.add(G.battles[k].to);
+
+  const items = [];
+  for (let i = 0; i < DEFS.length; i++) {
+    const D = DEFS[i];
     const d = G && G.districts[i];
     const pt = lmap.latLngToContainerPoint([D.labelLat, D.labelLng]);
-    const el = subMarkers[i] && subMarkers[i].getElement(), b = el && el.firstChild;
+    const inView = pt.x >= -cullPad && pt.x <= sz.x + cullPad && pt.y >= -cullPad && pt.y <= sz.y + cullPad;
+    if (!inView) {
+      const el = subMarkers[i] && subMarkers[i].getElement(), b = el && el.firstChild;
+      if (b) b.classList.add('cull-hide');
+      continue;
+    }
     const isSel = ui.screen === 'setup' ? (i === FDEFS[ui.pick].capId) : (ui.sel === i);
     const isMine = d ? (ui.screen === 'setup' ? d.owner === ui.pick : d.owner === G.playerId) : false;
     const isCap = d ? (i === capitalOf(d.owner)) : !!D.isCap;
     const isHub = !!(D.powerHub || D.waterHub);
-    const hasBtl = d && G && G.battles.some(bt => bt.to === i);
+    const hasBtl = battleSet.has(i);
     const troops = d ? total(d.units) : 0;
-    // Priority score ensures capitals, hubs, player & active battles ALWAYS show first at overview zoom
+    const isEmpty = troops <= 0;
+    const isAnchor = (ui.railAnchor === i || ui.planAnchor === i || ui.dispatchFrom === i);
+    if (isLow && isEmpty && !isSel && !isAnchor) {
+      const el = subMarkers[i] && subMarkers[i].getElement(), b = el && el.firstChild;
+      if (b) b.classList.add('lod-hide');
+      continue;
+    }
+    // Deterministic screen-space sizes (ZERO offsetWidth/offsetHeight layout reads!)
+    const w = isEmpty ? (isLow ? 30 : 48) : (isLow ? (isCap ? 74 : 50) : 76);
+    const h = isEmpty ? 16 : (isLow ? 21 : 34);
     const prio = (isSel ? 1e6 : 0) + (hasBtl ? 5e5 : 0) + (isHub ? 2e5 : 0) + (isCap ? 8e4 : 0) + (isMine ? 4e4 : 0) + troops;
-    const bw = (b && b.offsetWidth) || 0, bh = (b && b.offsetHeight) || 0;
-    const w = bw > 14 ? bw : (isOverview ? 40 : 62);
-    const h = bh > 10 ? bh : (isOverview ? 18 : 30);
-    const inView = pt.x >= -12 && pt.x <= sz.x + 12 && pt.y >= -12 && pt.y <= sz.y + 12;
-    return { i, ox: pt.x, oy: pt.y, x: pt.x, y: pt.y, w, h, inView, prio, mustKeep: isSel || hasBtl || isHub };
-  });
+    const mustKeep = isSel || hasBtl || (sz.x < 560 ? (isLow && isCap && isMine) : (isHub || (isLow && isCap)));
+    items.push({ i, ox: pt.x, oy: pt.y, x: pt.x, y: pt.y, w, h, prio, mustKeep });
+  }
 
-  // Sort by priority descending so highest-value NATO counters claim clean screen space first
   items.sort((a, b) => b.prio - a.prio);
 
   const placed = [];
-  // Pre-seed Water & Power Hub emblems so NO district badge (e.g. 龍鼓灘) ever covers 青山發電廠 or any hub!
   DEFS.forEach((D, i) => {
     if (!D.powerHub && !D.waterHub) return;
-    const hll = hubAnchorLatLng(i);
-    const hp = lmap.latLngToContainerPoint(hll);
-    placed.push({ x: hp.x, y: hp.y, w: isOverview ? 26 : 62, h: isOverview ? 26 : 42, isHubObstacle: true });
+    const hp = lmap.latLngToContainerPoint(hubAnchorLatLng(i));
+    if (hp.x < -cullPad || hp.x > sz.x + cullPad || hp.y < -cullPad || hp.y > sz.y + cullPad) return;
+    placed.push({ x: hp.x, y: hp.y, w: isLow ? 26 : 62, h: isLow ? 26 : 42, isHubObstacle: true });
   });
-  const gapX = isOverview ? 4 : 3, gapY = isOverview ? 3 : 3;
-  const maxShift = isOverview ? (z < 11 ? 30 : 24) : 22;
-
-  // Candidate offset ring for gentle local nudging before deciding to hide in ultra-dense cores
+  const gapX = isLow ? 4 : 3, gapY = 3;
+  const maxShift = isLow ? (z < 11 ? 30 : 24) : 22;
   const offsets = [
     [0, 0], [0, -1], [0, 1], [-1, 0], [1, 0],
     [-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9],
@@ -8239,7 +8350,6 @@ function declutterLabels(z) {
 
   const hiddenSet = new Set();
   for (const it of items) {
-    if (!it.inView) continue;
     let found = false;
     const sxUnit = Math.min(maxShift, Math.round(it.w * 0.58 + gapX));
     const syUnit = Math.min(maxShift, Math.round(it.h * 0.72 + gapY));
@@ -8264,21 +8374,23 @@ function declutterLabels(z) {
       }
     }
     if (!found) {
-      if (it.mustKeep || !isOverview) {
-        placed.push(it);
-      } else {
-        // Hide crowded secondary counter at overview zoom (<=11.5); reveals cleanly at zoom >=12!
-        hiddenSet.add(it.i);
-      }
+      if (it.mustKeep || !isLow) placed.push(it);
+      else hiddenSet.add(it.i);
     }
   }
 
   for (const it of items) {
     const el = subMarkers[it.i] && subMarkers[it.i].getElement(), b = el && el.firstChild;
     if (!b) continue;
+    b.classList.remove('cull-hide');
+    const hide = hiddenSet.has(it.i);
     const sx = Math.round(it.x - it.ox), sy = Math.round(it.y - it.oy);
-    b.style.transform = (sx || sy) ? `translate(calc(-50% + ${sx}px), calc(-50% + ${sy}px))` : '';
-    b.classList.toggle('lod-hide', hiddenSet.has(it.i));
+    const tr = (sx || sy) ? `translate(calc(-50% + ${sx}px), calc(-50% + ${sy}px))` : '';
+    if (b.style.transform !== tr) b.style.transform = tr;
+    b.classList.toggle('lod-hide', hide);
+    if (!hide) {
+      cachedCounterRects.push({ l: it.x - it.w * 0.5 - 3, r: it.x + it.w * 0.5 + 3, t: it.y - it.h * 0.5 - 2, b: it.y + it.h * 0.5 + 2 });
+    }
   }
 }
 
@@ -8292,19 +8404,32 @@ function syncZoomUI() {
     const moved = Math.abs(z - homeZoom) > 0.06 || lmap.getCenter().distanceTo(homeCenter) > 1800;
     zr.style.display = moved ? 'inline-block' : 'none';
   }
+  const tier = z < 11.5 ? 0 : (z < 13.0 ? 1 : 2);
+  const tierChanged = tier !== lastLodTier;
+  currentLodTier = tier;
+  lastLodTier = tier;
   const el = $('#lmap');
   if (el) {
-    const isOv = z < 12;
-    el.classList.toggle('z-overview', isOv);
-    el.classList.toggle('z-tactical', !isOv);
-    el.classList.toggle('z-compact', isOv);
-    el.classList.toggle('z-full', !isOv);
-    el.classList.toggle('z-low', z < 11.5);
-    el.classList.toggle('z-mid', z >= 11.5 && z < 13.5);
-    el.classList.toggle('z-hi', z >= 13.5);
+    const isLow = tier === 0;
+    el.classList.toggle('lod-low', tier === 0);
+    el.classList.toggle('lod-mid', tier === 1);
+    el.classList.toggle('lod-hi', tier === 2);
+    el.classList.toggle('z-overview', isLow);
+    el.classList.toggle('z-tactical', !isLow);
+    el.classList.toggle('z-compact', isLow);
+    el.classList.toggle('z-full', !isLow);
+    el.classList.toggle('z-low', tier === 0);
+    el.classList.toggle('z-mid', tier === 1);
+    el.classList.toggle('z-hi', tier === 2);
+  }
+  if (terrainPaneEl) terrainPaneEl.style.display = tier === 0 ? 'none' : '';
+  cachedViewBounds = lmap.getBounds().pad(0.14);
+  if (G && (tierChanged || badgeStale.some(Boolean))) {
+    updateDistrictBadges(computeLogistics(), ui.screen === 'setup');
   }
   declutterLabels(z);
-  if (G && ui.screen === 'play') syncLiveMapOverlays();
+  tacForceRedraw = true;
+  if (G && ui.screen === 'play') syncLiveMapOverlays(true);
 }
 function resetMapView() {
   if (!lmap || !HK_HOME_BOUNDS) return;
@@ -8322,6 +8447,8 @@ function initMap() {
   // Tight Hong Kong bounds prevent panning off into empty ocean while still clearing HUD panels
   HK_MAX_BOUNDS = L.latLngBounds([22.05, 113.70], [22.64, 114.54]);
   lmap = L.map('lmap', {
+    preferCanvas: true,
+    renderer: L.canvas({ padding: 0.25 }),
     zoomControl: false,
     maxBounds: HK_MAX_BOUNDS,
     maxBoundsViscosity: 1.0,
@@ -8338,17 +8465,19 @@ function initMap() {
   terrainPaneEl = lmap.createPane('terrain'); terrainPaneEl.style.zIndex = 410; terrainPaneEl.style.pointerEvents = 'none';
   lmap.createPane('frontlines').style.zIndex = 425;
   lmap.createPane('rings').style.zIndex = 430;
+  const airP = lmap.createPane('airzones'); airP.style.zIndex = 445; airP.style.pointerEvents = 'none';
   lmap.createPane('roads').style.zIndex = 510;
   lmap.createPane('logipane').style.zIndex = 535;
   lmap.createPane('sealinks').style.zIndex = 545;
   lmap.createPane('rails').style.zIndex = 560;
   lmap.createPane('trains').style.zIndex = 575;
-  lmap.createPane('plans').style.zIndex = 582;
+  lmap.createPane('plans').style.zIndex = 605;
   lmap.createPane('marches').style.zIndex = 590;
   lmap.createPane('labels').style.zIndex = 620;
   lmap.createPane('hubs').style.zIndex = 635;
   lmap.createPane('marchpills').style.zIndex = 655;
   lmap.createPane('bubbles').style.zIndex = 680;
+  ensureTerrainDefs();
 
   function watchTiles(lyr) {
     lyr.on('tileload', () => {
@@ -8403,7 +8532,7 @@ function initMap() {
 
     terrainLayers[id] = L.geoJSON(feat, {
       pane: 'terrain', interactive: false,
-      style: () => ({ stroke: false, fillColor: '#fff', fillOpacity: .85, className: 'terr-' + D.terrain })
+      style: () => ({ stroke: false, fillColor: terrainPatterns[D.terrain] || 'rgba(255,255,255,0.06)', fillOpacity: .75 })
     }).addTo(lmap);
 
     ovLayers[id] = L.geoJSON(feat, { pane: 'rings', interactive: false, style: { stroke: false, fill: false } }).addTo(lmap);
@@ -8429,10 +8558,7 @@ function initMap() {
   railGroup = L.layerGroup().addTo(lmap);
   logiGroup = L.layerGroup().addTo(lmap);
   hubsGroup = L.layerGroup().addTo(lmap);
-  trainPaneGroup = L.layerGroup().addTo(lmap);
   planPaneGroup = L.layerGroup().addTo(lmap);
-  planPreviewGroup = L.layerGroup().addTo(lmap);
-  marchPaneGroup = L.layerGroup().addTo(lmap);
   marchPillsGroup = L.layerGroup().addTo(lmap);
   bubblePaneGroup = L.layerGroup().addTo(lmap);
 
@@ -8446,7 +8572,19 @@ function initMap() {
     interactive: false, keyboard: false
   }).addTo(lmap);
 
-  lmap.on('zoomend moveend', syncZoomUI);
+  lmap.on('move', () => { tacForceRedraw = true; });
+  lmap.on('zoomanim', () => {
+    tacZoomAnim = true;
+    if (tacCanvas) tacCanvas.style.opacity = '0';
+  });
+  lmap.on('zoomend', () => {
+    tacZoomAnim = false;
+    if (tacCanvas) tacCanvas.style.opacity = '1';
+    tacForceRedraw = true;
+    syncZoomUI();
+    if (typeof renderTacticalCanvas === 'function') renderTacticalCanvas(0, true, 1);
+  });
+  lmap.on('moveend', syncZoomUI);
   lmap.on('dragstart zoomstart', () => { hideTip(); if (ui.hover != null) setHover(null); });
   lmap.on('click', () => {
     if (ui.dispatchMode) {
@@ -8473,9 +8611,10 @@ function renderMap() {
 
   const mapEl = $('#lmap'); if (mapEl) mapEl.classList.toggle('map-clean', mode === 'clean');
   const labPane = lmap.getPane('labels'); if (labPane) labPane.style.display = mode === 'clean' ? 'none' : '';
-  if (lastTerrainMode !== mode) {
-    lastTerrainMode = mode;
-    terrainLayers.forEach(tl => tl && tl.setStyle({ fillOpacity: solid ? 0.55 : 0.85 }));
+  const tModeKey = mode + ':' + (solid ? 1 : 0);
+  if (lastTerrainMode !== tModeKey) {
+    lastTerrainMode = tModeKey;
+    terrainLayers.forEach(tl => tl && tl.setStyle({ fillOpacity: solid ? 0.52 : 0.78 }));
   }
 
   const wantBase = isPol ? polBaseLayer : satBaseLayer;
@@ -8497,7 +8636,9 @@ function renderMap() {
     const D = DEFS[d.id], cl = cellLayers[d.id], ig = innerGlowLayers[d.id];
     const pickedInSetup = isSetup && d.owner === ui.pick;
     const isMine = !isSetup && d.owner === G.playerId;
-    if (cl) {
+    const cKey = `${d.owner}:${solid ? 1 : 0}:${pickedInSetup ? 1 : 0}`;
+    if (cl && lastCellStyleKey[d.id] !== cKey) {
+      lastCellStyleKey[d.id] = cKey;
       cl.setStyle({
         color: '#0b111e',
         weight: solid ? 1.15 : 0.95,
@@ -8506,16 +8647,27 @@ function renderMap() {
         fillOpacity: pickedInSetup ? (solid ? .82 : .55) : (solid ? .68 : .38)
       });
     }
-    if (ig) {
+    const gKey = `${d.owner}:${isMine || pickedInSetup ? 1 : 0}`;
+    if (ig && lastGlowStyleKey[d.id] !== gKey) {
+      lastGlowStyleKey[d.id] = gKey;
       ig.setStyle({
         color: isMine || pickedInSetup ? '#facc15' : (COLORS[d.owner] || '#94a3b8'),
         weight: isMine || pickedInSetup ? 8.0 : 5.5,
         opacity: isMine || pickedInSetup ? 0.28 : 0.18
       });
     }
-    let cls = [], pr = 0, stS = { stroke: false, fill: false, dashArray: null };
+    let pr = 0, stS = { stroke: false, fill: false, dashArray: null };
     if (isSetup) {
       if (pickedInSetup) { pr = 3; stS = { color: '#f2d26b', weight: 3.0, opacity: 1, fillColor: '#fde68a', fillOpacity: .18, dashArray: null }; }
+    } else if (ui.tfaMode) {
+      if (ui.tfaTargets.includes(d.id)) {
+        pr = 3; stS = { color: '#fbbf24', weight: 3.6, opacity: 1, fillColor: '#f59e0b', fillOpacity: .26, dashArray: null };
+      } else if (d.owner !== G.playerId) {
+        const r = rel(G.playerId, d.owner);
+        if (r !== 'ally' && r !== 'truce') {
+          pr = 2; stS = { color: r === 'war' ? '#f87171' : '#fb923c', weight: 2.0, opacity: .88, fillColor: '#dc2626', fillOpacity: .10, dashArray: '6 5' };
+        }
+      }
     } else if (ui.planMode) {
       if (ui.planAnchor === d.id) {
         pr = 3; stS = { color: '#f59e0b', weight: 3.6, opacity: 1, fillColor: '#f59e0b', fillOpacity: .24, dashArray: null };
@@ -8526,7 +8678,6 @@ function renderMap() {
         const r = rel(G.playerId, d.owner);
         if (r !== 'ally' && r !== 'truce') {
           pr = 2;
-          cls.push('ring-enemy');
           stS = { color: r === 'war' ? '#f87171' : '#fb923c', weight: 2.2, opacity: .92, fillColor: '#dc2626', fillOpacity: .15, dashArray: '6 5' };
         }
       }
@@ -8548,7 +8699,6 @@ function renderMap() {
           stS = { color: isRailFar ? '#60a5fa' : 'rgba(255,255,255,.94)', weight: 2.5, opacity: 1, fillColor: isRailFar ? '#3b82f6' : '#fff', fillOpacity: .14, dashArray: '7 5' };
         } else {
           const r = rel(G.playerId, d.owner);
-          cls.push('ring-enemy');
           stS = { color: r === 'war' ? '#ff8f7e' : '#fcd34d', weight: 2.7, opacity: 1, fillColor: r === 'war' ? '#d9594a' : '#d97706', fillOpacity: .24, dashArray: '7 5' };
         }
       }
@@ -8561,8 +8711,8 @@ function renderMap() {
       if (r === 'ally') { pr = 1; stS = { color: '#7ed6a0', weight: 1.4, opacity: .8, fill: false, dashArray: null }; }
       else if (r === 'nap' || r === 'truce') { pr = 1; stS = { color: '#e6d98a', weight: 1.3, opacity: .72, fill: false, dashArray: '3 5' }; }
     }
-    if (fl.has(d.id)) cls.push('ring-flash');
-    ovOrder.push({ id: d.id, st: stS, cls, pr });
+    if (fl.has(d.id) && typeof spawnProvinceFlash === 'function') spawnProvinceFlash(d.id, '#fff5c8');
+    ovOrder.push({ id: d.id, st: stS, pr });
   });
 
   // 3-layer HOI4 border rendering with glowing crimson-gold hostile frontlines
@@ -8572,45 +8722,39 @@ function renderMap() {
     const key = oa === ob ? (bl.bridge ? 'B' : '0') : (isWarBorder ? 'W' : ((oa === focusFid || ob === focusFid) ? 'P' : 'E'));
     if (lastBorders[idx] === key) return;
     lastBorders[idx] = key;
-    const toggleWarCls = on => { if (bl.core && bl.core._path) bl.core._path.classList.toggle('frontline-war-core', on); };
     if (key === '0') {
       bl.halo.setStyle({ stroke: false, opacity: 0 });
       bl.glow.setStyle({ stroke: false, opacity: 0 });
       bl.core.setStyle({ stroke: false, opacity: 0 });
-      toggleWarCls(false);
     } else if (key === 'B') {
       bl.halo.setStyle({ stroke: true, color: '#0b111e', weight: 3.0, opacity: .55 });
       bl.glow.setStyle({ stroke: false, opacity: 0 });
       bl.core.setStyle({ stroke: true, color: '#94a3b8', weight: 1.3, opacity: .7, dashArray: '4 3' });
-      toggleWarCls(false);
     } else if (key === 'W') {
       bl.halo.setStyle({ stroke: true, color: '#0b111e', weight: 7.4, opacity: .94 });
       bl.glow.setStyle({ stroke: true, color: '#dc2626', weight: 4.5, opacity: .82 });
       bl.core.setStyle({ stroke: true, color: '#fbbf24', weight: 1.9, opacity: .98, dashArray: '6 4' });
-      toggleWarCls(true);
     } else if (key === 'P') {
       bl.halo.setStyle({ stroke: true, color: '#0b111e', weight: 5.8, opacity: .94 });
       bl.glow.setStyle({ stroke: true, color: '#d4af37', weight: 3.2, opacity: .35 });
       bl.core.setStyle({ stroke: true, color: '#fef08a', weight: 2.2, opacity: .96, dashArray: null });
-      toggleWarCls(false);
     } else {
       bl.halo.setStyle({ stroke: true, color: '#0b111e', weight: 4.4, opacity: .88 });
       bl.glow.setStyle({ stroke: false, opacity: 0 });
       bl.core.setStyle({ stroke: true, color: '#cbd5e1', weight: 1.65, opacity: .86, dashArray: null });
-      toggleWarCls(false);
     }
   });
 
+  let ovAnyChanged = false;
   ovOrder.sort((a, b) => a.pr - b.pr);
   ovOrder.forEach(o => {
     const ol = ovLayers[o.id]; if (!ol) return;
+    const oKey = `${o.pr}:${o.st.stroke !== false ? 1 : 0}:${o.st.color || ''}:${o.st.weight || 0}:${o.st.fillOpacity || 0}:${o.st.dashArray || ''}`;
+    if (lastOvStyleKey[o.id] === oKey) return;
+    lastOvStyleKey[o.id] = oKey;
     ol.setStyle(o.st);
-    ol.eachLayer(l => {
-      const p = l._path; if (!p) return;
-      p.classList.toggle('ring-enemy', o.cls.includes('ring-enemy'));
-      if (o.cls.includes('ring-flash')) { p.classList.remove('ring-flash'); void p.getBoundingClientRect(); p.classList.add('ring-flash'); }
-    });
-    if (o.pr > 0) ol.bringToFront();
+    if (o.pr >= 2) ol.bringToFront();
+    ovAnyChanged = true;
   });
   updateHoverRing();
 
@@ -8664,8 +8808,7 @@ function renderMap() {
           }
         }
         if (r.building) {
-          const bl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.8, opacity: 0.92, dashArray: '5 5', lineCap: 'round' }).addTo(railGroup);
-          if (bl._path) bl._path.classList.add('rail-build-anim');
+          L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.8, opacity: 0.85, dashArray: '5 5', lineCap: 'round' }).addTo(railGroup);
           const lbl = r.level === 0 ? (r.sea ? '跨海鋪軌' : '鋪軌') : `升Lv.${r.building.targetLv}`;
           const pHtml = `<div class="rail-pill" data-railrem="${k}">${lbl} ${r.building.remDays.toFixed(1)}天</div>`;
           L.marker(mid, { pane: 'rails', interactive: false, icon: L.divIcon({ className: 'dist-icon', html: pHtml, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(railGroup);
@@ -8693,8 +8836,7 @@ function renderMap() {
           if (err !== null && err.includes('最高')) return;
           const pts = getRouteCurve(ui.railAnchor, nid, 0.0005);
           const col = err === null ? '#38bdf8' : '#f59e0b';
-          const gl = L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: col, weight: 2.8, opacity: 0.78, dashArray: '6 5', lineCap: 'round' }).addTo(railGroup);
-          if (gl._path) gl._path.classList.add('rail-cand-line');
+          L.polyline(pts, { pane: 'rails', interactive: false, smoothFactor: 0, color: col, weight: 2.8, opacity: 0.78, dashArray: '6 5', lineCap: 'round' }).addTo(railGroup);
         });
       }
     }
@@ -8711,15 +8853,11 @@ function renderMap() {
         const pts = corridorCurvePoints(a, b, -0.0018);
         L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 3.6, opacity: .58, lineCap: 'round' }).addTo(logiGroup);
         L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#f59e0b', weight: 2.0, opacity: .78, lineCap: 'round' }).addTo(logiGroup);
-        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#fef08a', weight: 1.6, opacity: .92, dashArray: '5 18', lineCap: 'round', className: 'logi-pulse-pwr' }).addTo(logiGroup);
-        if (pulse._path) pulse._path.classList.add('logi-pulse-pwr');
       });
       logi.watEdges.forEach(([a, b]) => {
         const pts = corridorCurvePoints(a, b, 0.0018);
         L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0b111e', weight: 3.6, opacity: .58, lineCap: 'round' }).addTo(logiGroup);
         L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#0ea5e9', weight: 2.0, opacity: .78, lineCap: 'round' }).addTo(logiGroup);
-        const pulse = L.polyline(pts, { pane: 'logipane', interactive: false, smoothFactor: 0, color: '#bae6fd', weight: 1.6, opacity: .92, dashArray: '5 18', lineCap: 'round', className: 'logi-pulse-wat' }).addTo(logiGroup);
-        if (pulse._path) pulse._path.classList.add('logi-pulse-wat');
       });
     }
     if (mode !== 'clean' && hubsGroup) {
@@ -8742,23 +8880,37 @@ function renderMap() {
     }
   }
 
-  // Rebuild live Supply Train routes whenever railway topology, ownership, or fleet changes
+  // Rebuild live Supply Train routes whenever railway topology, ownership, or fleet changes (drawn on #tactical-canvas!)
   if (ui.screen === 'play' && mode !== 'clean' && (ui.railView || ui.railMode)) {
     rebuildSupplyTrainRoutes();
-  } else if (trainPaneGroup && supplyTrainSprites.length) {
-    trainPaneGroup.clearLayers();
-    supplyTrainSprites = [];
+  } else if (supplyTrainRoutes.length) {
+    supplyTrainRoutes = [];
     lastTrainNetKey = '';
+    if (document.body) document.body.dataset.supplyTrains = '0';
   }
 
-  updateDistrictBadges(logi, isSetup);
-  syncZoomUI();
+  const badgesUpdated = updateDistrictBadges(logi, isSetup);
+  if (badgesUpdated || ovAnyChanged || !cachedViewBounds) {
+    if (lmap) declutterLabels(lmap.getZoom());
+  }
+  tacForceRedraw = true;
 }
 
 function updateDistrictBadges(logi, isSetup) {
-  if (!G || !subMarkers.length) return;
+  if (!G || !subMarkers.length) return false;
+  const vb = cachedViewBounds || (lmap ? lmap.getBounds().pad(0.14) : null);
+  const isHi = currentLodTier === 2;
+  let anyChanged = false;
   G.districts.forEach(d => {
-    const D = DEFS[d.id], n = total(d.units), org = Math.round(getOrg(d));
+    const D = DEFS[d.id];
+    const inView = !vb || vb.contains([D.labelLat, D.labelLng]);
+    if (!inView && lastSubLabels[d.id]) {
+      badgeStale[d.id] = true;
+      return;
+    }
+    badgeStale[d.id] = false;
+
+    const n = total(d.units), org = Math.round(getOrg(d));
     const mine = isSetup ? (d.owner === ui.pick) : (d.owner === G.playerId);
     const stL = logi.dist[d.id];
     const r = (!isSetup && !mine && G.playerId >= 0) ? rel(G.playerId, d.owner) : '';
@@ -8786,12 +8938,12 @@ function updateDistrictBadges(logi, isSetup) {
     }
     const qBarHtml = qPct > 0 ? `<div class="nc-bar q"><i style="width:${Math.round(qPct)}%"></i></div>` : '';
     const anchorTag = isDispatchAnchor ? '<span class="anchor-tag dispatch">出發</span>' : (isPlanAnchor ? '<span class="anchor-tag plan">起點</span>' : (isAnchor ? '<span class="anchor-tag">起點</span>' : ''));
+    const dispName = isHi ? D.name : (D.short || D.name);
 
     let html = '';
     if (n <= 0) {
-      // Slim, low-profile muted mini-badge for ungarrisoned 空防 provinces (~50% footprint!)
-      html = `<div class="dbadge is-empty ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
-        `${anchorTag}<div class="nc-top"><span class="nc-empty-nm">${D.short || D.name}</span><span class="nc-empty-tag">空防</span>${hubDot}</div>` +
+      html = `<div class="dbadge is-empty ${isCap ? 'is-cap' : ''} ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+        `${anchorTag}<div class="nc-top"><span class="nc-empty-nm">${dispName}</span><span class="nc-empty-tag">空防</span>${hubDot}</div>` +
         (qBarHtml ? `<div class="nc-bars">${qBarHtml}</div>` : '') +
         `</div>`;
     } else {
@@ -8799,6 +8951,7 @@ function updateDistrictBadges(logi, isSetup) {
       const flagHtml = miniFlagSVG(d.owner);
       const unitSvg = natoUnitSVG(domUnit);
       const starSvg = isCap ? hqStarSVG() : '';
+      const capLbl = isCap ? `<span class="nc-cap-lbl">${FDEFS[d.owner].name}</span>` : '';
       const lsSvg = lsActive ? shieldStandSVG('nc-ls-ico') : '';
       const shortSvg = (!isSetup && stL.supplyShort) ? `<span class="nc-short" title="斷補／超載">${supplyShortSVG()}</span>` : '';
       const numTxt = fmtCompactTroops(n);
@@ -8807,30 +8960,43 @@ function updateDistrictBadges(logi, isSetup) {
       const relTag = r === 'ally' ? '<span class="nc-rel ally">盟</span>' : (r === 'nap' || r === 'truce') ? '<span class="nc-rel peace">和</span>' : r === 'war' ? '<span class="nc-rel">戰</span>' : '';
       const hpPct = clamp(Math.round((n / Math.max(400, (DEFS[d.id].units ? total(DEFS[d.id].units) : 600))) * 100), 18, 100);
       const orgLoCls = org < 35 ? 'lo' : '';
-      html = `<div class="dbadge ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
-        `${anchorTag}<div class="nc-top">${flagHtml}${unitSvg}${starSvg}${lsSvg}<span class="nc-num">${numTxt}</span>${shortSvg}${hubDot}</div>` +
-        `<div class="nc-meta"><span class="nc-name">${D.short || D.name}</span>${fortTag}${occTag}${relTag}</div>` +
+      let detailRow = '';
+      if (isHi) {
+        const comp = UT.filter(t => (d.units[t] | 0) > 0).slice(0, 3).map(t => `${UNITS[t].icon}${fmtCompactTroops(d.units[t])}`).join(' ');
+        const uCls = (!stL.pwr || !stL.wat) ? 'off' : ((stL.pwrMode === 'res' || stL.watMode === 'res') ? 'warn' : '');
+        const uTxt = `${stL.pwr ? (stL.pwrMode === 'res' ? '⚡備' : '⚡✓') : '⚡斷'}${stL.wat ? (stL.watMode === 'res' ? '💧備' : '💧✓') : '💧斷'}`;
+        detailRow = `<div class="nc-detail"><span>${comp}</span><span class="nc-util ${uCls}">${uTxt}</span></div>`;
+      }
+      html = `<div class="dbadge ${isCap ? 'is-cap' : ''} ${mine ? 'mine' : (r === 'ally' ? 'ally' : (r === 'nap' || r === 'truce') ? 'peace' : '')} ${isSel ? 'sel' : ''} ${isAnchor ? 'rail-anchor' : ''} ${isPlanAnchor ? 'plan-anchor' : ''} ${isDispatchAnchor ? 'dispatch-anchor' : ''} ${lsActive ? 'last-stand' : ''}" style="--fac:${facCol}">` +
+        `${anchorTag}<div class="nc-top">${flagHtml}${unitSvg}${starSvg}${capLbl}${lsSvg}<span class="nc-num">${numTxt}</span>${shortSvg}${hubDot}</div>` +
+        `<div class="nc-meta"><span class="nc-name">${dispName}</span>${fortTag}${occTag}${relTag}</div>` +
+        detailRow +
         `<div class="nc-bars"><div class="nc-bar hp"><i style="width:${hpPct}%"></i></div><div class="nc-bar org"><i class="${orgLoCls}" style="width:${org}%"></i></div>${qBarHtml}</div>` +
         `</div>`;
     }
 
-    if (subMarkers[d.id]) subMarkers[d.id].setZIndexOffset(isDispatchAnchor ? 270 : isPlanAnchor ? 265 : isAnchor ? 260 : isSel ? 200 : (lsActive ? 160 : (n <= 0 ? -40 : (isCap ? 100 : (mine ? 60 : 10)))));
+    const zOff = isDispatchAnchor ? 270 : isPlanAnchor ? 265 : isAnchor ? 260 : isSel ? 200 : (lsActive ? 160 : (n <= 0 ? -40 : (isCap ? 100 : (mine ? 60 : 10))));
+    if (subMarkers[d.id] && subMarkers[d.id].options.zIndexOffset !== zOff) subMarkers[d.id].setZIndexOffset(zOff);
     if (lastSubLabels[d.id] !== html) {
       lastSubLabels[d.id] = html;
+      anyChanged = true;
       const el = subMarkers[d.id] && subMarkers[d.id].getElement();
       if (el) {
         const prevTrans = el.firstChild && el.firstChild.style ? el.firstChild.style.transform : '';
         const prevHide = el.firstChild && el.firstChild.classList.contains('lod-hide');
+        const prevCull = el.firstChild && el.firstChild.classList.contains('cull-hide');
         el.innerHTML = html;
         if (el.firstChild) {
           if (prevTrans) el.firstChild.style.transform = prevTrans;
           if (prevHide) el.firstChild.classList.add('lod-hide');
+          if (prevCull) el.firstChild.classList.add('cull-hide');
         }
       } else if (subMarkers[d.id]) {
         subMarkers[d.id].setIcon(L.divIcon({ className: 'dist-icon sub-wrap', html, iconSize: [0, 0], iconAnchor: [0, 0] }));
       }
     }
   });
+  return anyChanged;
 }
 
 // ================== LIVE REAL-TIME SUPPLY TRAINS (RWP-CLOCK-SYNCED) ==================
@@ -8840,7 +9006,7 @@ function pingPong01(phase) {
 }
 
 function rebuildSupplyTrainRoutes() {
-  if (!lmap || !G || !trainPaneGroup) return;
+  if (!lmap || !G) return;
   const key = G.ver + ':' + (ui.railView ? '1' : '0') + ':' + (ui.railMode ? 'M' : 'N') + ':' +
     Object.values(G.rails || {}).filter(r => r && r.level >= 1).map(r => `${r.a}-${r.b}:${r.owner}:${r.repairDays > 0 ? 1 : 0}`).join(',') + ':' +
     G.factions.filter(f => f.alive).map(f => {
@@ -8849,13 +9015,12 @@ function rebuildSupplyTrainRoutes() {
     }).join(',');
   if (key === lastTrainNetKey) return;
   lastTrainNetKey = key;
-  trainPaneGroup.clearLayers();
-  supplyTrainSprites = [];
+  supplyTrainRoutes = [];
   if (!G.rails) return;
 
   const MAX_TOTAL_SPRITES = 14;
   for (const F of G.factions) {
-    if (!F.alive || supplyTrainSprites.length >= MAX_TOTAL_SPRITES) continue;
+    if (!F.alive || supplyTrainRoutes.length >= MAX_TOTAL_SPRITES) continue;
     const tr = ensureFactionTrains(F);
     const totalOwned = (tr.civ | 0) + (tr.arm | 0);
     if (totalOwned <= 0) continue;
@@ -8864,7 +9029,6 @@ function rebuildSupplyTrainRoutes() {
     const reachable = Array.from(operationalRailReachable(cap, F.id));
     if (!reachable.length) continue;
 
-    // Pick up to 2 trunk corridors: prioritize Supply Hubs, then longest rail endpoint
     const candidates = reachable.map(tid => {
       const path = findOperationalRailPath(cap, tid, F.id);
       if (!path || path.length < 2) return null;
@@ -8877,7 +9041,6 @@ function rebuildSupplyTrainRoutes() {
     for (const c of candidates) {
       if (chosen.length >= 2) break;
       const endId = c.path[c.path.length - 1];
-      // Avoid duplicating identical sub-paths unless only 1 trunk exists
       const dup = chosen.some(x => x.path.includes(endId));
       if (!dup) chosen.push(c);
     }
@@ -8885,75 +9048,56 @@ function rebuildSupplyTrainRoutes() {
 
     let armRemaining = tr.arm | 0;
     const spritesPerFac = Math.min(2, totalOwned);
-    for (let idx = 0; idx < spritesPerFac && supplyTrainSprites.length < MAX_TOTAL_SPRITES; idx++) {
+    for (let idx = 0; idx < spritesPerFac && supplyTrainRoutes.length < MAX_TOTAL_SPRITES; idx++) {
       const pick = chosen[idx % chosen.length];
       const curvePts = getMultiHopCurve(pick.path, 0.0005);
       if (curvePts.length < 2) continue;
-      const meta = buildArcMeta(curvePts);
+      const meta = getCachedArcMeta('MH:' + pick.path.join(',') + ':0.00050', curvePts);
       const isArmored = armRemaining > 0;
       if (isArmored) armRemaining--;
-      const offset = idx * 0.85 + (F.id * 0.37);
-      const speed = 0.38 + (idx * 0.06);
-      const u0 = pingPong01(G.day * speed + offset);
-      const p0 = interpArcPt(meta, u0);
-      const html = `<div class="train-wrap"><div class="train-rot">${supplyTrainSpriteSVG(F.id, isArmored)}</div></div>`;
-      const mk = L.marker([p0.lat, p0.lng], {
-        pane: 'trains', interactive: false, keyboard: false,
-        icon: L.divIcon({ className: 'train-icon', html, iconSize: [0, 0], iconAnchor: [0, 0] })
-      }).addTo(trainPaneGroup);
-      supplyTrainSprites.push({ fid: F.id, meta, mk, offset, speed, isArmored });
+      supplyTrainRoutes.push({
+        fid: F.id, meta, offset: idx * 0.85 + (F.id * 0.37), speed: 0.38 + (idx * 0.06), isArmored
+      });
     }
   }
-  syncSupplyTrains();
+  if (document.body) document.body.dataset.supplyTrains = String(supplyTrainRoutes.length);
+  tacForceRedraw = true;
 }
 
 function syncSupplyTrains() {
-  if (!lmap || !G) return;
-  document.body.dataset.supplyTrains = String(supplyTrainSprites.length);
-  for (const sp of supplyTrainSprites) {
-    const rawPhase = ((G.day * sp.speed + sp.offset) % 2 + 2) % 2;
-    const forward = rawPhase <= 1;
-    const u = forward ? rawPhase : (2 - rawPhase);
-    const p = interpArcPt(sp.meta, u);
-    sp.mk.setLatLng([p.lat, p.lng]);
-    let ang = screenAngleAt(sp.meta, u);
-    if (!forward) ang += 180;
-    const el = sp.mk.getElement();
-    const rot = el && el.querySelector('.train-rot');
-    if (rot) rot.style.transform = `rotate(${ang.toFixed(1)}deg)`;
+  // Supply trains now draw directly on #tactical-canvas inside renderTacticalCanvas()!
+  if (document.body) {
+    const cnt = String(supplyTrainRoutes.length);
+    if (document.body.dataset.supplyTrains !== cnt) document.body.dataset.supplyTrains = cnt;
   }
 }
 
-// ================== SLIM ZOOM-PROPORTIONAL ARROWS, EXPRESS TRAINS & HOI4 COMBAT DIALS ==================
-function syncLiveMapOverlays() {
-  if (!lmap || !G || ui.screen !== 'play' || !marchPaneGroup || !marchPillsGroup || !bubblePaneGroup) return;
+// ================== INTERACTIVE OVERLAYS ONLY (ARROWS, TRAINS & EFFECTS LIVE ON #tactical-canvas) ==================
+function syncLiveMapOverlays(forceText) {
+  if (!lmap || !G || ui.screen !== 'play' || !marchPillsGroup || !bubblePaneGroup) return;
 
-  // Update live railway build/repair countdown pills in-place (no layer thrashing)
-  if (G.rails) {
-    document.querySelectorAll('[data-railrem]').forEach(el => {
-      const k = el.dataset.railrem, r = G.rails[k];
-      if (!r) return;
-      if (r.repairDays > 0.01) el.textContent = `修復 ${r.repairDays.toFixed(1)}天`;
-      else if (r.building) {
-        const lbl = r.level === 0 ? (r.sea ? '跨海鋪軌' : '鋪軌') : `升Lv.${r.building.targetLv}`;
-        el.textContent = `${lbl} ${Math.max(0.1, r.building.remDays).toFixed(1)}天`;
-      }
-    });
+  const nowTs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  // Throttled live railway build/repair countdown pills
+  if (G.rails && (forceText || nowTs - lastRailPillTs >= UI_THROTTLE_MS)) {
+    lastRailPillTs = nowTs;
+    const pills = document.querySelectorAll('[data-railrem]');
+    for (let i = 0; i < pills.length; i++) {
+      const el = pills[i], k = el.dataset.railrem, r = G.rails[k];
+      if (!r) continue;
+      const txt = r.repairDays > 0.01
+        ? `修復 ${r.repairDays.toFixed(1)}天`
+        : (r.building ? `${r.level === 0 ? (r.sea ? '跨海鋪軌' : '鋪軌') : `升Lv.${r.building.targetLv}`} ${Math.max(0.1, r.building.remDays).toFixed(1)}天` : '');
+      if (txt && el.textContent !== txt) el.textContent = txt;
+    }
   }
 
-  // Update live Supply Trains strictly synchronized to RWP G.day (freezes cleanly on Pause!)
-  syncSupplyTrains();
-
-  // Gather visible division counter screen bounding boxes for non-overlapping ETA pill placement
   const z = lmap.getZoom();
+  const vb = cachedViewBounds || lmap.getBounds().pad(0.14);
 
-  // 0. HOI4 Battleplan Offensive Arrows & Target Crosshair Markers (slim 5-7px zoom-proportional!)
+  // 0. Clickable Battleplan Target Crosshair Markers (≤3 DOM markers; arrows live on Canvas!)
   if (planPaneGroup) {
     if (ui.mapMode === 'clean') {
-      if (planVisuals.size) {
-        planPaneGroup.clearLayers();
-        planVisuals.clear();
-      }
+      if (planVisuals.size) { planPaneGroup.clearLayers(); planVisuals.clear(); }
     } else {
       const activePids = new Set();
       const myPlans = getFactionPlans(G.playerId);
@@ -8961,46 +9105,15 @@ function syncLiveMapOverlays() {
         const info = analyzePlanCorridor(p);
         if (info.completed || info.aborted || !Array.isArray(p.path) || p.path.length < 2) continue;
         activePids.add(p.id);
-        const remNodes = p.path.slice(Math.min(info.stageIdx, p.path.length - 2));
-        if (remNodes.length < 2) continue;
-        const latOff = -0.0011 + (((p.slot || 1) - 1) % 3) * 0.00038;
-        const pathKey = p.path.join(',');
-        const st = p.status; // 'prep' | 'exec' | 'paused'
-        const isSel = ui.activePlanId === p.id;
-        const strokeCol = st === 'exec' ? '#fca5a5' : (st === 'paused' ? '#64748b' : '#fde047');
-        const fillCol = st === 'exec' ? '#dc2626' : (st === 'paused' ? '#475569' : '#f59e0b');
-        const dashPoly = st === 'exec' ? '7 5' : (st === 'paused' ? '4 6' : '8 6');
-        const chevCol = st === 'exec' ? '#fef08a' : (st === 'paused' ? '#94a3b8' : '#fef9c3');
         const T = DEFS[p.targetId];
-        const tgtHtml = `<div class="bplan-target-mk st-${st} ${isSel ? 'is-sel' : ''}" data-plan-id="${p.id}" title="${DEFS[p.originId].short} → ${T.short}">` +
-          `${planTargetCrosshairSVG()}<span data-ptgt-bonus="${p.id}">#${p.slot} +${Math.round(p.bonus)}%</span></div>`;
-
+        const st = p.status;
+        const isSel = ui.activePlanId === p.id;
+        const tgtKey = `${p.slot}:${st}:${isSel ? 1 : 0}:${Math.round(p.bonus)}`;
+        const inView = vb.contains([T.labelLat, T.labelLng]);
         let vis = planVisuals.get(p.id);
-        const needGeom = !vis || vis.lastZoom !== z || vis.lastStageIdx !== info.stageIdx || vis.lastPathKey !== pathKey;
-        const needStyle = !vis || vis.lastStatus !== st || vis.lastSel !== isSel;
-
         if (!vis) {
-          const pts = getMultiHopCurve(remNodes, latOff);
-          const arrowPolyPts = buildScreenArrowPoly(pts, z, 'plan');
-          const rearNodes = info.stageIdx > 0 ? p.path.slice(0, info.stageIdx + 1) : [];
-          const rearPts = rearNodes.length >= 2 ? getMultiHopCurve(rearNodes, latOff) : [];
-          const rearLine = L.polyline(rearPts.length >= 2 ? rearPts : [], {
-            pane: 'plans', interactive: false,
-            color: '#d4af37', weight: 1.6, opacity: 0.45, dashArray: '3 5'
-          }).addTo(planPaneGroup);
-          const poly = L.polygon(arrowPolyPts.length ? arrowPolyPts : pts, {
-            pane: 'plans', interactive: false,
-            color: strokeCol, weight: 1.2, opacity: st === 'paused' ? 0.48 : 0.90,
-            fillColor: fillCol, fillOpacity: st === 'exec' ? 0.50 : (st === 'paused' ? 0.22 : 0.34),
-            dashArray: dashPoly, lineJoin: 'round'
-          }).addTo(planPaneGroup);
-          const chev = L.polyline(pts.slice(0, Math.max(2, pts.length - 1)), {
-            pane: 'plans', interactive: false,
-            color: chevCol, weight: st === 'exec' ? 1.8 : 1.4, opacity: st === 'paused' ? 0.35 : 0.85,
-            dashArray: st === 'exec' ? '6 8' : '4 10', lineCap: 'round'
-          }).addTo(planPaneGroup);
-          if (poly._path && st === 'exec') poly._path.classList.add('bplan-poly-exec');
-          if (chev._path && st === 'exec') chev._path.classList.add('bplan-chevron-exec');
+          const tgtHtml = `<div class="bplan-target-mk st-${st} ${isSel ? 'is-sel' : ''}" data-plan-id="${p.id}" title="${DEFS[p.originId].short} → ${T.short}">` +
+            `${planTargetCrosshairSVG()}<span data-ptgt-bonus="${p.id}">#${p.slot} +${Math.round(p.bonus)}%</span></div>`;
           const tgtMk = L.marker([T.labelLat, T.labelLng], {
             pane: 'plans', interactive: true, keyboard: false, zIndexOffset: 240,
             icon: L.divIcon({ className: 'bplan-tgt-icon', html: tgtHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
@@ -9011,53 +9124,28 @@ function syncLiveMapOverlays() {
             ui.activePlanId = pid;
             ui.planDockCollapsed = false;
             lastPlanStructKey = '';
-            renderPlanDock();
+            renderPlanDock(true);
             toast(`已切換檢視作戰計畫 #${p.slot}`, 'win');
           });
-          vis = { rearLine, poly, chev, tgtMk, lastZoom: z, lastStageIdx: info.stageIdx, lastPathKey: pathKey, lastStatus: st, lastSel: isSel, lastTgtHtml: tgtHtml };
+          vis = { tgtMk, lastKey: tgtKey, lastInView: inView };
           planVisuals.set(p.id, vis);
         } else {
-          if (needGeom) {
-            const pts = getMultiHopCurve(remNodes, latOff);
-            const arrowPolyPts = buildScreenArrowPoly(pts, z, 'plan');
-            const rearNodes = info.stageIdx > 0 ? p.path.slice(0, info.stageIdx + 1) : [];
-            const rearPts = rearNodes.length >= 2 ? getMultiHopCurve(rearNodes, latOff) : [];
-            vis.rearLine.setLatLngs(rearPts.length >= 2 ? rearPts : []);
-            vis.poly.setLatLngs(arrowPolyPts.length ? arrowPolyPts : pts);
-            vis.chev.setLatLngs(pts.slice(0, Math.max(2, pts.length - 1)));
-            vis.tgtMk.setLatLng([T.labelLat, T.labelLng]);
-            vis.lastZoom = z;
-            vis.lastStageIdx = info.stageIdx;
-            vis.lastPathKey = pathKey;
+          const tel = vis.tgtMk.getElement();
+          if (tel && vis.lastInView !== inView) {
+            tel.style.display = inView ? '' : 'none';
+            vis.lastInView = inView;
           }
-          if (needStyle) {
-            vis.poly.setStyle({
-              color: strokeCol, opacity: st === 'paused' ? 0.48 : 0.90,
-              fillColor: fillCol, fillOpacity: st === 'exec' ? 0.50 : (st === 'paused' ? 0.22 : 0.34),
-              dashArray: dashPoly
-            });
-            vis.chev.setStyle({
-              color: chevCol, weight: st === 'exec' ? 1.8 : 1.4,
-              opacity: st === 'paused' ? 0.35 : 0.85,
-              dashArray: st === 'exec' ? '6 8' : '4 10'
-            });
-            if (vis.poly._path) vis.poly._path.classList.toggle('bplan-poly-exec', st === 'exec');
-            if (vis.chev._path) vis.chev._path.classList.toggle('bplan-chevron-exec', st === 'exec');
-            vis.lastStatus = st;
-            vis.lastSel = isSel;
-          }
-          if (vis.lastTgtHtml !== tgtHtml) {
-            vis.lastTgtHtml = tgtHtml;
-            const tel = vis.tgtMk.getElement();
-            if (tel) tel.innerHTML = tgtHtml;
+          if (inView && vis.lastKey !== tgtKey) {
+            vis.lastKey = tgtKey;
+            if (tel) {
+              tel.innerHTML = `<div class="bplan-target-mk st-${st} ${isSel ? 'is-sel' : ''}" data-plan-id="${p.id}" title="${DEFS[p.originId].short} → ${T.short}">` +
+                `${planTargetCrosshairSVG()}<span data-ptgt-bonus="${p.id}">#${p.slot} +${Math.round(p.bonus)}%</span></div>`;
+            }
           }
         }
       }
       for (const [pid, vis] of planVisuals) {
         if (!activePids.has(pid)) {
-          planPaneGroup.removeLayer(vis.rearLine);
-          planPaneGroup.removeLayer(vis.poly);
-          planPaneGroup.removeLayer(vis.chev);
           planPaneGroup.removeLayer(vis.tgtMk);
           planVisuals.delete(pid);
         }
@@ -9065,48 +9153,43 @@ function syncLiveMapOverlays() {
     }
   }
 
-  const sz = lmap.getSize();
-  const counterRects = [];
-  for (let i = 0; i < subMarkers.length; i++) {
-    const el = subMarkers[i] && subMarkers[i].getElement();
-    const badge = el && el.firstChild;
-    if (!badge || badge.classList.contains('lod-hide')) continue;
-    const r = badge.getBoundingClientRect();
-    if (r.width <= 0 || r.right < 0 || r.left > sz.x || r.bottom < 0 || r.top > sz.y) continue;
-    counterRects.push({ l: r.left - 3, r: r.right + 3, t: r.top - 2, b: r.bottom + 2 });
-  }
+  // 1. Clickable March ETA Pills (reusing cachedCounterRects — ZERO getBoundingClientRect() calls!)
+  const counterRects = cachedCounterRects;
   const placedPillRects = [];
-  const collidesRect = (cx, cy, w, h, list) => list.some(b =>
-    !(cx + w * 0.5 < b.l || cx - w * 0.5 > b.r || cy + h * 0.5 < b.t || cy - h * 0.5 > b.b)
-  );
+  const collidesRect = (cx, cy, w, h, list) => {
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!(cx + w * 0.5 < b.l || cx - w * 0.5 > b.r || cy + h * 0.5 < b.t || cy - h * 0.5 > b.b)) return true;
+    }
+    return false;
+  };
 
-  // 1. Marches: slim screen-space proportional curved arrows + Express Troop Train sprites
   const activeMids = new Set();
   for (const m of G.marches) {
     activeMids.add(m.id);
     const fromId = m.returning ? m.to : m.from;
     const toId = m.returning ? m.from : m.to;
+    const pKey = (m.isRail && Array.isArray(m.railPath) && m.railPath.length >= 2)
+      ? 'MH:' + (m.returning ? m.railPath.slice().reverse() : m.railPath).join(',') + ':0.00050'
+      : fromId + '>' + toId + ':0.00070';
     const pts = (m.isRail && Array.isArray(m.railPath) && m.railPath.length >= 2)
       ? getMultiHopCurve(m.returning ? m.railPath.slice().reverse() : m.railPath, 0.0005)
       : marchCurvePoints(fromId, toId);
-    const meta = buildArcMeta(pts);
-    const progU = clamp(m.progress, 0.05, 0.94);
-    const trainPt = interpArcPt(meta, progU);
-    const isMine = m.owner === G.playerId;
-    const isAtk = G.districts[m.to].owner !== m.owner;
-    const isEnemy = !isMine && G.districts[m.to].owner === G.playerId;
-    const fillCol = m.isRail ? '#60a5fa' : m.sea ? '#06b6d4' : isAtk ? '#dc2626' : '#eab308';
-    const strokeCol = m.isRail ? '#1e3a8a' : m.sea ? '#083344' : isAtk ? '#450a0a' : '#422006';
-    const flowCol = m.isRail ? '#e0f2fe' : m.sea ? '#cffafe' : isAtk ? '#fecaca' : '#fef9c3';
-    const arrowPolyPts = buildScreenArrowPoly(pts, z, !!m.isRail);
-    const eta = Math.max(0.1, (1 - m.progress) * m.duration).toFixed(1);
-    const leadIcon = m.isRail ? railTrainSVG() : (m.sea ? anchorMiniSVG() : (m.returning ? '↩' : '▸'));
-
-    // Non-overlapping ETA pill placement along t = 0.5, 0.35, 0.65 (hides when dense at z < 13)
-    const pillW = m.isRail ? 52 : 44, pillH = 18;
+    const meta = getCachedArcMeta(pKey, pts);
     let pillPos = interpArcPt(meta, 0.5);
+    const inView = vb.contains([pillPos.lat, pillPos.lng]);
+    let vis = marchVisuals.get(m.id);
+    if (!inView && vis) {
+      const el = vis.mk.getElement();
+      if (el && el.style.display !== 'none') el.style.display = 'none';
+      continue;
+    }
+    const eta = Math.max(0.1, (1 - m.progress) * m.duration).toFixed(1);
+    const isMine = m.owner === G.playerId;
+    const isEnemy = !isMine && G.districts[m.to].owner === G.playerId;
+    const pillW = m.isRail ? 52 : 44, pillH = 18;
     let hidePill = false;
-    {
+    if (inView) {
       let chosen = null;
       for (const tc of [0.5, 0.35, 0.65]) {
         const cand = interpArcPt(meta, tc);
@@ -9126,32 +9209,11 @@ function syncLiveMapOverlays() {
         placedPillRects.push({ l: sp.x - pillW * 0.5, r: sp.x + pillW * 0.5, t: sp.y - pillH * 0.5, b: sp.y + pillH * 0.5 });
       }
     }
-
-    const pillCls = `march-pill ${m.isRail ? 'rail' : ''} ${isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}`;
-    const hasArm = G.factions[m.owner] && ensureFactionTrains(G.factions[m.owner]).arm > 0;
-    const pillHtml = `<div class="${pillCls}">${leadIcon}<span>${eta}天</span></div>`;
-    const trainHtml = m.isRail
-      ? `<div class="train-wrap"><div class="express-rot">${troopExpressSpriteSVG(m.owner, hasArm)}</div></div>`
-      : '';
-
-    let vis = marchVisuals.get(m.id);
+    const pillKey = `${eta}:${m.isRail ? 1 : 0}:${m.sea ? 1 : 0}:${m.returning ? 1 : 0}:${isEnemy ? 1 : 0}`;
     if (!vis) {
-      const poly = L.polygon(arrowPolyPts.length ? arrowPolyPts : pts, {
-        pane: 'marches', interactive: false,
-        color: strokeCol, weight: 1.0, opacity: 0.90,
-        fillColor: fillCol, fillOpacity: m.returning ? 0.30 : (m.isRail ? 0.56 : 0.60),
-        lineJoin: 'round'
-      }).addTo(marchPaneGroup);
-      const chev = L.polyline(pts.slice(0, Math.max(2, pts.length - 1)), {
-        pane: 'marches', interactive: false,
-        color: flowCol, weight: 1.5, opacity: 0.88,
-        dashArray: m.returning ? '3 8' : (m.isRail ? '6 6' : '4 8'), lineCap: 'round'
-      }).addTo(marchPaneGroup);
-      if (chev._path) chev._path.classList.add('march-chevron-flow');
-      const trainMk = m.isRail ? L.marker([trainPt.lat, trainPt.lng], {
-        pane: 'marches', interactive: false, keyboard: false,
-        icon: L.divIcon({ className: 'train-icon', html: trainHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
-      }).addTo(marchPaneGroup) : null;
+      const leadIcon = m.isRail ? railTrainSVG() : (m.sea ? anchorMiniSVG() : (m.returning ? '↩' : '▸'));
+      const pillCls = `march-pill ${m.isRail ? 'rail' : ''} ${isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}`;
+      const pillHtml = `<div class="${pillCls}">${leadIcon}<span>${eta}天</span></div>`;
       const mk = L.marker([pillPos.lat, pillPos.lng], {
         pane: 'marchpills', interactive: true,
         icon: L.divIcon({ className: 'march-icon', html: pillHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
@@ -9163,84 +9225,64 @@ function syncLiveMapOverlays() {
         if (cur && cur.owner === G.playerId) selectDistrict(cur.from, true);
         else if (cur) selectDistrict(cur.to, true);
       });
-      vis = { poly, chev, mk, trainMk, lastHtml: pillHtml, lastTrainHtml: trainHtml, lastRet: m.returning, lastZoom: z, lastLen: pts.length, lastIsRail: !!m.isRail };
+      vis = { mk, lastKey: pillKey, lastLat: pillPos.lat, lastLng: pillPos.lng };
       marchVisuals.set(m.id, vis);
     } else {
-      if (vis.lastZoom !== z || vis.lastRet !== m.returning || vis.lastLen !== pts.length) {
-        vis.lastZoom = z;
-        vis.lastRet = m.returning;
-        vis.lastLen = pts.length;
-        if (arrowPolyPts.length) vis.poly.setLatLngs(arrowPolyPts);
-        vis.poly.setStyle({ fillOpacity: m.returning ? 0.30 : (m.isRail ? 0.56 : 0.60), color: strokeCol, fillColor: fillCol });
-        vis.chev.setLatLngs(pts.slice(0, Math.max(2, pts.length - 1)));
-        vis.chev.setStyle({ dashArray: m.returning ? '3 8' : (m.isRail ? '6 6' : '4 8'), color: flowCol });
+      if (Math.abs(vis.lastLat - pillPos.lat) > 0.0001 || Math.abs(vis.lastLng - pillPos.lng) > 0.0001) {
+        vis.lastLat = pillPos.lat; vis.lastLng = pillPos.lng;
+        vis.mk.setLatLng([pillPos.lat, pillPos.lng]);
       }
-      vis.mk.setLatLng([pillPos.lat, pillPos.lng]);
-      if (m.isRail) {
-        if (!vis.trainMk) {
-          vis.trainMk = L.marker([trainPt.lat, trainPt.lng], {
-            pane: 'marches', interactive: false, keyboard: false,
-            icon: L.divIcon({ className: 'train-icon', html: trainHtml, iconSize: [0, 0], iconAnchor: [0, 0] })
-          }).addTo(marchPaneGroup);
-          vis.lastTrainHtml = trainHtml;
-        } else {
-          vis.trainMk.setLatLng([trainPt.lat, trainPt.lng]);
+      if (vis.lastKey !== pillKey) {
+        vis.lastKey = pillKey;
+        const el = vis.mk.getElement();
+        if (el) {
+          const leadIcon = m.isRail ? railTrainSVG() : (m.sea ? anchorMiniSVG() : (m.returning ? '↩' : '▸'));
+          const pillCls = `march-pill ${m.isRail ? 'rail' : ''} ${isEnemy ? 'enemy' : ''} ${m.sea ? 'sea' : ''} ${m.returning ? 'ret' : ''}`;
+          el.innerHTML = `<div class="${pillCls}">${leadIcon}<span>${eta}天</span></div>`;
         }
-      } else if (vis.trainMk) {
-        marchPaneGroup.removeLayer(vis.trainMk);
-        vis.trainMk = null;
       }
     }
     const el = vis.mk.getElement();
     if (el) {
+      el.style.display = inView ? '' : 'none';
       el.style.opacity = hidePill ? '0' : '1';
-      el.style.pointerEvents = hidePill ? 'none' : 'auto';
-    }
-    if (vis.lastHtml !== pillHtml) {
-      vis.lastHtml = pillHtml;
-      if (el) el.innerHTML = pillHtml;
-    }
-    if (m.isRail && vis.trainMk) {
-      const tel = vis.trainMk.getElement();
-      if (vis.lastTrainHtml !== trainHtml && tel) {
-        vis.lastTrainHtml = trainHtml;
-        tel.innerHTML = trainHtml;
-      }
-      const rot = tel && tel.querySelector('.express-rot');
-      if (rot) rot.style.transform = `rotate(${screenAngleAt(meta, progU).toFixed(1)}deg)`;
+      el.style.pointerEvents = (inView && !hidePill) ? 'auto' : 'none';
     }
   }
   for (const [mid, vis] of marchVisuals) {
     if (!activeMids.has(mid)) {
-      marchPaneGroup.removeLayer(vis.poly);
-      marchPaneGroup.removeLayer(vis.chev);
-      if (vis.trainMk) marchPaneGroup.removeLayer(vis.trainMk);
       marchPillsGroup.removeLayer(vis.mk);
       marchVisuals.delete(mid);
     }
   }
 
-  // 2. Upgraded HOI4 Beveled Circular Combat Dials (+ Last Stand crimson shield aura & countdown)
+  // 2. HOI4 Beveled Circular Combat Dials (viewport-culled, diff-guarded!)
   const activeBids = new Set();
   for (const b of G.battles) {
     activeBids.add(b.id);
     const A = DEFS[b.attOrigin], T = DEFS[b.to];
     const lat = T.labelLat * 0.62 + A.labelLat * 0.38;
     const lng = T.labelLng * 0.62 + A.labelLng * 0.38;
+    const inView = vb.contains([lat, lng]);
+    let vis = bubbleVisuals.get(b.id);
+    if (!inView && vis) {
+      const el = vis.mk.getElement();
+      if (el && el.style.display !== 'none') el.style.display = 'none';
+      continue;
+    }
     const playerIsDef = b.defOwner === G.playerId;
-    const displayPct = playerIsDef ? (100 - b.progress) : b.progress;
+    const displayPct = Math.round(playerIsDef ? (100 - b.progress) : b.progress);
     const cls = displayPct >= 60 ? 'win' : displayPct >= 40 ? 'even' : 'lose';
-    const ringCol = displayPct >= 60 ? '#4ade80' : displayPct >= 40 ? '#fbbf24' : '#f87171';
-    const circum = 131.9; // 2*PI*21
-    const dashOff = (circum * (1 - clamp(displayPct, 0, 100) / 100)).toFixed(1);
     const lsOn = isLastStandActive(b.to);
     const lsRem = lsOn ? Math.max(0, G.districts[b.to].lastStandEnd - G.day).toFixed(1) : '';
-    const lsTag = lsOn ? `<span class="ls-tag">背水 ${lsRem}天</span>` : '';
-    const seaTag = b.isSea ? `<span class="bsea">${anchorMiniSVG()}</span>` : '';
-    const html = `<div class="bbubble ${cls} ${lsOn ? 'last-stand' : ''}" title="${b.isSea ? b.crossingTitle : (DEFS[b.to].short + ' 會戰')}（點擊指揮）">${lsTag}<svg class="bdial" viewBox="0 0 47 47"><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3.4"/><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="${ringCol}" stroke-width="3.4" stroke-dasharray="${circum}" stroke-dashoffset="${dashOff}" stroke-linecap="round"/></svg>${swordsSVG()}<span class="bnum">${Math.round(displayPct)}</span>${seaTag}</div>`;
-
-    let vis = bubbleVisuals.get(b.id);
+    const bKey = `${displayPct}:${cls}:${lsOn ? lsRem : '0'}:${b.isSea ? 1 : 0}`;
     if (!vis) {
+      const ringCol = displayPct >= 60 ? '#4ade80' : displayPct >= 40 ? '#fbbf24' : '#f87171';
+      const circum = 131.9;
+      const dashOff = (circum * (1 - clamp(displayPct, 0, 100) / 100)).toFixed(1);
+      const lsTag = lsOn ? `<span class="ls-tag">背水 ${lsRem}天</span>` : '';
+      const seaTag = b.isSea ? `<span class="bsea">${anchorMiniSVG()}</span>` : '';
+      const html = `<div class="bbubble ${cls} ${lsOn ? 'last-stand' : ''}" title="${b.isSea ? b.crossingTitle : (DEFS[b.to].short + ' 會戰')}（點擊指揮）">${lsTag}<svg class="bdial" viewBox="0 0 47 47"><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3.4"/><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="${ringCol}" stroke-width="3.4" stroke-dasharray="${circum}" stroke-dashoffset="${dashOff}" stroke-linecap="round"/></svg>${swordsSVG()}<span class="bnum">${displayPct}</span>${seaTag}</div>`;
       const mk = L.marker([lat, lng], {
         pane: 'bubbles', interactive: true, zIndexOffset: 500,
         icon: L.divIcon({ className: 'bbubble-icon', html, iconSize: [0, 0], iconAnchor: [0, 0] })
@@ -9251,14 +9293,19 @@ function syncLiveMapOverlays() {
         hideTip();
         openBattleView(bid);
       });
-      vis = { mk, lastHtml: html };
+      vis = { mk, lastKey: bKey };
       bubbleVisuals.set(b.id, vis);
     } else {
-      vis.mk.setLatLng([lat, lng]);
-      if (vis.lastHtml !== html) {
-        vis.lastHtml = html;
-        const el = vis.mk.getElement();
-        if (el) el.innerHTML = html;
+      const el = vis.mk.getElement();
+      if (el && el.style.display !== '') el.style.display = '';
+      if (vis.lastKey !== bKey) {
+        vis.lastKey = bKey;
+        const ringCol = displayPct >= 60 ? '#4ade80' : displayPct >= 40 ? '#fbbf24' : '#f87171';
+        const circum = 131.9;
+        const dashOff = (circum * (1 - clamp(displayPct, 0, 100) / 100)).toFixed(1);
+        const lsTag = lsOn ? `<span class="ls-tag">背水 ${lsRem}天</span>` : '';
+        const seaTag = b.isSea ? `<span class="bsea">${anchorMiniSVG()}</span>` : '';
+        if (el) el.innerHTML = `<div class="bbubble ${cls} ${lsOn ? 'last-stand' : ''}" title="${b.isSea ? b.crossingTitle : (DEFS[b.to].short + ' 會戰')}（點擊指揮）">${lsTag}<svg class="bdial" viewBox="0 0 47 47"><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="3.4"/><circle cx="23.5" cy="23.5" r="21" fill="none" stroke="${ringCol}" stroke-width="3.4" stroke-dasharray="${circum}" stroke-dashoffset="${dashOff}" stroke-linecap="round"/></svg>${swordsSVG()}<span class="bnum">${displayPct}</span>${seaTag}</div>`;
       }
     }
   }
@@ -9340,6 +9387,7 @@ function enterSetup(fromScr) {
   ui.prevScreen = fromScr || ui.screen;
   newGame(-1, ui.diff);
   ui.sel = null; ui.hover = null;
+  invalidateMapStyleCaches();
   setScreen('setup');
   renderSetupCard();
   resetMapView();
@@ -9360,12 +9408,16 @@ function focusFactionOnMap(fid) {
 // ================== TOASTS, DISPATCH MODAL ==================
 function toast(msg, kind) {
   const wrap = $('#toasts'); if (!wrap) return;
-  while (wrap.children.length >= 3) wrap.firstElementChild.remove();
+  while (wrap.children.length >= 3) {
+    const old = wrap.firstElementChild;
+    if (old && old._tid) clearTimeout(old._tid);
+    old.remove();
+  }
   const el = document.createElement('div');
   el.className = 'toast ' + (kind || '');
   el.textContent = msg;
   wrap.appendChild(el);
-  setTimeout(() => el.remove(), 3500);
+  el._tid = setTimeout(() => { el._tid = 0; el.remove(); }, 3500);
 }
 function myDistrict() {
   return ui.sel != null && G && G.districts[ui.sel].owner === G.playerId ? G.districts[ui.sel] : null;
@@ -9958,24 +10010,34 @@ function syncTimePod() {
 function renderStats() {
   if (!G || G.playerId < 0) return;
   const f = G.factions[G.playerId], p = G.playerId;
+  const logi = computeLogistics();
   const mineDs = ownedBy(p), net = dailyFundsOf(p), mpG = dailyManpowerOf(p), rpG = dailyTechOf(p);
-  const badP = mineDs.filter(d => !hasPower(d.id)).length, badW = mineDs.filter(d => !hasWater(d.id)).length;
-  const resDs = mineDs.filter(d => { const s = dStatus(d.id); return s.pwrMode === 'res' || s.watMode === 'res'; });
-  const minRes = resDs.reduce((m, d) => { const s = dStatus(d.id); return Math.min(m, s.pwrMode === 'res' ? d.bufPwr : 99, s.watMode === 'res' ? d.bufWat : 99); }, 99);
-  const utilTxt = (badP || badW)
-    ? `<b style="color:#fca5a5">${badP ? `⚡${badP}斷` : ''}${badW ? `💧${badW}斷` : ''}</b>`
-    : resDs.length ? `<b style="color:#fde68a">⏳${Math.ceil(minRes)}天</b>` : '<b style="color:var(--ok)">正常</b>';
+  let badP = 0, badW = 0, resCnt = 0, minRes = 99;
+  for (let i = 0; i < mineDs.length; i++) {
+    const d = mineDs[i], s = logi.dist[d.id];
+    if (!s.pwr) badP++;
+    if (!s.wat) badW++;
+    if (s.pwrMode === 'res' || s.watMode === 'res') {
+      resCnt++;
+      if (s.pwrMode === 'res' && d.bufPwr < minRes) minRes = d.bufPwr;
+      if (s.watMode === 'res' && d.bufWat < minRes) minRes = d.bufWat;
+    }
+  }
   const dayInt = curDayInt();
-
   const rs = factionRailStats(p);
   const trF = ensureFactionTrains(f);
   const showTrainHud = rs.hasRail || rs.owned > 0 || f.trainQ.length > 0;
-  const trShort = rs.hasRail && rs.owned < rs.required;
-  const trainChipHtml = showTrainHud
-    ? `<div class="res-chip train-chip"><span>🚆<i class="rlab" style="font-style:normal">列車</i></span><b style="color:${trShort ? '#fca5a5' : '#8ce2b0'}">${rs.owned}/${rs.required}</b></div>`
-    : '';
+  const statsKey = `${p}|${dayInt}|${G.paused ? 1 : 0}|${G.speed}|${Math.round(f.gold)}|${net}|${Math.round(f.mp)}|${mpG}|${Math.round(f.rp)}|${rpG}|${badP}|${badW}|${resCnt}|${Math.ceil(minRes)}|${rs.owned}/${rs.required}/${rs.free}/${trF.arm | 0}/${showTrainHud ? 1 : 0}`;
   const hp = $('#hud-player');
-  if (hp) {
+  if (hp && statsKey !== lastStatsKey) {
+    lastStatsKey = statsKey;
+    const utilTxt = (badP || badW)
+      ? `<b style="color:#fca5a5">${badP ? `⚡${badP}斷` : ''}${badW ? `💧${badW}斷` : ''}</b>`
+      : resCnt ? `<b style="color:#fde68a">⏳${Math.ceil(minRes)}天</b>` : '<b style="color:var(--ok)">正常</b>';
+    const trShort = rs.hasRail && rs.owned < rs.required;
+    const trainChipHtml = showTrainHud
+      ? `<div class="res-chip train-chip"><span>🚆<i class="rlab" style="font-style:normal">列車</i></span><b style="color:${trShort ? '#fca5a5' : '#8ce2b0'}">${rs.owned}/${rs.required}</b></div>`
+      : '';
     hp.dataset.trainPool = `${rs.owned}/${rs.required}`;
     hp.dataset.trainFree = String(rs.free);
     hp.dataset.trainArm = String(trF.arm | 0);
@@ -9996,11 +10058,16 @@ function renderStats() {
         <div class="res-chip"><span>⚡💧<i class="rlab" style="font-style:normal">水電</i></span>${utilTxt}</div>
         ${trainChipHtml}
       </div>`;
+  } else if (hp) {
+    hp.dataset.day = G.day.toFixed(2);
   }
-
-  document.querySelectorAll('.offer-badge-host .badge-dot').forEach(x => x.remove());
-  if (G.offers.length) {
-    document.querySelectorAll('.offer-badge-host').forEach(t => t.insertAdjacentHTML('beforeend', `<span class="badge-dot">${G.offers.length}</span>`));
+  const offCnt = G.offers.length;
+  if (offCnt !== lastOfferCount) {
+    lastOfferCount = offCnt;
+    document.querySelectorAll('.offer-badge-host .badge-dot').forEach(x => x.remove());
+    if (offCnt > 0) {
+      document.querySelectorAll('.offer-badge-host').forEach(t => t.insertAdjacentHTML('beforeend', `<span class="badge-dot">${offCnt}</span>`));
+    }
   }
   syncTimePod();
 }
@@ -10009,6 +10076,11 @@ function renderInspectorHeader() {
   const hEl = $('#insp-head'); if (!hEl || !G || G.playerId < 0) return;
   const isPort = !isLandscapeLayout();
   const closeGlyph = ui.panelCollapsed ? (isPort ? '▲' : '◀') : '×';
+  const hdrKey = ui.tab === 'district' && ui.sel != null
+    ? `d:${ui.sel}:${G.districts[ui.sel].owner}:${capitalOf(G.districts[ui.sel].owner) === ui.sel ? 1 : 0}:${rel(G.playerId, G.districts[ui.sel].owner)}:${closeGlyph}`
+    : `t:${ui.tab}:${G.difficulty}:${Math.round(G.factions[G.playerId].rp)}:${curDayInt()}:${closeGlyph}`;
+  if (hdrKey === lastInspHeadKey) return;
+  lastInspHeadKey = hdrKey;
   if (ui.tab === 'district' && ui.sel != null) {
     const id = ui.sel, d = G.districts[id], D = DEFS[id], mine = d.owner === G.playerId;
     const r = mine ? '我方領地' : `${REL_TXT[rel(G.playerId, d.owner)]}`;
@@ -10080,26 +10152,51 @@ function updateLiveBarsInPanel() {
   }
 }
 
-function renderPanel() {
+function renderPanel(force) {
   const el = $('#panel'); if (!el || !G || G.playerId < 0) return;
   document.querySelectorAll('#inspector .tab').forEach(b => b.classList.toggle('on', b.dataset.v === ui.tab));
-  $('#preview').innerHTML = '';
-  if (ui.tab === 'nations') { el.innerHTML = buildNationsHTML(); return; }
-  if (ui.tab === 'tech') { renderTech(el); return; }
+  const pv = $('#preview'); if (pv && pv.innerHTML) pv.innerHTML = '';
+  if (ui.tab === 'nations') {
+    const k = `nat:${G.ver}:${G.offers.length}:${curDayInt()}:${Object.keys(G.rel).length}`;
+    if (!force && k === lastPanelKey) return;
+    lastPanelKey = k;
+    el.innerHTML = buildNationsHTML(); return;
+  }
+  if (ui.tab === 'tech') {
+    const Fp = G.factions[G.playerId];
+    const k = `tech:${Math.round(Fp.rp)}:${Object.keys(Fp.tech).join(',')}`;
+    if (!force && k === lastPanelKey) return;
+    lastPanelKey = k;
+    renderTech(el); return;
+  }
   if (ui.tab === 'log') {
+    const k = `log:${G.log.length}:${ui.logOnlyMine ? 1 : 0}:${G.lastReport ? G.lastReport.day + ':' + G.lastReport.toName : 0}`;
+    if (!force && k === lastPanelKey) return;
+    lastPanelKey = k;
     const items = G.log.filter(e => e.kind === 'round' || !ui.logOnlyMine || e.mine).slice(-120).reverse();
     const rep = G.lastReport;
     const repHtml = rep ? `<div class="aar-card"><div class="aar-h"><span style="color:${(rep.attOwner === G.playerId && rep.attackerWon) || (rep.defOwner === G.playerId && !rep.attackerWon) ? '#8ee6b3' : '#fca5a5'}">⚔ ${rep.fromLabel} → ${rep.toName}</span><span>第 ${rep.day} 天</span></div><div class="aar-cas"><div>攻損 <b>${fmtNum(rep.attLoss)}</b></div><div>守損 <b>${fmtNum(rep.defLoss)}</b>${rep.encircled ? ' · 全殲' : ''}</div></div></div>` : '';
     el.innerHTML = `<div style="display:flex;justify-content:flex-end;margin-bottom:4px;font-size:10.5px;color:var(--muted)"><label style="cursor:pointer"><input type="checkbox" id="logmine_chk" ${ui.logOnlyMine ? 'checked' : ''}> 只看與我有關</label></div>${repHtml}<div class="log-list">${items.map(e => `<div class="${e.kind} ${e.mine ? 'mine' : ''}">${e.day ? `[D${e.day}] ` : ''}${e.text}</div>`).join('') || '<div class="hint">尚無戰報</div>'}</div>`;
-    const chk = $('#logmine_chk'); if (chk) chk.onchange = () => { ui.logOnlyMine = chk.checked; renderPanel(); };
+    const chk = $('#logmine_chk'); if (chk) chk.onchange = () => { ui.logOnlyMine = chk.checked; renderPanel(true); };
     return;
   }
   if (ui.sel == null) {
+    if (!force && lastPanelKey === 'empty') return;
+    lastPanelKey = 'empty';
     el.innerHTML = '<div class="empty">點擊地圖分區檢視兵力、水電儲備與下達指令</div>';
     return;
   }
 
   const id = ui.sel, d = G.districts[id], D = DEFS[id], mine = d.owner === G.playerId, stL = dStatus(id);
+  const btl0 = findBattleAt(id);
+  const myMarches0 = G.marches.filter(m => m.from === id || m.to === id).map(m => `${m.id}:${m.returning ? 1 : 0}`).join(',');
+  const fp0 = G.factions[G.playerId];
+  const dpKey = `d:${id}:${d.owner}:${total(d.units)}:${Math.round(getOrg(d))}:${d.b.fort}|${d.b.util}|${d.b.hub}:${d.recruitQ.length}:${d.buildQ ? d.buildQ.id : 0}:${myMarches0}:${btl0 ? btl0.id + ':' + Math.round(btl0.progress) : 0}:${isLastStandActive(id) ? 1 : 0}:${stL.pwrMode}:${stL.watMode}:${stL.supplyShort ? 1 : 0}:${stL.railTier}:${ui.dispatchMode ? ui.dispatchFrom : -1}:${ui.planMode ? 1 : 0}:${ui.railMode ? 1 : 0}:${Math.round(fp0.gold)}:${Math.round(fp0.mp)}:${fp0.trains.civ}|${fp0.trains.arm}:${fp0.trainQ.length}:${getFactionPlans(G.playerId).length}`;
+  if (!force && dpKey === lastPanelKey) {
+    updateLiveBarsInPanel();
+    return;
+  }
+  lastPanelKey = dpKey;
   const tot = total(d.units), org = Math.round(getOrg(d)), orgCol = org >= 65 ? '#4ade80' : org >= 35 ? '#fbbf24' : '#f87171';
   const pwrCls = stL.pwrMode === 'ok' ? 'ok' : stL.pwrMode === 'res' ? 'warn' : 'bad';
   const watCls = stL.watMode === 'ok' ? 'ok' : stL.watMode === 'res' ? 'warn' : 'bad';
@@ -10443,8 +10540,8 @@ function startGame() {
   if (ui.railMode) toggleRailMode(false);
   if (ui.planMode) togglePlanMode(false);
   ui.activePlanId = null;
-  lastRailKey = '';
-  lastPlanStructKey = '';
+  invalidateMapStyleCaches();
+  simAccumMs = 0;
   closeDispatch(); closeBattleModals();
   $('#endov').classList.remove('on'); $('#settingsov').classList.remove('on');
   setScreen('play');
@@ -10588,45 +10685,56 @@ function drainEvents() {
 }
 
 function tickLoop(ts) {
+  if (document.hidden) {
+    lastRafTs = 0;
+    rafId = requestAnimationFrame(tickLoop);
+    return;
+  }
   if (!lastRafTs) lastRafTs = ts;
   const dtMs = Math.min(100, Math.max(0, ts - lastRafTs));
   lastRafTs = ts;
 
   if (ui.screen === 'play' && G && !G.over) {
+    // 1. Fixed-step 20Hz simulation accumulator (decoupled from rendering FPS!)
     if (!G.paused) {
-      stepSimulation((dtMs / DAY_MS) * G.speed);
+      simAccumMs += dtMs;
+      if (simAccumMs >= SIM_STEP_MS) {
+        const simDt = simAccumMs;
+        simAccumMs = 0;
+        stepSimulation((simDt / DAY_MS) * G.speed);
+      }
     }
     drainEvents();
-    syncLiveMapOverlays();
-    if (ui.openAmphibId) drawAmphibCanvas(ts);
+
+    // 2. Smooth 60fps Canvas rendering (unified arrows, trains, sprites, projectiles, flash rings)
     renderTacticalCanvas(dtMs / 1000, !!G.paused, G.speed || 1);
+    if (ui.openAmphibId) drawAmphibCanvas(ts);
     if (typeof HKAudio !== 'undefined') HKAudio.tick(dtMs);
 
-    const dirtyChanged = G.uiDirty !== lastPanelDirty;
-    if (dirtyChanged) {
-      lastPanelDirty = G.uiDirty;
-      if (ui.railMode) syncRailBar();
-      if (ui.planMode) syncPlanBar();
-      if (ui.airMode) renderAirPanel();
-      renderPlanDock();
-      renderStats();
-      renderMap();
-      renderInspectorHeader();
-      renderPanel();
-      if ($('#overviewov').classList.contains('on')) renderOverviewModal();
-      if (ui.openBattleId) renderLandBattleModal();
-      if (ui.openAmphibId) renderAmphibModal();
-      if (curDayInt() >= lastAutoSaveDay + 4) {
-        lastAutoSaveDay = curDayInt();
-        saveGame();
-      }
-    } else if (ts - lastHudRefreshTs >= 180) {
+    // 3. Throttled DOM / HUD sync (every UI_THROTTLE_MS = 220ms)
+    if (ts - lastHudRefreshTs >= UI_THROTTLE_MS) {
       lastHudRefreshTs = ts;
+      const dirtyChanged = G.uiDirty !== lastPanelDirty;
+      syncLiveMapOverlays(false);
       updateLiveBarsInPanel();
       renderStats();
+      if (dirtyChanged) {
+        lastPanelDirty = G.uiDirty;
+        if (ui.railMode) syncRailBar();
+        if (ui.planMode) syncPlanBar();
+        if (ui.airMode) renderAirPanel();
+        renderPlanDock();
+        renderMap();
+        renderInspectorHeader();
+        renderPanel(false);
+        if ($('#overviewov').classList.contains('on')) renderOverviewModal();
+        if (curDayInt() >= lastAutoSaveDay + 4) {
+          lastAutoSaveDay = curDayInt();
+          saveGame();
+        }
+      }
       if (ui.openBattleId && G.battles.some(x => x.id === ui.openBattleId)) renderLandBattleModal();
       if (ui.openAmphibId && G.battles.some(x => x.id === ui.openAmphibId)) {
-        // Update live bar numbers without recreating canvas element (keeps animation ultra-smooth!)
         const b = G.battles.find(x => x.id === ui.openAmphibId);
         if (b) {
           const T = G.districts[b.to], f = computeBattleFactors(b);
@@ -10661,7 +10769,7 @@ function tickLoop(ts) {
       }
     }
   }
-  requestAnimationFrame(tickLoop);
+  rafId = requestAnimationFrame(tickLoop);
 }
 
 // ================== UNIFIED EVENT DELEGATION ==================
@@ -10691,7 +10799,7 @@ document.addEventListener('click', e => {
   else if (a === 'togglepause' && G) { G.paused = !G.paused; syncTimePod(); renderStats(); saveGame(); }
   else if (a === 'setspeed' && G) { G.speed = +b.dataset.v; G.paused = false; syncTimePod(); renderStats(); saveGame(); }
   else if (a === 'toggleorient') { toggleManualOrientation(); if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }
-  else if (a === 'fullscreen') { toggleFullscreen(); setTimeout(() => { if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }, 150); }
+  else if (a === 'fullscreen') { toggleFullscreen(); if (fsTimer) clearTimeout(fsTimer); fsTimer = setTimeout(() => { fsTimer = 0; if ($('#settingsov').classList.contains('on')) syncSettingsModal(); }, 150); }
   else if (a === 'autopause' && G) { G.autoPause = !G.autoPause; syncSettingsModal(); saveGame(); }
   else if (a === 'setdiff' && G) { G.difficulty = normalizeDiff(b.dataset.v); ui.diff = G.difficulty; syncSettingsModal(); saveGame(); render(); }
   else if (a === 'diff') { ui.diff = normalizeDiff(b.dataset.v); renderSetupCard(); }
@@ -10923,6 +11031,10 @@ function toggleAirMode(force) {
     const ap = $('#airpanel');
     if (ap) ap.hidden = true;
   }
+  if (lmap) {
+    const azPane = lmap.getPane('airzones');
+    if (azPane) azPane.style.pointerEvents = want ? 'auto' : 'none';
+  }
   tacForceRedraw = true;
 }
 
@@ -10931,6 +11043,7 @@ function renderAirZonesOnMap() {
   if (!airZoneGroup) airZoneGroup = L.layerGroup().addTo(lmap);
   airZoneGroup.clearLayers();
   if (!ui.airMode || ui.screen !== 'play') return;
+  tacForceRedraw = true;
 
   for (const z of AIR_ZONES) {
     const st = computeAirZoneState(z.id, G.playerId);
@@ -10940,6 +11053,7 @@ function renderAirZonesOnMap() {
       : '#64748b';
     const sel = z.id === ui.activeAirZone;
     const poly = L.polygon(z.poly, {
+      pane: 'airzones',
       color: sel ? '#fde047' : fill,
       weight: sel ? 3 : 1.8,
       dashArray: st.status === 'contested' ? '7 5' : null,
@@ -11135,13 +11249,44 @@ function renderTfaModal() {
     `</div>`;
 }
 
-// ================== SINGLE-CANVAS REAL-TIME UNITS & BACK-AND-FORTH FIREFIGHTS ==================
+// ================== UNIFIED HIGH-SPEED CANVAS ENGINE (ARROWS + TRAINS + UNITS + POOLED EFFECTS) ==================
 let tacCanvas = null, tacCtx = null, tacW = 0, tacH = 0, tacDpr = 1;
 let tacTime = 0, tacForceRedraw = true, tacLastZoom = -1, tacLastCenter = '';
-let tacProjectiles = [];
-let tacFireCd = new Map();
-const MAX_PROJ_PER_BATTLE = 18;
+const MAX_PROJ_PER_BATTLE = 16;
 const MAX_PROJ_GLOBAL = 120;
+const MAX_RING_POOL = 32;
+// Pre-allocated Object Pools (zero per-frame push/splice/GC churn!)
+const tacProjPool = Array.from({ length: MAX_PROJ_GLOBAL }, () => ({
+  active: false, bId: 0, kind: 'inf', x0: 0, y0: 0, x1: 0, y1: 0, age: 0, dur: 0.25, maxAge: 0.3
+}));
+const tacRingPool = Array.from({ length: MAX_RING_POOL }, () => ({
+  active: false, lat: 0, lng: 0, age: 0, dur: 0.85, color: '#fef08a', maxR: 34
+}));
+let tacFireCd = new Map();
+const _p0 = { x: 0, y: 0 }, _p1 = { x: 0, y: 0 }, _p2 = { x: 0, y: 0 }, _p3 = { x: 0, y: 0 };
+
+function resetTacticalPools() {
+  for (let i = 0; i < MAX_PROJ_GLOBAL; i++) tacProjPool[i].active = false;
+  for (let i = 0; i < MAX_RING_POOL; i++) tacRingPool[i].active = false;
+  tacFireCd.clear();
+  tacTime = 0;
+  tacForceRedraw = true;
+  if (tacCtx && tacW > 0 && tacH > 0) tacCtx.clearRect(0, 0, tacW, tacH);
+}
+
+function spawnProvinceFlash(did, color) {
+  const D = DEFS[did];
+  if (!D) return;
+  for (let i = 0; i < MAX_RING_POOL; i++) {
+    const r = tacRingPool[i];
+    if (!r.active) {
+      r.active = true; r.lat = D.labelLat; r.lng = D.labelLng;
+      r.age = 0; r.dur = 0.85; r.color = color || '#fff5c8'; r.maxR = 36;
+      tacForceRedraw = true;
+      return;
+    }
+  }
+}
 
 function ensureTacCanvas() {
   if (!tacCanvas) {
@@ -11149,11 +11294,12 @@ function ensureTacCanvas() {
     if (tacCanvas) tacCtx = tacCanvas.getContext('2d');
   }
   if (!tacCanvas || !tacCtx || !lmap) return false;
-  const r = tacCanvas.getBoundingClientRect();
+  // Use Leaflet's cached size instead of getBoundingClientRect() to avoid 60 forced layouts/sec!
+  const sz = lmap.getSize();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (Math.abs(r.width - tacW) > 1 || Math.abs(r.height - tacH) > 1 || dpr !== tacDpr) {
-    tacW = Math.max(1, Math.round(r.width));
-    tacH = Math.max(1, Math.round(r.height));
+  if (Math.abs(sz.x - tacW) > 1 || Math.abs(sz.y - tacH) > 1 || dpr !== tacDpr) {
+    tacW = Math.max(1, Math.round(sz.x));
+    tacH = Math.max(1, Math.round(sz.y));
     tacDpr = dpr;
     tacCanvas.width = Math.round(tacW * dpr);
     tacCanvas.height = Math.round(tacH * dpr);
@@ -11163,24 +11309,136 @@ function ensureTacCanvas() {
   return true;
 }
 
+function llToPxOut(lat, lng, out) {
+  const pt = lmap.latLngToContainerPoint([lat, lng]);
+  out.x = pt.x; out.y = pt.y;
+  return out;
+}
 function llToPx(lat, lng) {
   const pt = lmap.latLngToContainerPoint([lat, lng]);
   return { x: pt.x, y: pt.y };
 }
 
-function sampleRoutePoint(fromId, toId, t) {
-  const A = DEFS[fromId], B = DEFS[toId];
-  if (!A || !B) return { x: 0, y: 0 };
-  let pts = [[A.lat, A.lng], [B.lat, B.lng]];
-  if (typeof getRoutePolyline === 'function') {
-    const r = getRoutePolyline(fromId, toId);
-    if (Array.isArray(r) && r.length >= 2) pts = r;
+function sampleRoutePointOut(fromId, toId, t, out) {
+  const pts = getRouteCurve(fromId, toId, 0);
+  if (!pts || pts.length < 2) {
+    const A = DEFS[fromId];
+    return A ? llToPxOut(A.lat, A.lng, out) : out;
   }
   const f = clamp(t, 0, 1) * (pts.length - 1);
   const i = Math.min(pts.length - 2, Math.floor(f));
   const u = f - i;
-  const p0 = pts[i], p1 = pts[i + 1];
-  return llToPx(p0[0] + (p1[0] - p0[0]) * u, p0[1] + (p1[1] - p0[1]) * u);
+  const a = pts[i], b = pts[i + 1];
+  return llToPxOut(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, out);
+}
+
+// Tapered screen-space proportional arrow renderer (4-7px shaft, 10-13px arrowhead at ALL zooms!)
+function drawTaperedArrowCanvas(ctx, pts, opt) {
+  if (!pts || pts.length < 2) return;
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  const px = new Array(pts.length);
+  for (let i = 0; i < pts.length; i++) {
+    const pt = lmap.latLngToContainerPoint(pts[i]);
+    px[i] = [pt.x, pt.y];
+    if (pt.x < minX) minX = pt.x; if (pt.x > maxX) maxX = pt.x;
+    if (pt.y < minY) minY = pt.y; if (pt.y > maxY) maxY = pt.y;
+  }
+  if (maxX < -40 || minX > tacW + 40 || maxY < -40 || minY > tacH + 40) return;
+
+  const cum = new Array(px.length); cum[0] = 0;
+  for (let i = 1; i < px.length; i++) {
+    cum[i] = cum[i - 1] + Math.hypot(px[i][0] - px[i - 1][0], px[i][1] - px[i - 1][1]);
+  }
+  const totalPx = cum[cum.length - 1];
+  if (totalPx < 10) return;
+  const isPlan = !!opt.isPlan;
+  const trimStart = Math.min(isPlan ? 8 : 6, totalPx * 0.06);
+  const trimEnd = Math.min(isPlan ? 14 : 12, totalPx * 0.14);
+  const usableStart = trimStart;
+  const usableEnd = Math.max(usableStart + 10, totalPx - trimEnd);
+  const headLen = Math.min(isPlan ? 13 : 12, Math.max(8, (usableEnd - usableStart) * 0.34));
+  const bodyEnd = usableEnd - headLen;
+  const sampleAt = dist => {
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi - 1) { const m = (lo + hi) >> 1; if (cum[m] <= dist) lo = m; else hi = m; }
+    const span = Math.max(1e-6, cum[hi] - cum[lo]);
+    const f = (dist - cum[lo]) / span;
+    return [px[lo][0] + (px[hi][0] - px[lo][0]) * f, px[lo][1] + (px[hi][1] - px[lo][1]) * f];
+  };
+  const steps = Math.min(isPlan ? 44 : 24, Math.max(6, Math.round((bodyEnd - usableStart) / 8)));
+  const body = [];
+  for (let i = 0; i <= steps; i++) body.push(sampleAt(usableStart + (bodyEnd - usableStart) * (i / steps)));
+  const tip = sampleAt(usableEnd);
+  const bHalf = isPlan ? 2.6 : (opt.isRail ? 1.9 : 2.0);
+  const tHalf = isPlan ? 3.3 : (opt.isRail ? 2.8 : 3.2);
+  const hHalf = isPlan ? 6.4 : (opt.isRail ? 5.2 : 5.8);
+
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < body.length; i++) {
+    const a = body[Math.max(0, i - 1)], b = body[Math.min(body.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-6;
+    const w = bHalf + (tHalf - bHalf) * (i / Math.max(1, body.length - 1));
+    const lx = body[i][0] + (-dy / l) * w, ly = body[i][1] + (dx / l) * w;
+    if (i === 0) ctx.moveTo(lx, ly); else ctx.lineTo(lx, ly);
+  }
+  const sh = body[body.length - 1];
+  const hdx = tip[0] - sh[0], hdy = tip[1] - sh[1], hl = Math.hypot(hdx, hdy) || 1e-6;
+  const hnx = -hdy / hl, hny = hdx / hl;
+  ctx.lineTo(sh[0] + hnx * hHalf, sh[1] + hny * hHalf);
+  ctx.lineTo(tip[0], tip[1]);
+  ctx.lineTo(sh[0] - hnx * hHalf, sh[1] - hny * hHalf);
+  for (let i = body.length - 1; i >= 0; i--) {
+    const a = body[Math.max(0, i - 1)], b = body[Math.min(body.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1e-6;
+    const w = bHalf + (tHalf - bHalf) * (i / Math.max(1, body.length - 1));
+    ctx.lineTo(body[i][0] - (-dy / l) * w, body[i][1] - (dx / l) * w);
+  }
+  ctx.closePath();
+  ctx.globalAlpha = opt.fillAlpha;
+  ctx.fillStyle = opt.fill;
+  ctx.fill();
+  ctx.globalAlpha = opt.strokeAlpha;
+  ctx.strokeStyle = opt.stroke;
+  ctx.lineWidth = isPlan ? 1.25 : 1.0;
+  if (opt.polyDash) ctx.setLineDash(opt.polyDash);
+  ctx.stroke();
+
+  // Animated directional flow chevrons along centerline
+  if (opt.flowColor) {
+    ctx.beginPath();
+    for (let i = 0; i < body.length; i++) {
+      if (i === 0) ctx.moveTo(body[i][0], body[i][1]); else ctx.lineTo(body[i][0], body[i][1]);
+    }
+    ctx.setLineDash(opt.flowDash || [4, 8]);
+    ctx.lineDashOffset = -(opt.flowSpeed || 18) * tacTime;
+    ctx.strokeStyle = opt.flowColor;
+    ctx.lineWidth = isPlan ? 1.7 : 1.5;
+    ctx.globalAlpha = opt.flowAlpha || 0.85;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTrainSpriteCanvas(ctx, x, y, angRad, color, isArmored, isExpress, scale) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angRad);
+  ctx.scale(scale, scale);
+  // 2 compact cars + locomotive
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(-15, -3.5, 30, 8.5);
+  const trim = isExpress ? '#38bdf8' : (isArmored ? '#facc15' : '#e2e8f0');
+  const body = isExpress ? '#1d4ed8' : (isArmored ? '#334155' : color);
+  ctx.fillStyle = body; ctx.strokeStyle = trim; ctx.lineWidth = 1;
+  ctx.fillRect(-14, -4, 8, 7); ctx.strokeRect(-14, -4, 8, 7);
+  ctx.fillRect(-5, -4, 8, 7); ctx.strokeRect(-5, -4, 8, 7);
+  ctx.fillStyle = isArmored ? '#0f172a' : (isExpress ? '#60a5fa' : '#1e293b');
+  ctx.fillRect(4, -4.5, 10, 8); ctx.strokeRect(4, -4.5, 10, 8);
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(13, -2, 2, 3); // headlamp
+  ctx.restore();
 }
 
 function drawUnitSprite(ctx, type, x, y, color, facingLeft, bob, scale) {
@@ -11291,21 +11549,31 @@ function drawUnitSprite(ctx, type, x, y, color, facingLeft, bob, scale) {
 }
 
 function spawnBattleShot(bId, kind, x0, y0, x1, y1) {
-  let cnt = 0;
-  for (let i = 0; i < tacProjectiles.length; i++) if (tacProjectiles[i].bId === bId) cnt++;
-  if (cnt >= MAX_PROJ_PER_BATTLE || tacProjectiles.length >= MAX_PROJ_GLOBAL) return;
+  let cnt = 0, freeIdx = -1;
+  for (let i = 0; i < MAX_PROJ_GLOBAL; i++) {
+    const p = tacProjPool[i];
+    if (p.active) { if (p.bId === bId) cnt++; }
+    else if (freeIdx < 0) freeIdx = i;
+  }
+  if (cnt >= MAX_PROJ_PER_BATTLE || freeIdx < 0) return;
   const dur = kind === 'art' ? 0.65 : kind === 'navy' ? 0.50 : kind === 'tank' ? 0.34 : kind === 'air' ? 0.24 : 0.22;
-  tacProjectiles.push({ bId, kind, x0, y0, x1, y1, age: 0, dur, boomed: false });
+  const slot = tacProjPool[freeIdx];
+  slot.active = true; slot.bId = bId; slot.kind = kind;
+  slot.x0 = x0; slot.y0 = y0; slot.x1 = x1; slot.y1 = y1;
+  slot.age = 0; slot.dur = dur;
+  slot.maxAge = dur + (kind === 'art' || kind === 'tank' || kind === 'navy' ? 0.22 : 0.04);
 }
 
 function updateBattleFirefights(dt, speedMul) {
   const step = dt * Math.max(0.5, Math.min(4, speedMul));
-  for (const b of G.battles) {
-    const T = G.districts[b.to];
+  for (let bi = 0; bi < G.battles.length; bi++) {
+    const b = G.battles[bi], T = G.districts[b.to];
     if (!T) continue;
-    const pDef = llToPx(DEFS[b.to].lat, DEFS[b.to].lng);
+    const pDef = llToPxOut(DEFS[b.to].lat, DEFS[b.to].lng, _p0);
+    // Viewport culling: never spawn shots for off-screen battles!
+    if (pDef.x < -80 || pDef.x > tacW + 80 || pDef.y < -80 || pDef.y > tacH + 80) continue;
     const attFrom = b.attOrigin != null ? b.attOrigin : b.attAxes[0];
-    const pFrom = sampleRoutePoint(attFrom, b.to, 0.72);
+    const pFrom = sampleRoutePointOut(attFrom, b.to, 0.72, _p1);
     const dx = pDef.x - pFrom.x, dy = pDef.y - pFrom.y;
     const len = Math.max(1, Math.hypot(dx, dy));
     const ux = dx / len, uy = dy / len;
@@ -11314,14 +11582,11 @@ function updateBattleFirefights(dt, speedMul) {
 
     const cd = (tacFireCd.get(b.id) || 0) - step;
     if (cd <= 0) {
-      tacFireCd.set(b.id, 0.22 + Math.random() * 0.22);
+      tacFireCd.set(b.id, 0.24 + Math.random() * 0.22);
       const attType = b.isSea && (b.attUnits.navy | 0) > 0 ? 'navy' : dominantLandUnitType(b.attUnits);
       const defType = dominantLandUnitType(T.units);
-      // Attacker fires at defender
       spawnBattleShot(b.id, attType, ax + (Math.random() - 0.5) * 8, ay + (Math.random() - 0.5) * 6, bx + (Math.random() - 0.5) * 8, by + (Math.random() - 0.5) * 6);
-      // Defender fires BACK at attacker!
       spawnBattleShot(b.id, defType, bx + (Math.random() - 0.5) * 8, by + (Math.random() - 0.5) * 6, ax + (Math.random() - 0.5) * 8, ay + (Math.random() - 0.5) * 6);
-      // Occasional artillery / air strafing burst
       if ((b.attUnits.art | 0) >= 100 && Math.random() < 0.45) {
         spawnBattleShot(b.id, 'art', ax - ux * 14, ay - uy * 14, bx, by);
       }
@@ -11333,18 +11598,24 @@ function updateBattleFirefights(dt, speedMul) {
       tacFireCd.set(b.id, cd);
     }
   }
-  // Age projectiles
-  for (let i = tacProjectiles.length - 1; i >= 0; i--) {
-    const p = tacProjectiles[i];
+  for (let i = 0; i < MAX_PROJ_GLOBAL; i++) {
+    const p = tacProjPool[i];
+    if (!p.active) continue;
     p.age += step;
-    if (p.age >= p.dur + (p.kind === 'art' || p.kind === 'tank' || p.kind === 'navy' ? 0.22 : 0.04)) {
-      tacProjectiles.splice(i, 1);
-    }
+    if (p.age >= p.maxAge) p.active = false;
+  }
+  for (let i = 0; i < MAX_RING_POOL; i++) {
+    const r = tacRingPool[i];
+    if (!r.active) continue;
+    r.age += dt;
+    if (r.age >= r.dur) r.active = false;
   }
 }
 
 function drawProjectiles(ctx) {
-  for (const p of tacProjectiles) {
+  for (let i = 0; i < MAX_PROJ_GLOBAL; i++) {
+    const p = tacProjPool[i];
+    if (!p.active) continue;
     const u = clamp(p.age / p.dur, 0, 1);
     const arc = p.kind === 'art' ? Math.sin(u * Math.PI) * 34 : (p.kind === 'navy' ? Math.sin(u * Math.PI) * 14 : 0);
     const cx = p.x0 + (p.x1 - p.x0) * u;
@@ -11396,17 +11667,16 @@ function drawProjectiles(ctx) {
 }
 
 function renderTacticalCanvas(dtSec, isPaused, speedMul) {
-  if (ui.screen !== 'play' || !G || !lmap) return;
+  if (ui.screen !== 'play' || !G || !lmap || tacZoomAnim) return;
   if (!ensureTacCanvas()) return;
 
   const z = lmap.getZoom();
   const c = lmap.getCenter();
   const cKey = `${c.lat.toFixed(4)},${c.lng.toFixed(4)}`;
   const camChanged = z !== tacLastZoom || cKey !== tacLastCenter;
-  if (isPaused && !camChanged && !tacForceRedraw) {
-    // Completely halt animation loop redraws while paused!
-    return;
-  }
+  let hasActiveRings = false;
+  for (let i = 0; i < MAX_RING_POOL; i++) if (tacRingPool[i].active) { hasActiveRings = true; break; }
+  if (isPaused && !camChanged && !tacForceRedraw && !hasActiveRings) return;
   tacLastZoom = z;
   tacLastCenter = cKey;
   tacForceRedraw = false;
@@ -11414,84 +11684,228 @@ function renderTacticalCanvas(dtSec, isPaused, speedMul) {
   if (!isPaused) {
     tacTime += dtSec * Math.max(0.5, Math.min(4, speedMul));
     updateBattleFirefights(dtSec, speedMul);
+  } else if (hasActiveRings) {
+    for (let i = 0; i < MAX_RING_POOL; i++) {
+      const r = tacRingPool[i];
+      if (!r.active) continue;
+      r.age += dtSec;
+      if (r.age >= r.dur) r.active = false;
+    }
   }
 
   const ctx = tacCtx;
   ctx.clearRect(0, 0, tacW, tacH);
   const spriteScale = z <= 10 ? 0.72 : z <= 11 ? 0.86 : 1.0;
+  const cleanMode = ui.mapMode === 'clean';
 
-  // 1. Stationed Land Units (at most 1 sprite per province) + Naval Vessels on coastal tiles
-  const battleTargets = new Set(G.battles.map(b => b.to));
-  for (const d of G.districts) {
-    if (total(d.units) <= 0) continue;
-    if (battleTargets.has(d.id)) continue; // drawn facing attacker in battle loop below
-    const def = DEFS[d.id];
-    const p = llToPx(def.lat, def.lng);
-    if (p.x < -30 || p.x > tacW + 30 || p.y < -30 || p.y > tacH + 30) continue;
-    const fCol = FDEFS[d.owner] ? FDEFS[d.owner].color : '#94a3b8';
-    const bob = Math.sin(tacTime * 2.2 + d.id) * 1.1;
-    const lType = dominantLandUnitType(d.units);
-    drawUnitSprite(ctx, lType, p.x - 14, p.y + 12, fCol, false, bob, spriteScale * 0.92);
-    // 1 naval sprite on active coastal tile with navy
-    if (def.coastal && (d.units.navy | 0) >= 100) {
-      drawUnitSprite(ctx, 'navy', p.x + 16, p.y + 16, fCol, false, Math.sin(tacTime * 1.8 + d.id) * 1.6, spriteScale * 0.88);
+  // Layer A: Animated Water/Power Energy Pulses (when logistics layer is active)
+  if (!cleanMode && ui.logistics) {
+    const logi = computeLogistics();
+    const drawPulses = (edges, off, col) => {
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.8; ctx.globalAlpha = 0.90;
+      ctx.setLineDash([5, 18]); ctx.lineDashOffset = -tacTime * 22; ctx.lineCap = 'round';
+      for (let i = 0; i < edges.length; i++) {
+        const pts = corridorCurvePoints(edges[i][0], edges[i][1], off);
+        if (!pts || pts.length < 2) continue;
+        const pA = llToPxOut(pts[0][0], pts[0][1], _p0);
+        const pB = llToPxOut(pts[pts.length - 1][0], pts[pts.length - 1][1], _p1);
+        if (Math.max(pA.x, pB.x) < -24 || Math.min(pA.x, pB.x) > tacW + 24 || Math.max(pA.y, pB.y) < -24 || Math.min(pA.y, pB.y) > tacH + 24) continue;
+        ctx.beginPath();
+        for (let j = 0; j < pts.length; j++) {
+          const pj = llToPxOut(pts[j][0], pts[j][1], _p2);
+          if (j === 0) ctx.moveTo(pj.x, pj.y); else ctx.lineTo(pj.x, pj.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+    drawPulses(logi.pwrEdges, -0.0018, '#fef08a');
+    drawPulses(logi.watEdges, 0.0018, '#bae6fd');
+  }
+
+  // Layer B: HOI4 Battleplan Curved Tapered Arrows + Hover Preview (zero SVG overhead!)
+  if (!cleanMode) {
+    const myPlans = getFactionPlans(G.playerId);
+    for (let i = 0; i < myPlans.length; i++) {
+      const p = myPlans[i];
+      const info = analyzePlanCorridor(p);
+      if (info.completed || info.aborted || !Array.isArray(p.path) || p.path.length < 2) continue;
+      const latOff = -0.0011 + (((p.slot || 1) - 1) % 3) * 0.00038;
+      if (info.stageIdx > 0) {
+        const rearPts = getMultiHopCurve(p.path.slice(0, info.stageIdx + 1), latOff);
+        if (rearPts.length >= 2) {
+          ctx.save(); ctx.beginPath();
+          for (let j = 0; j < rearPts.length; j++) {
+            const pj = llToPxOut(rearPts[j][0], rearPts[j][1], _p0);
+            if (j === 0) ctx.moveTo(pj.x, pj.y); else ctx.lineTo(pj.x, pj.y);
+          }
+          ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.48;
+          ctx.setLineDash([3, 5]); ctx.stroke(); ctx.restore();
+        }
+      }
+      const remNodes = p.path.slice(Math.min(info.stageIdx, p.path.length - 2));
+      const pts = getMultiHopCurve(remNodes, latOff);
+      const st = p.status;
+      const pulse = st === 'exec' ? (0.40 + 0.14 * Math.sin(tacTime * 4.2)) : (st === 'paused' ? 0.22 : 0.34);
+      drawTaperedArrowCanvas(ctx, pts, {
+        isPlan: true,
+        fill: st === 'exec' ? '#dc2626' : (st === 'paused' ? '#475569' : '#f59e0b'),
+        fillAlpha: pulse,
+        stroke: st === 'exec' ? '#fca5a5' : (st === 'paused' ? '#64748b' : '#fde047'),
+        strokeAlpha: st === 'paused' ? 0.48 : 0.90,
+        polyDash: st === 'exec' ? [7, 5] : (st === 'paused' ? [4, 6] : [8, 6]),
+        flowColor: st === 'exec' ? '#fef08a' : (st === 'paused' ? null : '#fef9c3'),
+        flowDash: st === 'exec' ? [6, 8] : [4, 10],
+        flowSpeed: st === 'exec' ? 28 : 10,
+        flowAlpha: 0.86
+      });
+    }
+    if (ui.planMode && cachedPlanPreviewPts && cachedPlanPreviewPts.length >= 2) {
+      ctx.save(); ctx.beginPath();
+      for (let j = 0; j < cachedPlanPreviewPts.length; j++) {
+        const pj = llToPxOut(cachedPlanPreviewPts[j][0], cachedPlanPreviewPts[j][1], _p0);
+        if (j === 0) ctx.moveTo(pj.x, pj.y); else ctx.lineTo(pj.x, pj.y);
+      }
+      ctx.strokeStyle = '#0b111e'; ctx.lineWidth = 4.0; ctx.globalAlpha = 0.55; ctx.stroke();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.92;
+      ctx.setLineDash([6, 5]); ctx.lineDashOffset = -tacTime * 16; ctx.stroke();
+      ctx.restore();
     }
   }
 
-  // 2. Marching / Attacking Units gliding smoothly along curved ROUTE_WAYPOINTS
-  for (const m of G.marches) {
-    const t = clamp(m.progress || 0, 0, 1);
-    const p = sampleRoutePoint(m.returning ? m.to : m.from, m.returning ? m.from : m.to, t);
-    const fCol = FDEFS[m.owner] ? FDEFS[m.owner].color : '#fbbf24';
-    const uType = m.sea && (m.units.navy | 0) >= 100 ? 'navy' : dominantLandUnitType(m.units);
-    drawUnitSprite(ctx, uType, p.x, p.y, fCol, false, Math.sin(tacTime * 5 + m.id) * 1.2, spriteScale);
+  // Layer C: Active March / Attack / Express Rail Arrows + Live Express Troop Trains
+  for (let i = 0; i < G.marches.length; i++) {
+    const m = G.marches[i];
+    const fromId = m.returning ? m.to : m.from;
+    const toId = m.returning ? m.from : m.to;
+    const isRailPath = m.isRail && Array.isArray(m.railPath) && m.railPath.length >= 2;
+    const pts = isRailPath
+      ? getMultiHopCurve(m.returning ? m.railPath.slice().reverse() : m.railPath, 0.0005)
+      : marchCurvePoints(fromId, toId);
+    const isAtk = G.districts[m.to].owner !== m.owner;
+    drawTaperedArrowCanvas(ctx, pts, {
+      isRail: !!m.isRail,
+      fill: m.isRail ? '#60a5fa' : m.sea ? '#06b6d4' : isAtk ? '#dc2626' : '#eab308',
+      fillAlpha: m.returning ? 0.30 : (m.isRail ? 0.54 : 0.60),
+      stroke: m.isRail ? '#1e3a8a' : m.sea ? '#083344' : isAtk ? '#450a0a' : '#422006',
+      strokeAlpha: 0.90,
+      flowColor: m.isRail ? '#e0f2fe' : m.sea ? '#cffafe' : isAtk ? '#fecaca' : '#fef9c3',
+      flowDash: m.returning ? [3, 8] : (m.isRail ? [6, 6] : [4, 8]),
+      flowSpeed: m.isRail ? 30 : 18,
+      flowAlpha: 0.88
+    });
+    const progU = clamp(m.progress || 0, 0.04, 0.96);
+    const pKey = isRailPath
+      ? 'MH:' + (m.returning ? m.railPath.slice().reverse() : m.railPath).join(',') + ':0.00050'
+      : fromId + '>' + toId + ':0.00070';
+    const meta = getCachedArcMeta(pKey, pts);
+    const tp = interpArcPt(meta, progU);
+    const sp = llToPxOut(tp.lat, tp.lng, _p0);
+    if (sp.x >= -36 && sp.x <= tacW + 36 && sp.y >= -36 && sp.y <= tacH + 36) {
+      if (m.isRail) {
+        const angRad = screenAngleAt(meta, progU) * Math.PI / 180;
+        const hasArm = G.factions[m.owner] && ensureFactionTrains(G.factions[m.owner]).arm > 0;
+        drawTrainSpriteCanvas(ctx, sp.x, sp.y, angRad, COLORS[m.owner] || '#60a5fa', hasArm, true, spriteScale);
+      } else {
+        const fCol = COLORS[m.owner] || '#fbbf24';
+        const uType = m.sea && (m.units.navy | 0) >= 100 ? 'navy' : dominantLandUnitType(m.units);
+        drawUnitSprite(ctx, uType, sp.x, sp.y, fCol, false, Math.sin(tacTime * 5 + m.id) * 1.2, spriteScale);
+      }
+    }
   }
 
-  // 3. Active Battles: Attacker & Defender sprites facing each other + live back-and-forth gunfire
-  for (const b of G.battles) {
-    const T = G.districts[b.to];
+  // Layer D: Live Supply Trains (strictly synced to G.day, viewport-culled!)
+  if (!cleanMode && (ui.railView || ui.railMode) && supplyTrainRoutes.length) {
+    for (let i = 0; i < supplyTrainRoutes.length; i++) {
+      const tr = supplyTrainRoutes[i];
+      const rawPhase = ((G.day * tr.speed + tr.offset) % 2 + 2) % 2;
+      const forward = rawPhase <= 1;
+      const u = forward ? rawPhase : (2 - rawPhase);
+      const tp = interpArcPt(tr.meta, u);
+      const sp = llToPxOut(tp.lat, tp.lng, _p0);
+      if (sp.x < -36 || sp.x > tacW + 36 || sp.y < -36 || sp.y > tacH + 36) continue;
+      let ang = screenAngleAt(tr.meta, u);
+      if (!forward) ang += 180;
+      drawTrainSpriteCanvas(ctx, sp.x, sp.y, ang * Math.PI / 180, COLORS[tr.fid] || '#facc15', tr.isArmored, false, spriteScale * 0.9);
+    }
+  }
+
+  // Layer E: Stationed Land Units (Mid/High LOD only; hidden at Low overview zoom!) + Naval Vessels
+  const battleTargets = new Set();
+  for (let i = 0; i < G.battles.length; i++) battleTargets.add(G.battles[i].to);
+  if (currentLodTier >= 1) {
+    for (let i = 0; i < G.districts.length; i++) {
+      const d = G.districts[i];
+      if (total(d.units) <= 0 || battleTargets.has(d.id)) continue;
+      const def = DEFS[d.id];
+      const p = llToPxOut(def.lat, def.lng, _p0);
+      if (p.x < -32 || p.x > tacW + 32 || p.y < -32 || p.y > tacH + 32) continue;
+      const fCol = COLORS[d.owner] || '#94a3b8';
+      const bob = Math.sin(tacTime * 2.2 + d.id) * 1.1;
+      drawUnitSprite(ctx, dominantLandUnitType(d.units), p.x - 14, p.y + 12, fCol, false, bob, spriteScale * 0.92);
+      if (def.coastal && (d.units.navy | 0) >= 100) {
+        drawUnitSprite(ctx, 'navy', p.x + 16, p.y + 16, fCol, false, Math.sin(tacTime * 1.8 + d.id) * 1.6, spriteScale * 0.88);
+      }
+    }
+  }
+
+  // Layer F: Active Battles (viewport-culled sprites facing each other)
+  for (let i = 0; i < G.battles.length; i++) {
+    const b = G.battles[i], T = G.districts[b.to];
     if (!T) continue;
-    const pDef = llToPx(DEFS[b.to].lat, DEFS[b.to].lng);
+    const pDef = llToPxOut(DEFS[b.to].lat, DEFS[b.to].lng, _p0);
+    if (pDef.x < -70 || pDef.x > tacW + 70 || pDef.y < -70 || pDef.y > tacH + 70) continue;
     const attFrom = b.attOrigin != null ? b.attOrigin : b.attAxes[0];
-    const pFrom = sampleRoutePoint(attFrom, b.to, 0.72);
+    const pFrom = sampleRoutePointOut(attFrom, b.to, 0.72, _p1);
     const dx = pDef.x - pFrom.x, dy = pDef.y - pFrom.y;
     const len = Math.max(1, Math.hypot(dx, dy));
     const ux = dx / len, uy = dy / len;
-    const ax = pDef.x - ux * 28, ay = pDef.y - uy * 28;
-    const bx = pDef.x + ux * 10, by = pDef.y + uy * 10;
-    const attCol = FDEFS[b.attOwner] ? FDEFS[b.attOwner].color : '#f97316';
-    const defCol = FDEFS[b.defOwner] ? FDEFS[b.defOwner].color : '#38bdf8';
+    const attCol = COLORS[b.attOwner] || '#f97316';
+    const defCol = COLORS[b.defOwner] || '#38bdf8';
     const attType = b.isSea && (b.attUnits.navy | 0) > 0 ? 'navy' : dominantLandUnitType(b.attUnits);
     const defType = dominantLandUnitType(T.units);
-    drawUnitSprite(ctx, attType, ax, ay, attCol, ux < 0, Math.sin(tacTime * 6 + b.id) * 1.0, spriteScale * 1.08);
-    drawUnitSprite(ctx, defType, bx, by, defCol, ux >= 0, Math.sin(tacTime * 6 + b.id + 1.5) * 1.0, spriteScale * 1.08);
+    drawUnitSprite(ctx, attType, pDef.x - ux * 28, pDef.y - uy * 28, attCol, ux < 0, Math.sin(tacTime * 6 + b.id) * 1.0, spriteScale * 1.08);
+    drawUnitSprite(ctx, defType, pDef.x + ux * 10, pDef.y + uy * 10, defCol, ux >= 0, Math.sin(tacTime * 6 + b.id + 1.5) * 1.0, spriteScale * 1.08);
   }
 
   drawProjectiles(ctx);
 
-  // 4. Air Mode Patrolling & Dogfighting Squadrons inside active Air Zones
+  // Layer G: Pooled Province Capture / Event Flash Rings
+  for (let i = 0; i < MAX_RING_POOL; i++) {
+    const r = tacRingPool[i];
+    if (!r.active) continue;
+    const p = llToPxOut(r.lat, r.lng, _p0);
+    if (p.x < -60 || p.x > tacW + 60 || p.y < -60 || p.y > tacH + 60) continue;
+    const u = clamp(r.age / r.dur, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = (1 - u) * 0.85;
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = 3.2 * (1 - u) + 1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 8 + r.maxR * u, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Layer H: Air Mode Patrolling & Dogfighting Squadrons (viewport-culled)
   if (ui.airMode) {
-    for (const zDef of AIR_ZONES) {
+    for (let i = 0; i < AIR_ZONES.length; i++) {
+      const zDef = AIR_ZONES[i];
       const st = computeAirZoneState(zDef.id, G.playerId);
       if (st.totalActive <= 0) continue;
-      const cz = llToPx(zDef.center[0], zDef.center[1]);
+      const cz = llToPxOut(zDef.center[0], zDef.center[1], _p0);
+      if (cz.x < -80 || cz.x > tacW + 80 || cz.y < -80 || cz.y > tacH + 80) continue;
       if (st.friendlyAir + st.friendlyDrone > 0) {
         const ang = tacTime * 1.2 + zDef.id.length;
-        const fx = cz.x + Math.cos(ang) * 44, fy = cz.y + Math.sin(ang * 1.2) * 26;
-        drawUnitSprite(ctx, st.friendlyAir > 0 ? 'air' : 'drone', fx, fy, '#22c55e', Math.sin(ang) > 0, 0, spriteScale * 1.05);
+        drawUnitSprite(ctx, st.friendlyAir > 0 ? 'air' : 'drone', cz.x + Math.cos(ang) * 44, cz.y + Math.sin(ang * 1.2) * 26, '#22c55e', Math.sin(ang) > 0, 0, spriteScale * 1.05);
       }
       if (st.enemyAir + st.enemyDrone > 0) {
         const ang = tacTime * 1.35 + Math.PI + zDef.id.length;
-        const ex = cz.x + Math.cos(ang) * 44, ey = cz.y + Math.sin(ang * 1.2) * 26;
-        drawUnitSprite(ctx, st.enemyAir > 0 ? 'air' : 'drone', ex, ey, '#ef4444', Math.sin(ang) > 0, 0, spriteScale * 1.05);
-        // Dogfight tracer streaks when contested!
+        drawUnitSprite(ctx, st.enemyAir > 0 ? 'air' : 'drone', cz.x + Math.cos(ang) * 44, cz.y + Math.sin(ang * 1.2) * 26, '#ef4444', Math.sin(ang) > 0, 0, spriteScale * 1.05);
         if (st.contested && Math.sin(tacTime * 10) > 0.35) {
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(cz.x - 16, cz.y - 8);
-          ctx.lineTo(cz.x + 16, cz.y + 8);
-          ctx.stroke();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(cz.x - 16, cz.y - 8); ctx.lineTo(cz.x + 16, cz.y + 8); ctx.stroke();
         }
       }
     }
@@ -11527,7 +11941,7 @@ const HKAudio = (function () {
   } catch (_) {}
 
   let ctx = null, masterComp = null, bgmGain = null, bgmFilter = null, sfxGain = null, noiseBuf = null;
-  let unlocked = false, customAudio = null, customUrl = null, customName = '';
+  let unlocked = false, pageHidden = false, customAudio = null, customUrl = null, customName = '';
   let stepIdx = 0, barIdx = 0, nextStepAt = 0, seqTimer = null;
   let warBlend = 0, lastClickTs = 0, lastSelectTs = 0, lastArtTs = 0, lastGunTs = 0, lastAirTs = 0, lastHornTs = 0;
   let combatCooldownMs = 1400;
@@ -11562,9 +11976,11 @@ const HKAudio = (function () {
     }
     if (customAudio) {
       customAudio.volume = prefs.muted ? 0 : clamp(prefs.bgmVol * 0.65, 0, 1);
-      if (prefs.muted) { try { customAudio.pause(); } catch (_) {} }
+      if (prefs.muted || pageHidden) { try { customAudio.pause(); } catch (_) {} }
       else if (unlocked && customAudio.paused) { customAudio.play().catch(() => {}); }
     }
+    if (prefs.muted || customAudio || prefs.bgmVol <= 0.005 || pageHidden) stopSequencer();
+    else if (unlocked) startSequencer();
     syncMuteButtons();
   }
 
@@ -11733,12 +12149,20 @@ const HKAudio = (function () {
     nextStepAt = performance.now() + nextMs;
   }
 
+  function stopSequencer() {
+    if (seqTimer) { clearInterval(seqTimer); seqTimer = null; }
+  }
   function startSequencer() {
-    if (seqTimer) return;
+    if (seqTimer || prefs.muted || customAudio || prefs.bgmVol <= 0.005 || pageHidden) return;
     nextStepAt = performance.now() + 80;
     seqTimer = setInterval(() => {
+      if (pageHidden) { stopSequencer(); return; }
       if (performance.now() >= nextStepAt) runSeqStep();
     }, 60);
+  }
+  function setPageHidden(h) {
+    pageHidden = !!h;
+    applyGains();
   }
 
   // ===== SFX HELPERS (warm, balanced, throttled) =====
@@ -11965,7 +12389,7 @@ const HKAudio = (function () {
   }
 
   return {
-    init, unlock, tick,
+    init, unlock, tick, setPageHidden, stopSequencer,
     getPrefs: () => ({ ...prefs, customName }),
     setMuted: m => { prefs.muted = !!m; savePrefs(); unlock(); applyGains(); },
     toggleMute: () => { prefs.muted = !prefs.muted; savePrefs(); unlock(); applyGains(); return prefs.muted; },
@@ -12001,7 +12425,15 @@ const HKAudio = (function () {
   renderTitleMenu();
   renderMap();
   scheduleMapReflow(true);
-  requestAnimationFrame(tickLoop);
+  document.addEventListener('visibilitychange', () => {
+    lastRafTs = 0; simAccumMs = 0;
+    if (typeof HKAudio !== 'undefined') HKAudio.setPageHidden(document.hidden);
+  });
+  window.addEventListener('beforeunload', () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    if (typeof HKAudio !== 'undefined') { HKAudio.stopSequencer(); HKAudio.clearCustomFile(true); }
+  });
+  rafId = requestAnimationFrame(tickLoop);
 })();
 
 </script>
